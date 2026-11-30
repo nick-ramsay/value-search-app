@@ -267,17 +267,12 @@ function ChartTooltip({
   );
 }
 
-/** "May 31, 2026 – Nov 28, 2026" with a non-wrapping leading bullet, so on a
- * narrow screen the bullet can't be stranded alone at the end of a line. */
+/** "May 31, 2026 – Nov 28, 2026", kept on one line so the range never splits
+ * mid-way on a narrow screen (it wraps below the badges as a unit instead). */
 function ChartRange({ first, last }: { first: string; last: string }) {
   const a = formatDateLabel(first);
   const b = formatDateLabel(last);
-  return (
-    <span className="text-muted text-nowrap">
-      <span aria-hidden className="me-2">•</span>
-      {a === b ? a : `${a} – ${b}`}
-    </span>
-  );
+  return <span className="text-muted text-nowrap">{a === b ? a : `${a} – ${b}`}</span>;
 }
 
 /** Matches value score pill semantics on the card (0–100 scale). */
