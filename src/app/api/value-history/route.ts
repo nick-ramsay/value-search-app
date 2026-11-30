@@ -42,6 +42,18 @@ type PriceTrendSummary = {
   fallingKnife: PriceTrendPatternSummary;
 } | null;
 
+type SignalHistoryEntry = {
+  signal: string;
+  active: boolean;
+  /** price_trend asOfDate (YYYY-MM-DD) the signal first fired. */
+  startDate: string | null;
+  /** asOfDate it stopped firing; null while still active. */
+  endDate: string | null;
+  priorMovePct: number | null;
+  priceAtStart: number | null;
+  priceAtEnd: number | null;
+};
+
 type HistoryResponse = {
   scoreHistory: HistoryPoint[];
   ratingHistory: HistoryPoint[];
@@ -49,6 +61,8 @@ type HistoryResponse = {
   priceHistory: HistoryPoint[];
   /** Bottoming/toppingChop/momentum/fallingKnife signal (price_trend.py), for annotating the price chart. */
   priceTrend: PriceTrendSummary;
+  /** Every episode of every signal for this symbol (price_signal_history.py), newest first. */
+  signalHistory: SignalHistoryEntry[];
 };
 
 type PriceHistoryDoc = {
@@ -179,6 +193,8 @@ export async function GET(request: Request) {
     process.env.MONGODB_PRICE_HISTORY_COLLECTION ?? "stock-price-history";
   const aiAssessmentsCollection =
     process.env.MONGODB_AI_ASSESSMENTS_COLLECTION ?? "stock-ai-assessments";
+  const signalHistoryCollection =
+    process.env.MONGODB_PRICE_SIGNAL_HISTORY_COLLECTION ?? "stock-price-signal-history";
 
   if (!dbName) {
     return NextResponse.json(
@@ -314,11 +330,33 @@ export async function GET(request: Request) {
       }
     : null;
 
+  // Signal episodes (price_signal_history.py): one doc per time a signal
+  // fired, open (active) until it stops firing.
+  const rawSignalDocs = (await db
+    .collection(signalHistoryCollection)
+    .find(symbolFilter)
+    .sort({ startDate: -1 })
+    .limit(200)
+    .toArray()) as Record<string, unknown>[];
+
+  const signalHistory: SignalHistoryEntry[] = rawSignalDocs
+    .filter((doc) => typeof doc.signal === "string")
+    .map((doc) => ({
+      signal: doc.signal as string,
+      active: doc.active === true,
+      startDate: typeof doc.startDate === "string" ? doc.startDate : null,
+      endDate: typeof doc.endDate === "string" ? doc.endDate : null,
+      priorMovePct: toNumber(doc.priorMovePct),
+      priceAtStart: toNumber(doc.priceAtStart),
+      priceAtEnd: toNumber(doc.priceAtEnd),
+    }));
+
   const response: HistoryResponse = {
     scoreHistory,
     ratingHistory,
     priceHistory,
     priceTrend,
+    signalHistory,
   };
 
   return NextResponse.json(response, { status: 200 });

@@ -22,11 +22,36 @@ type PriceTrendSummary = {
   fallingKnife: PriceTrendPatternSummary;
 } | null;
 
+type SignalHistoryEntry = {
+  signal: string;
+  active: boolean;
+  startDate: string | null;
+  endDate: string | null;
+  priorMovePct: number | null;
+  priceAtStart: number | null;
+  priceAtEnd: number | null;
+};
+
 type HistoryResponse = {
   scoreHistory: HistoryPoint[];
   ratingHistory: HistoryPoint[];
   priceHistory: HistoryPoint[];
   priceTrend: PriceTrendSummary;
+  signalHistory: SignalHistoryEntry[];
+};
+
+const SIGNAL_LABELS: Record<string, string> = {
+  BOTTOMING: "Bottom",
+  TOPPING_CHOP: "Topping",
+  MOMENTUM: "Momentum",
+  FALLING_KNIFE: "Falling Knife",
+};
+
+const SIGNAL_BADGE_CLASS: Record<string, string> = {
+  BOTTOMING: "bg-success text-white",
+  TOPPING_CHOP: "bg-warning text-dark",
+  MOMENTUM: "bg-primary text-white",
+  FALLING_KNIFE: "bg-danger text-white",
 };
 
 /** Trading days considered "recent" by price_trend.py — mirrors _RECENT_WINDOW
@@ -46,7 +71,7 @@ type HistoryChartsProps = {
   onCloseThisPanel?: () => void;
 };
 
-type ActiveView = "score" | "rating" | "price";
+type ActiveView = "score" | "rating" | "price" | "signals";
 
 type FetchState =
   | { status: "idle" }
@@ -593,6 +618,53 @@ const PRICE_TREND_BAND_STYLE = {
   fallingKnife: { label: "Falling Knife", fill: "rgba(220, 38, 38, 0.10)", text: "#DC2626" },
 } as const;
 
+/** Every time a price-trend signal fired for this symbol, newest first —
+ * read from stock-price-signal-history (price_signal_history.py). */
+function SignalHistoryTable({ data }: { data: SignalHistoryEntry[] }) {
+  if (!data.length) {
+    return (
+      <div className="text-center text-muted small py-4">
+        No price signals have been recorded for this symbol yet. A signal
+        (Bottom, Topping, Momentum, Falling Knife) appears here the first time
+        it is detected.
+      </div>
+    );
+  }
+  const fmtDate = (d: string | null) => (d ? formatDateLabel(d) : "—");
+  const fmtPrice = (v: number | null) => (v == null ? "—" : `$${v.toFixed(2)}`);
+  return (
+    <div className="table-responsive">
+      <table className="table table-sm align-middle small mb-0">
+        <thead>
+          <tr>
+            <th scope="col">Signal</th>
+            <th scope="col">Started</th>
+            <th scope="col">Ended</th>
+            <th scope="col" className="text-end">Price at start</th>
+            <th scope="col" className="text-end">Price at end</th>
+          </tr>
+        </thead>
+        <tbody>
+          {data.map((e, i) => (
+            <tr key={`${e.signal}-${e.startDate}-${i}`}>
+              <td>
+                <span className={`badge ${SIGNAL_BADGE_CLASS[e.signal] ?? "bg-secondary text-white"}`}>
+                  {SIGNAL_LABELS[e.signal] ?? e.signal}
+                </span>
+                {e.active ? <span className="badge bg-light text-dark border ms-1">Active</span> : null}
+              </td>
+              <td>{fmtDate(e.startDate)}</td>
+              <td>{e.active ? "Ongoing" : fmtDate(e.endDate)}</td>
+              <td className="text-end">{fmtPrice(e.priceAtStart)}</td>
+              <td className="text-end">{e.active ? "—" : fmtPrice(e.priceAtEnd)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 /** Daily closing price, with the recent window shaded when price_trend.py
  * flagged a bottoming, topping-chop, momentum, or falling-knife pattern (see
  * that module for the underlying algorithm — this only visualizes the
@@ -1030,6 +1102,14 @@ export function HistoryChartsPanel({
             </button>
             <button
               type="button"
+              className={`btn ${activeView === "signals" ? "btn-primary" : "btn-outline-primary"}`}
+              onClick={() => setActiveView("signals")}
+            >
+              <i className="bi bi-flag me-1" aria-hidden />
+              Signal History
+            </button>
+            <button
+              type="button"
               className={`btn ${activeView === "rating" ? "btn-primary" : "btn-outline-primary"}`}
               onClick={() => setActiveView("rating")}
             >
@@ -1086,6 +1166,11 @@ export function HistoryChartsPanel({
                   data={state.data.ratingHistory}
                   gradientId={`${collapseId}-ai-rating-line`}
                 />
+              </div>
+            ) : activeView === "signals" ? (
+              <div className="w-100">
+                <h6 className="fw-semibold mb-3">Price Signal History</h6>
+                <SignalHistoryTable data={state.data.signalHistory ?? []} />
               </div>
             ) : (
               <div className="w-100">
