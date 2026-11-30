@@ -40,18 +40,11 @@ type HistoryResponse = {
   signalHistory: SignalHistoryEntry[];
 };
 
-const SIGNAL_LABELS: Record<string, string> = {
-  BOTTOMING: "Bottom",
-  TOPPING_CHOP: "Topping",
-  MOMENTUM: "Momentum",
-  FALLING_KNIFE: "Falling Knife",
-};
-
-const SIGNAL_BADGE_CLASS: Record<string, string> = {
-  BOTTOMING: "bg-success text-white",
-  TOPPING_CHOP: "bg-warning text-dark",
-  MOMENTUM: "bg-primary text-white",
-  FALLING_KNIFE: "bg-danger text-white",
+const SIGNAL_META: Record<string, { label: string; pillClass: string; icon: string }> = {
+  BOTTOMING: { label: "Bottom", pillClass: "bottoming", icon: "bi-check-lg" },
+  TOPPING_CHOP: { label: "Topping", pillClass: "topping", icon: "bi-activity" },
+  MOMENTUM: { label: "Momentum", pillClass: "momentum", icon: "bi-rocket-takeoff-fill" },
+  FALLING_KNIFE: { label: "Falling Knife", pillClass: "falling-knife", icon: "bi-exclamation-triangle-fill" },
 };
 
 /** Trading days considered "recent" by price_trend.py — mirrors _RECENT_WINDOW
@@ -619,8 +612,17 @@ const PRICE_TREND_BAND_STYLE = {
 } as const;
 
 /** Every time a price-trend signal fired for this symbol, newest first —
- * read from stock-price-signal-history (price_signal_history.py). */
-function SignalHistoryTable({ data }: { data: SignalHistoryEntry[] }) {
+ * read from stock-price-signal-history (price_signal_history.py). Signals use
+ * the same pill styling as the stock card; an active one is measured against
+ * `latestPrice` (newest close in the price history). */
+function SignalHistoryTable({
+  data,
+  latestPrice,
+}: {
+  data: SignalHistoryEntry[];
+  latestPrice: number | null;
+}) {
+  const [now] = useState(() => Date.now());
   if (!data.length) {
     return (
       <div className="text-center text-muted small py-4">
@@ -632,35 +634,81 @@ function SignalHistoryTable({ data }: { data: SignalHistoryEntry[] }) {
   }
   const fmtDate = (d: string | null) => (d ? formatDateLabel(d) : "—");
   const fmtPrice = (v: number | null) => (v == null ? "—" : `$${v.toFixed(2)}`);
+  const dayMs = 24 * 60 * 60 * 1000;
+  const duration = (e: SignalHistoryEntry) => {
+    if (!e.startDate) return "—";
+    const start = new Date(e.startDate).getTime();
+    const end = e.active ? now : e.endDate ? new Date(e.endDate).getTime() : NaN;
+    if (Number.isNaN(start) || Number.isNaN(end)) return "—";
+    const days = Math.max(0, Math.round((end - start) / dayMs));
+    return days === 0 ? "<1 day" : days === 1 ? "1 day" : `${days} days`;
+  };
   return (
-    <div className="table-responsive">
-      <table className="table table-sm align-middle small mb-0">
-        <thead>
-          <tr>
-            <th scope="col">Signal</th>
-            <th scope="col">Started</th>
-            <th scope="col">Ended</th>
-            <th scope="col" className="text-end">Price at start</th>
-            <th scope="col" className="text-end">Price at end</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.map((e, i) => (
-            <tr key={`${e.signal}-${e.startDate}-${i}`}>
-              <td>
-                <span className={`badge ${SIGNAL_BADGE_CLASS[e.signal] ?? "bg-secondary text-white"}`}>
-                  {SIGNAL_LABELS[e.signal] ?? e.signal}
-                </span>
-                {e.active ? <span className="badge bg-light text-dark border ms-1">Active</span> : null}
-              </td>
-              <td>{fmtDate(e.startDate)}</td>
-              <td>{e.active ? "Ongoing" : fmtDate(e.endDate)}</td>
-              <td className="text-end">{fmtPrice(e.priceAtStart)}</td>
-              <td className="text-end">{e.active ? "—" : fmtPrice(e.priceAtEnd)}</td>
+    <div className="signal-history">
+      <div className="signal-history__scroll">
+        <table className="signal-history__table">
+          <thead>
+            <tr>
+              <th scope="col">Signal</th>
+              <th scope="col">Started</th>
+              <th scope="col">Ended</th>
+              <th scope="col">Duration</th>
+              <th scope="col">Price</th>
+              <th scope="col" className="signal-history__num">Move</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {data.map((e, i) => {
+              const meta = SIGNAL_META[e.signal];
+              const endPrice = e.active ? latestPrice : e.priceAtEnd;
+              const move =
+                e.priceAtStart && endPrice != null
+                  ? ((endPrice - e.priceAtStart) / e.priceAtStart) * 100
+                  : null;
+              return (
+                <tr key={`${e.signal}-${e.startDate}-${i}`}>
+                  <td>
+                    <span
+                      className={`badge stock-card__badge stock-card__price-trend-pill signal-history__pill stock-card__price-trend-pill--${meta?.pillClass ?? "bottoming"}`}
+                    >
+                      <span className="stock-card__price-trend-pill__label">{meta?.label ?? e.signal}</span>
+                      {meta ? <i className={`bi ${meta.icon}`} aria-hidden /> : null}
+                    </span>
+                  </td>
+                  <td>{fmtDate(e.startDate)}</td>
+                  <td>
+                    {e.active ? (
+                      <span className="signal-history__status">
+                        <span className="signal-history__dot" aria-hidden />
+                        Active
+                      </span>
+                    ) : (
+                      fmtDate(e.endDate)
+                    )}
+                  </td>
+                  <td className="signal-history__muted">{duration(e)}</td>
+                  <td>
+                    {fmtPrice(e.priceAtStart)}
+                    <span className="signal-history__price-arrow" aria-hidden>→</span>
+                    {fmtPrice(endPrice)}
+                    {e.active ? <span className="signal-history__muted"> now</span> : null}
+                  </td>
+                  <td className="signal-history__num">
+                    {move == null ? (
+                      <span className="signal-history__muted">—</span>
+                    ) : (
+                      <span className={`signal-history__move signal-history__move--${move >= 0 ? "up" : "down"}`}>
+                        {move >= 0 ? "+" : ""}
+                        {move.toFixed(1)}%
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
@@ -1170,7 +1218,10 @@ export function HistoryChartsPanel({
             ) : activeView === "signals" ? (
               <div className="w-100">
                 <h6 className="fw-semibold mb-3">Price Signal History</h6>
-                <SignalHistoryTable data={state.data.signalHistory ?? []} />
+                <SignalHistoryTable
+                  data={state.data.signalHistory ?? []}
+                  latestPrice={state.data.priceHistory.at(-1)?.value ?? null}
+                />
               </div>
             ) : (
               <div className="w-100">

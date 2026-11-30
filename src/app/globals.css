@@ -1565,8 +1565,7 @@ button.accordion-button.ai-accordion-button:focus-visible {
   border: none !important;
   cursor: pointer;
   font: inherit;
-  opacity: 0.95;
-  transition: opacity 0.15s ease;
+  transition: filter 0.15s ease;
   /* Wrap as one atomic unit within the flex-wrap signals row (never shrunk
      below its natural width, which would otherwise force the label text
      inside it onto a second line instead of moving the whole pill down). */
@@ -1576,7 +1575,7 @@ button.accordion-button.ai-accordion-button:focus-visible {
 
 .stock-card__price-trend-pill:hover,
 .stock-card__price-trend-pill:focus-visible {
-  opacity: 1;
+  filter: brightness(0.94);
 }
 
 .stock-card__price-trend-pill .bi {
@@ -1590,34 +1589,45 @@ button.accordion-button.ai-accordion-button:focus-visible {
   white-space: nowrap;
 }
 
+/* Fill density matches the score/AI-rating badges (26–32% backgrounds with
+   a deep, saturated text color), not a faint 12% wash — at 12% these read as
+   washed-out next to those badges. The inset ring (box-shadow, so it adds no
+   layout width) gives the pill an edge against any card background. Hues
+   mirror the badge families: bottoming = success green, fallingKnife =
+   danger red (exactly bg-success / bg-danger), topping = amber, momentum =
+   blue. */
 .stock-card__price-trend-pill--bottoming {
-  color: #1a7f4b;
-  background: color-mix(in srgb, #1a7f4b 12%, transparent) !important;
+  color: #086320;
+  background: rgba(8, 99, 32, 0.30) !important;
+  box-shadow: inset 0 0 0 1px rgba(8, 99, 32, 0.28) !important;
 }
 .stock-card__price-trend-pill--topping {
-  color: #b45309;
-  background: color-mix(in srgb, #b45309 12%, transparent) !important;
+  color: #8f3f06;
+  background: rgba(180, 83, 9, 0.26) !important;
+  box-shadow: inset 0 0 0 1px rgba(180, 83, 9, 0.30) !important;
 }
 .stock-card__price-trend-pill--momentum {
-  color: #2563eb;
-  background: color-mix(in srgb, #2563eb 12%, transparent) !important;
+  color: #1e40af;
+  background: rgba(37, 99, 235, 0.24) !important;
+  box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.30) !important;
 }
 .stock-card__price-trend-pill--falling-knife {
-  color: #DC2626;
-  background: color-mix(in srgb, #DC2626 12%, transparent) !important;
+  color: #A61E11;
+  background: rgba(166, 30, 17, 0.26) !important;
+  box-shadow: inset 0 0 0 1px rgba(166, 30, 17, 0.30) !important;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .stock-card__price-trend-pill--bottoming { color: #4ade80; }
-  :root:not([data-theme="light"]) .stock-card__price-trend-pill--topping { color: #fbbf24; }
-  :root:not([data-theme="light"]) .stock-card__price-trend-pill--momentum { color: #60a5fa; }
-  :root:not([data-theme="light"]) .stock-card__price-trend-pill--falling-knife { color: #f87171; }
+  :root:not([data-theme="light"]) .stock-card__price-trend-pill--bottoming { color: #2BCA55; background: rgba(43, 202, 85, 0.32) !important; box-shadow: inset 0 0 0 1px rgba(43, 202, 85, 0.35) !important; }
+  :root:not([data-theme="light"]) .stock-card__price-trend-pill--topping { color: #fbbf24; background: rgba(251, 191, 36, 0.26) !important; box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.32) !important; }
+  :root:not([data-theme="light"]) .stock-card__price-trend-pill--momentum { color: #7ab8fb; background: rgba(96, 165, 250, 0.28) !important; box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.34) !important; }
+  :root:not([data-theme="light"]) .stock-card__price-trend-pill--falling-knife { color: #F44434; background: rgba(244, 68, 52, 0.30) !important; box-shadow: inset 0 0 0 1px rgba(244, 68, 52, 0.34) !important; }
 }
 
-:root[data-theme="dark"] .stock-card__price-trend-pill--bottoming { color: #4ade80; }
-:root[data-theme="dark"] .stock-card__price-trend-pill--topping { color: #fbbf24; }
-:root[data-theme="dark"] .stock-card__price-trend-pill--momentum { color: #60a5fa; }
-:root[data-theme="dark"] .stock-card__price-trend-pill--falling-knife { color: #f87171; }
+:root[data-theme="dark"] .stock-card__price-trend-pill--bottoming { color: #2BCA55; background: rgba(43, 202, 85, 0.32) !important; box-shadow: inset 0 0 0 1px rgba(43, 202, 85, 0.35) !important; }
+:root[data-theme="dark"] .stock-card__price-trend-pill--topping { color: #fbbf24; background: rgba(251, 191, 36, 0.26) !important; box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.32) !important; }
+:root[data-theme="dark"] .stock-card__price-trend-pill--momentum { color: #7ab8fb; background: rgba(96, 165, 250, 0.28) !important; box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.34) !important; }
+:root[data-theme="dark"] .stock-card__price-trend-pill--falling-knife { color: #F44434; background: rgba(244, 68, 52, 0.30) !important; box-shadow: inset 0 0 0 1px rgba(244, 68, 52, 0.34) !important; }
 
 /* ---- Value score progress bar (thin accent strip below signals) ---- */
 .stock-card__score-bar-wrap {
@@ -2268,7 +2278,6 @@ button.stock-card__user-pill-trigger[aria-expanded="true"] {
 .stock-card__trends-view-toggle.btn-group {
   border-radius: 999px;
   overflow: hidden;
-  box-shadow: 0 0 0 1px var(--glass-border-subtle, rgba(0, 0, 0, 0.08));
 }
 
 /* Same metrics as .stock-card__action / .stock-card__user-pill (via --stock-card-action-*) */
@@ -2287,14 +2296,17 @@ button.stock-card__user-pill-trigger[aria-expanded="true"] {
   vertical-align: -0.05em;
 }
 
+/* Every segment keeps the same 1px border at rest, hover and active — only
+   border-COLOR ever changes. Bootstrap's btn-group already overlaps adjacent
+   borders by one border-width, so seams don't double up. (Previously the
+   seam-side borders were zeroed at rest and restored on hover, and the active
+   segment used border:none, so hovering/selecting nudged the pills by 1–2px.) */
 .stock-card__trends-view-toggle.btn-group .btn:first-child {
   border-radius: 999px 0 0 999px;
-  border-right-width: 0;
 }
 
 .stock-card__trends-view-toggle.btn-group .btn:last-child {
   border-radius: 0 999px 999px 0;
-  border-left-width: 0;
 }
 
 /* Active history-toggle pill uses a solid accent fill */
@@ -2303,7 +2315,7 @@ button.stock-card__user-pill-trigger[aria-expanded="true"] {
 .stock-card__trends-view-toggle.btn-group .btn-primary:focus,
 .stock-card__trends-view-toggle.btn-group .btn-primary:active {
   background: var(--accent) !important;
-  border: none !important;
+  border: 1px solid var(--accent) !important;
   color: #fff !important;
 }
 
@@ -2346,21 +2358,154 @@ button.stock-card__user-pill-trigger[aria-expanded="true"] {
   color: var(--accent) !important;
 }
 
-/* The first/last pill's inner edge has its border-width zeroed at rest
-   (see .btn:first-child / .btn:last-child above) so two neutral borders
-   don't double up at the seam between segments. On hover/focus restore
-   that edge too, so the hovered pill gets a complete ring on every side
-   instead of looking open on the side facing its neighbor. Bootstrap
-   already raises the hovered/focused button's z-index within the group,
-   so this edge paints over the neighbor's border rather than under it. */
-.stock-card__trends-view-toggle.btn-group .btn-outline-primary:first-child:hover,
-.stock-card__trends-view-toggle.btn-group .btn-outline-primary:first-child:focus {
-  border-right-width: 1px !important;
+/* ---- Signal history table (trends panel) ---- */
+.signal-history {
+  background: var(--glass-bg-subtle);
+  border: 1px solid var(--glass-border-subtle);
+  border-radius: 14px;
+  overflow: hidden;
 }
 
-.stock-card__trends-view-toggle.btn-group .btn-outline-primary:last-child:hover,
-.stock-card__trends-view-toggle.btn-group .btn-outline-primary:last-child:focus {
-  border-left-width: 1px !important;
+[data-theme="light"] .signal-history {
+  background: rgba(0, 0, 0, 0.025);
+  border-color: rgba(60, 60, 67, 0.14);
+}
+
+.signal-history__scroll {
+  overflow-x: auto;
+}
+
+.signal-history__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.signal-history__table th {
+  padding: 0.55rem 0.6rem;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--text-tertiary);
+  border-bottom: 1px solid var(--input-border);
+}
+
+.signal-history__table td {
+  padding: 0.6rem 0.6rem;
+  white-space: nowrap;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--glass-border-subtle);
+}
+
+[data-theme="light"] .signal-history__table td {
+  border-bottom-color: rgba(60, 60, 67, 0.08);
+}
+
+.signal-history__table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.signal-history__table tbody tr {
+  transition: background-color var(--transition-fast);
+}
+
+.signal-history__table tbody tr:hover {
+  background: var(--accent-glass);
+}
+
+.signal-history__num {
+  text-align: right !important;
+}
+
+.signal-history__table th:first-child,
+.signal-history__table td:first-child {
+  padding-left: 0.9rem;
+}
+
+.signal-history__table th:last-child,
+.signal-history__table td:last-child {
+  padding-right: 0.9rem;
+}
+
+/* The shared card pill is a clickable button elsewhere; here it's a label. */
+.signal-history__pill {
+  cursor: default !important;
+}
+
+.signal-history__muted {
+  color: var(--text-secondary);
+}
+
+.signal-history__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+  color: var(--success);
+}
+
+[data-theme="dark"] .signal-history__status,
+:root:not([data-theme="light"]) .signal-history__status {
+  color: #2BCA55;
+}
+
+.signal-history__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+  animation: signal-history-pulse 2s ease-out infinite;
+}
+
+@keyframes signal-history-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 45%, transparent); }
+  70% { box-shadow: 0 0 0 6px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signal-history__dot { animation: none; }
+}
+
+.signal-history__price-arrow {
+  margin: 0 0.3rem;
+  color: var(--text-tertiary);
+}
+
+.signal-history__move {
+  display: inline-block;
+  min-width: 3.4rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.signal-history__move--up {
+  color: #086320;
+  background: rgba(8, 99, 32, 0.14);
+}
+
+.signal-history__move--down {
+  color: #A61E11;
+  background: rgba(166, 30, 17, 0.14);
+}
+
+[data-theme="dark"] .signal-history__move--up,
+:root:not([data-theme="light"]) .signal-history__move--up {
+  color: #2BCA55;
+  background: rgba(43, 202, 85, 0.18);
+}
+
+[data-theme="dark"] .signal-history__move--down,
+:root:not([data-theme="light"]) .signal-history__move--down {
+  color: #F44434;
+  background: rgba(244, 68, 52, 0.2);
 }
 
 .stock-card__assessment-text {
