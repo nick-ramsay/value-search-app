@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { PointerEvent as ReactPointerEvent } from "react";
 
 import { getRatingBadgeClass, toTitleCase } from "@/lib/ai-rating-display";
+import { useContainerWidth } from "@/app/monthly-balances/useContainerWidth";
 
 type HistoryPoint = {
   date: string;
@@ -72,15 +74,210 @@ type FetchState =
   | { status: "success"; data: HistoryResponse }
   | { status: "error"; message: string };
 
-/** Fixed locale so server and client match (avoids hydration mismatch). */
+/** Full date, e.g. "Nov 28, 2026". Fixed locale AND fixed UTC timezone so
+ * server and client always match (no hydration mismatch) and a date-only
+ * "YYYY-MM-DD" (parsed as UTC midnight) can't render as the previous day in a
+ * timezone west of UTC. */
 function formatDateLabel(dateIso: string): string {
   const d = new Date(dateIso);
   if (Number.isNaN(d.getTime())) return "";
   return d.toLocaleDateString("en-US", {
-    year: "2-digit",
+    year: "numeric",
     month: "short",
     day: "numeric",
+    timeZone: "UTC",
   });
+}
+
+/** Compact axis date, e.g. "Nov 28" — or "Nov 28 '26" when the series spans
+ * more than one calendar year, so the year is only spent where it's needed. */
+function formatAxisDate(ms: number, withYear: boolean): string {
+  const d = new Date(ms);
+  const base = d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  return withYear ? `${base} '${String(d.getUTCFullYear()).slice(-2)}` : base;
+}
+
+// ─── Shared chart plumbing ───────────────────────────────────────────────────
+
+const CHART_HEIGHT = 220;
+const CHART_DEFAULT_WIDTH = 560;
+const CHART_MIN_WIDTH = 260;
+
+/** Measures the chart's container so the SVG renders at its real pixel width
+ * (1 SVG unit = 1 CSS px). A fixed viewBox that scales down on a phone shrinks
+ * the axis text to ~6px and letterboxes the plot inside its min-height; this
+ * keeps text a constant size and the plot filling its box at any width. The
+ * ref goes on an element that is ALWAYS rendered (even for empty data) so the
+ * observer is attached on mount. */
+function useChartWidth() {
+  const ref = useRef<HTMLDivElement>(null);
+  const measured = useContainerWidth(ref);
+  const width = Math.max(CHART_MIN_WIDTH, Math.round(measured ?? CHART_DEFAULT_WIDTH));
+  return { ref, width };
+}
+
+function pickTickCount(plotW: number): number {
+  return Math.max(2, Math.min(6, Math.floor(plotW / 64)));
+}
+
+type XAxis = { xs: number[]; ticks: { x: number; label: string }[] };
+
+/** X positions + tick labels for a series. "index" spaces points evenly (right
+ * for trading-day prices); "time" positions by real timestamp, so irregular
+ * snapshots (score / AI rating) show their true gaps. Falls back to "index"
+ * if any date fails to parse or the series has no time extent. */
+function buildXAxis(dates: string[], mode: "index" | "time", left: number, plotW: number): XAxis {
+  const n = dates.length;
+  const times = dates.map((d) => Date.parse(d));
+  const crossYear =
+    n > 0 &&
+    !Number.isNaN(times[0]) &&
+    !Number.isNaN(times[n - 1]) &&
+    new Date(times[0]).getUTCFullYear() !== new Date(times[n - 1]).getUTCFullYear();
+  const count = pickTickCount(plotW);
+
+  const useTime =
+    mode === "time" && n > 1 && times.every((t) => !Number.isNaN(t)) && times[n - 1] > times[0];
+  if (useTime) {
+    const t0 = times[0];
+    const span = times[n - 1] - t0;
+    const xs = times.map((t) => left + ((t - t0) / span) * plotW);
+    const ticks = Array.from({ length: count }, (_, k) => {
+      const t = t0 + (k / (count - 1)) * span;
+      return { x: left + (k / (count - 1)) * plotW, label: formatAxisDate(t, crossYear) };
+    });
+    return { xs, ticks };
+  }
+
+  const xs = dates.map((_, i) => left + (n === 1 ? plotW / 2 : (i / (n - 1)) * plotW));
+  const indices =
+    n <= 1
+      ? [0]
+      : n <= count
+        ? dates.map((_, i) => i)
+        : [...new Set(Array.from({ length: count }, (_, k) => Math.round((k / (count - 1)) * (n - 1))))];
+  const ticks = indices.map((i) => ({
+    x: xs[i],
+    label: Number.isNaN(times[i]) ? "" : formatAxisDate(times[i], crossYear),
+  }));
+  return { xs, ticks };
+}
+
+/** Anchor for an X tick label so the last one isn't clipped by the SVG's right
+ * edge (a centred "Nov 28" at the plot's right edge overflows it). */
+function tickAnchor(x: number, width: number): "middle" | "end" {
+  return x + 26 > width ? "end" : "middle";
+}
+
+/** Nearest-point hover/touch tracking for a chart. `xs` must be ascending.
+ * Mouse hover clears on leave; a touch tap stays put until the next tap, so
+ * the reading doesn't vanish the instant the finger lifts. */
+function useChartHover(xs: number[], minX: number, maxX: number) {
+  const [index, setIndex] = useState<number | null>(null);
+  const onMove = useCallback(
+    (e: ReactPointerEvent<SVGSVGElement>) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      if (!xs.length || x < minX - 10 || x > maxX + 10) {
+        setIndex(null);
+        return;
+      }
+      let best = 0;
+      let bestD = Infinity;
+      for (let i = 0; i < xs.length; i++) {
+        const d = Math.abs(xs[i] - x);
+        if (d < bestD) {
+          bestD = d;
+          best = i;
+        } else if (xs[i] > x) {
+          break;
+        }
+      }
+      setIndex(best);
+    },
+    [xs, minX, maxX],
+  );
+  const onLeave = useCallback((e: ReactPointerEvent<SVGSVGElement>) => {
+    if (e.pointerType === "mouse") setIndex(null);
+  }, []);
+  return {
+    // Guard against a stale index if the series shrank under the pointer.
+    index: index !== null && index < xs.length ? index : null,
+    handlers: {
+      onPointerMove: onMove,
+      onPointerDown: onMove,
+      onPointerLeave: onLeave,
+      onPointerCancel: onLeave,
+    },
+  };
+}
+
+/** Crosshair + highlighted dot, drawn inside the chart SVG. */
+function ChartCrosshair({
+  x,
+  y,
+  top,
+  bottom,
+  color,
+}: {
+  x: number;
+  y: number;
+  top: number;
+  bottom: number;
+  color: string;
+}) {
+  return (
+    <g pointerEvents="none">
+      <line x1={x} x2={x} y1={top} y2={bottom} stroke="currentColor" strokeOpacity={0.35} strokeDasharray="3 3" />
+      <circle cx={x} cy={y} r={5} fill={color} stroke="var(--bs-body-bg, #fff)" strokeWidth={2} />
+    </g>
+  );
+}
+
+/** Floating readout for the hovered/tapped point (HTML, so it can wrap text
+ * and use the page's theme tokens). Flips to the left of the cursor in the
+ * right half of the chart so it never runs off the edge. */
+function ChartTooltip({
+  x,
+  y,
+  width,
+  title,
+  meta,
+}: {
+  x: number;
+  y: number;
+  width: number;
+  title: string;
+  meta: string;
+}) {
+  const flip = x > width * 0.55;
+  return (
+    <div
+      className="history-chart-tooltip"
+      role="status"
+      style={{
+        left: flip ? undefined : x + 12,
+        right: flip ? width - x + 12 : undefined,
+        top: Math.max(0, Math.min(CHART_HEIGHT - 58, y - 30)),
+      }}
+    >
+      <div className="history-chart-tooltip__value">{title}</div>
+      <div className="history-chart-tooltip__meta">{meta}</div>
+    </div>
+  );
+}
+
+/** "May 31, 2026 – Nov 28, 2026" with a non-wrapping leading bullet, so on a
+ * narrow screen the bullet can't be stranded alone at the end of a line. */
+function ChartRange({ first, last }: { first: string; last: string }) {
+  const a = formatDateLabel(first);
+  const b = formatDateLabel(last);
+  return (
+    <span className="text-muted text-nowrap">
+      <span aria-hidden className="me-2">•</span>
+      {a === b ? a : `${a} – ${b}`}
+    </span>
+  );
 }
 
 /** Matches value score pill semantics on the card (0–100 scale). */
@@ -107,13 +304,6 @@ function clampScorePercent(value: number): number {
   return Math.min(SCORE_DOMAIN.max, Math.max(SCORE_DOMAIN.min, value));
 }
 
-function formatScoreTooltip(value: number, dateLabel: string, label?: string): string {
-  const trimmed = typeof label === "string" ? label.trim() : "";
-  const pct = `${clampScorePercent(value).toFixed(1).replace(/\.0$/, "")}%`;
-  if (trimmed.length > 0) return `${trimmed} (${pct}) — ${dateLabel}`;
-  return `${pct} — ${dateLabel}`;
-}
-
 function ValueScoreHistoryChart({
   data,
   gradientId = "valueScoreLineGrad",
@@ -121,8 +311,8 @@ function ValueScoreHistoryChart({
   data: HistoryPoint[];
   gradientId?: string;
 }) {
-  const width = 560;
-  const height = 200;
+  const { ref, width } = useChartWidth();
+  const height = CHART_HEIGHT;
   const marginLeft = 52;
   const marginRight = 14;
   const marginTop = 10;
@@ -140,12 +330,10 @@ function ValueScoreHistoryChart({
         (SCORE_DOMAIN.max - SCORE_DOMAIN.min)) *
         plotH;
 
-    const n = data.length;
-    const xAt = (index: number) =>
-      marginLeft + (n === 1 ? plotW / 2 : (index / (n - 1)) * plotW);
+    const axis = buildXAxis(data.map((d) => d.date), "time", marginLeft, plotW);
 
     const points = data.map((d, i) => ({
-      x: xAt(i),
+      x: axis.xs[i],
       y: valueToY(d.value),
       dateLabel: formatDateLabel(d.date),
       value: d.value,
@@ -164,75 +352,54 @@ function ValueScoreHistoryChart({
     for (let i = 0; i < SCORE_Y_TICKS.length - 1; i++) {
       const hi = SCORE_Y_TICKS[i].value;
       const lo = SCORE_Y_TICKS[i + 1].value;
-      const yTop = valueToY(hi);
-      const yBot = valueToY(lo);
       bandRects.push({
-        y1: yTop,
-        y2: yBot,
+        y1: valueToY(hi),
+        y2: valueToY(lo),
         key: `${hi}-${lo}`,
         alpha: SCORE_BAND_ALPHA[i] ?? 0.04,
       });
     }
 
-    const xTickIndices =
-      n <= 1
-        ? [0]
-        : n <= 4
-          ? data.map((_, i) => i)
-          : (() => {
-              const want = Math.min(6, n);
-              const out: number[] = [];
-              for (let k = 0; k < want; k++) {
-                out.push(Math.round((k / (want - 1)) * (n - 1)));
-              }
-              return [...new Set(out)].sort((a, b) => a - b);
-            })();
-
-    return { points, lineD, tickYs, bandRects, xTickIndices };
+    return { points, lineD, tickYs, bandRects, xTicks: axis.ticks };
   }, [data, marginLeft, plotW, plotH, marginTop]);
 
-  if (!data.length) {
+  const xs = useMemo(() => layout?.points.map((p) => p.x) ?? [], [layout]);
+  const hover = useChartHover(xs, marginLeft, marginLeft + plotW);
+
+  if (!data.length || !layout) {
     return (
-      <div className="text-center text-muted small py-4">
-        No history available yet for this metric.
+      <div ref={ref} className="stock-card__trends-chart-wrap w-100">
+        <div className="text-center text-muted small py-4">
+          No history available yet for this metric.
+        </div>
       </div>
     );
   }
-
-  if (!layout) return null;
 
   const last = data[data.length - 1];
   const lastPct = clampScorePercent(last.value);
   const lastPctLabel = `${lastPct.toFixed(1).replace(/\.0$/, "")}%`;
   const ariaLabel = `Value score over time from ${SCORE_DOMAIN.min}% to ${SCORE_DOMAIN.max}% scale, latest ${lastPctLabel}`;
-
-  const firstDateLabel = formatDateLabel(data[0].date);
-  const lastDateLabel = formatDateLabel(data[data.length - 1].date);
-  const rangeLabel =
-    firstDateLabel === lastDateLabel
-      ? firstDateLabel
-      : `${firstDateLabel} – ${lastDateLabel}`;
+  const hp = hover.index !== null ? layout.points[hover.index] : null;
 
   return (
-    <div className="stock-card__trends-chart-wrap stock-card__score-history-chart w-100">
+    <div ref={ref} className="stock-card__trends-chart-wrap stock-card__score-history-chart w-100">
       <div className="d-flex align-items-center flex-wrap gap-2 mb-2 small">
         <span className={scoreBadgeClassForPercent(last.value)}>
           <span>Latest: {lastPctLabel}</span>
         </span>
-        <span className="text-muted" aria-hidden>
-          •
-        </span>
-        <span className="text-muted">{rangeLabel}</span>
+        <ChartRange first={data[0].date} last={last.date} />
       </div>
 
       <div className="position-relative">
         <svg
-          viewBox={`0 0 ${width} ${height}`}
-          preserveAspectRatio="xMidYMid meet"
+          width={width}
+          height={height}
           role="img"
           aria-label={ariaLabel}
           className="stock-card__score-history-chart-svg"
-          style={{ width: "100%", height: "auto", minHeight: "200px" }}
+          style={{ touchAction: "pan-y" }}
+          {...hover.handlers}
         >
           <defs>
             <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="0">
@@ -304,29 +471,39 @@ function ValueScoreHistoryChart({
               fill="var(--bs-body-bg, #fff)"
               stroke="#8b5cf6"
               strokeWidth={2}
-            >
-              <title>
-                {formatScoreTooltip(data[i].value, p.dateLabel, data[i].label)}
-              </title>
-            </circle>
+            />
           ))}
 
-          {layout.xTickIndices.map((i) => {
-            const p = layout.points[i];
-            return (
-              <text
-                key={`score-xt-${i}`}
-                x={p.x}
-                y={height - 8}
-                textAnchor="middle"
-                fill="currentColor"
-                style={{ fontSize: "10px", opacity: 0.75 }}
-              >
-                {p.dateLabel}
-              </text>
-            );
-          })}
+          {layout.xTicks.map((t, k) => (
+            <text
+              key={`score-xt-${k}`}
+              x={t.x}
+              y={height - 8}
+              textAnchor={tickAnchor(t.x, width)}
+              fill="currentColor"
+              style={{ fontSize: "10px", opacity: 0.75 }}
+            >
+              {t.label}
+            </text>
+          ))}
+
+          {hp && (
+            <ChartCrosshair x={hp.x} y={hp.y} top={marginTop} bottom={marginTop + plotH} color="#8b5cf6" />
+          )}
         </svg>
+        {hp && hover.index !== null && (
+          <ChartTooltip
+            x={hp.x}
+            y={hp.y}
+            width={width}
+            title={`${clampScorePercent(hp.value).toFixed(1).replace(/\.0$/, "")}%`}
+            meta={
+              data[hover.index].label?.trim()
+                ? `${data[hover.index].label!.trim()} · ${hp.dateLabel}`
+                : hp.dateLabel
+            }
+          />
+        )}
       </div>
     </div>
   );
@@ -362,9 +539,11 @@ function AiRatingHistoryChart({
   data: HistoryPoint[];
   gradientId?: string;
 }) {
-  const width = 560;
-  const height = 200;
-  const marginLeft = 102;
+  const { ref, width } = useChartWidth();
+  const height = CHART_HEIGHT;
+  // Y labels are the longest text on this chart ("Strong Sell"); trim the
+  // gutter on a narrow screen so the plot keeps room.
+  const marginLeft = width < 420 ? 84 : 102;
   const marginRight = 14;
   const marginTop = 10;
   const marginBottom = 34;
@@ -379,19 +558,24 @@ function AiRatingHistoryChart({
       marginTop +
       ((RATING_DOMAIN.max - clampRatingValue(v)) / (RATING_DOMAIN.max - RATING_DOMAIN.min)) * plotH;
 
-    const n = data.length;
-    const xAt = (index: number) =>
-      marginLeft + (n === 1 ? plotW / 2 : (index / (n - 1)) * plotW);
+    const axis = buildXAxis(data.map((d) => d.date), "time", marginLeft, plotW);
 
     const points = data.map((d, i) => ({
-      x: xAt(i),
+      x: axis.xs[i],
       y: valueToY(d.value),
       dateLabel: formatDateLabel(d.date),
       ratingText: displayRatingForPoint(d.value, d.label),
     }));
 
+    // Step-after line: a rating holds until the next snapshot changes it, so
+    // draw flat then vertical — a sloped line implies a gradual drift between
+    // snapshots that never happened.
     const lineD = points
-      .map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(2)} ${p.y.toFixed(2)}`)
+      .map((p, i) =>
+        i === 0
+          ? `M ${p.x.toFixed(2)} ${p.y.toFixed(2)}`
+          : `L ${p.x.toFixed(2)} ${points[i - 1].y.toFixed(2)} L ${p.x.toFixed(2)} ${p.y.toFixed(2)}`,
+      )
       .join(" ");
 
     const tickYs = RATING_TICKS.map((t) => ({
@@ -408,93 +592,64 @@ function AiRatingHistoryChart({
     for (let i = 0; i < RATING_TICKS.length - 1; i++) {
       const hi = RATING_TICKS[i].value;
       const lo = RATING_TICKS[i + 1].value;
-      const yTop = valueToY(hi);
-      const yBot = valueToY(lo);
-      const key = `${hi}-${lo}`;
       let tone: "bull" | "weakBull" | "weakBear" | "bear";
       if (hi === 2) tone = "bull";
       else if (lo === -2) tone = "bear";
       else if (hi === 1) tone = "weakBull";
       else tone = "weakBear";
-      bandRects.push({
-        y1: yTop,
-        y2: yBot,
-        key,
-        tone,
-      });
+      bandRects.push({ y1: valueToY(hi), y2: valueToY(lo), key: `${hi}-${lo}`, tone });
     }
 
     const first = data[0];
     const last = data[data.length - 1];
-    const firstLabel = displayRatingForPoint(first.value, first.label);
-    const lastLabel = displayRatingForPoint(last.value, last.label);
-
-    const xTickIndices =
-      n <= 1
-        ? [0]
-        : n <= 4
-          ? data.map((_, i) => i)
-          : (() => {
-              const want = Math.min(6, n);
-              const out: number[] = [];
-              for (let k = 0; k < want; k++) {
-                out.push(Math.round((k / (want - 1)) * (n - 1)));
-              }
-              return [...new Set(out)].sort((a, b) => a - b);
-            })();
 
     return {
       points,
       lineD,
       tickYs,
       bandRects,
-      firstLabel,
-      lastLabel,
-      xTickIndices,
+      firstLabel: displayRatingForPoint(first.value, first.label),
+      lastLabel: displayRatingForPoint(last.value, last.label),
+      xTicks: axis.ticks,
     };
   }, [data, marginLeft, plotW, plotH, marginTop]);
 
-  if (!data.length) {
+  const xs = useMemo(() => layout?.points.map((p) => p.x) ?? [], [layout]);
+  const hover = useChartHover(xs, marginLeft, marginLeft + plotW);
+
+  if (!data.length || !layout) {
     return (
-      <div className="text-center text-muted small py-4">
-        No history available yet for this metric.
+      <div ref={ref} className="stock-card__trends-chart-wrap w-100">
+        <div className="text-center text-muted small py-4">
+          No history available yet for this metric.
+        </div>
       </div>
     );
   }
 
-  if (!layout) return null;
-
   const ariaLabel = `AI rating over time from ${layout.firstLabel} to ${layout.lastLabel}`;
-
-  const firstDateLabel = formatDateLabel(data[0].date);
-  const lastDateLabel = formatDateLabel(data[data.length - 1].date);
-  const rangeLabel =
-    firstDateLabel === lastDateLabel
-      ? firstDateLabel
-      : `${firstDateLabel} – ${lastDateLabel}`;
+  const hp = hover.index !== null ? layout.points[hover.index] : null;
 
   return (
-    <div className="stock-card__trends-chart-wrap stock-card__ai-rating-chart w-100">
+    <div ref={ref} className="stock-card__trends-chart-wrap stock-card__ai-rating-chart w-100">
       <div className="d-flex align-items-center flex-wrap gap-2 mb-2 small">
         <span
           className={`${getRatingBadgeClass(layout.lastLabel)} stock-card__badge`}
         >
           <span>Latest: {toTitleCase(layout.lastLabel)}</span>
         </span>
-        <span className="text-muted" aria-hidden>
-          •
-        </span>
-        <span className="text-muted">{rangeLabel}</span>
+        <ChartRange first={data[0].date} last={data[data.length - 1].date} />
       </div>
 
       <div className="position-relative">
         <svg
-          viewBox={`0 0 ${width} ${height}`}
-          preserveAspectRatio="xMidYMid meet"
+          width={width}
+          height={height}
           role="img"
           aria-label={ariaLabel}
           className="stock-card__ai-rating-chart-svg"
-          style={{ width: "100%", height: "auto", minHeight: "200px" }}
+          style={{ touchAction: "pan-y" }}
+          {...hover.handlers}
         >
           <defs>
             <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="0">
@@ -570,35 +725,33 @@ function AiRatingHistoryChart({
               fill="var(--bs-body-bg, #fff)"
               stroke="#9ACD32"
               strokeWidth={2}
-            >
-              <title>{`${p.ratingText} — ${p.dateLabel}`}</title>
-            </circle>
+            />
           ))}
 
-          {layout.xTickIndices.map((i) => {
-            const p = layout.points[i];
-            return (
-              <text
-                key={`xt-${i}`}
-                x={p.x}
-                y={height - 8}
-                textAnchor="middle"
-                fill="currentColor"
-                className="stock-card__ai-rating-x-label"
-                style={{ fontSize: "10px", opacity: 0.75 }}
-              >
-                {p.dateLabel}
-              </text>
-            );
-          })}
+          {layout.xTicks.map((t, k) => (
+            <text
+              key={`xt-${k}`}
+              x={t.x}
+              y={height - 8}
+              textAnchor={tickAnchor(t.x, width)}
+              fill="currentColor"
+              className="stock-card__ai-rating-x-label"
+              style={{ fontSize: "10px", opacity: 0.75 }}
+            >
+              {t.label}
+            </text>
+          ))}
+
+          {hp && (
+            <ChartCrosshair x={hp.x} y={hp.y} top={marginTop} bottom={marginTop + plotH} color="#9ACD32" />
+          )}
         </svg>
+        {hp && (
+          <ChartTooltip x={hp.x} y={hp.y} width={width} title={toTitleCase(hp.ratingText)} meta={hp.dateLabel} />
+        )}
       </div>
     </div>
   );
-}
-
-function formatPriceTooltip(value: number, dateLabel: string): string {
-  return `$${value.toFixed(2)} — ${dateLabel}`;
 }
 
 /** One recent-window band's label/fill/text color, keyed by which
@@ -726,8 +879,8 @@ function PriceHistoryChart({
   priceTrend: PriceTrendSummary;
   gradientId?: string;
 }) {
-  const width = 560;
-  const height = 200;
+  const { ref, width } = useChartWidth();
+  const height = CHART_HEIGHT;
   const marginLeft = 60;
   const marginRight = 14;
   const marginTop = 10;
@@ -763,12 +916,12 @@ function PriceHistoryChart({
 
     const valueToY = (v: number) => marginTop + ((domainMax - v) / span) * plotH;
 
+    // Trading-day prices: even spacing by index (no weekend/holiday gaps).
+    const axis = buildXAxis(data.map((d) => d.date), "index", marginLeft, plotW);
     const n = data.length;
-    const xAt = (index: number) =>
-      marginLeft + (n === 1 ? plotW / 2 : (index / (n - 1)) * plotW);
 
     const points = data.map((d, i) => ({
-      x: xAt(i),
+      x: axis.xs[i],
       y: valueToY(d.value),
       dateLabel: formatDateLabel(d.date),
       value: d.value,
@@ -784,58 +937,44 @@ function PriceHistoryChart({
       return { value: v, y: valueToY(v), label: `$${v.toFixed(2)}` };
     }).reverse();
 
-    const xTickIndices =
-      n <= 1
-        ? [0]
-        : n <= 4
-          ? data.map((_, i) => i)
-          : (() => {
-              const want = Math.min(6, n);
-              const out: number[] = [];
-              for (let k = 0; k < want; k++) {
-                out.push(Math.round((k / (want - 1)) * (n - 1)));
-              }
-              return [...new Set(out)].sort((a, b) => a - b);
-            })();
-
     // Shade the trailing window price_trend.py actually evaluated — only
     // when a pattern fired, so an unremarkable stretch of price stays plain.
     let recentBand: { x1: number; x2: number; label: string } | null = null;
     if (firedKind && n > PRICE_TREND_RECENT_WINDOW) {
       recentBand = {
-        x1: xAt(n - PRICE_TREND_RECENT_WINDOW),
-        x2: xAt(n - 1),
+        x1: axis.xs[n - PRICE_TREND_RECENT_WINDOW],
+        x2: axis.xs[n - 1],
         label: PRICE_TREND_BAND_STYLE[firedKind].label,
       };
     }
 
-    return { points, lineD, tickYs, xTickIndices, recentBand };
+    return { points, lineD, tickYs, xTicks: axis.ticks, recentBand };
   }, [data, marginLeft, plotW, plotH, marginTop, firedKind]);
 
-  if (!data.length) {
+  const xs = useMemo(() => layout?.points.map((p) => p.x) ?? [], [layout]);
+  const hover = useChartHover(xs, marginLeft, marginLeft + plotW);
+
+  if (!data.length || !layout) {
     return (
-      <div className="text-center text-muted small py-4">
-        No price history available yet for this symbol.
+      <div ref={ref} className="stock-card__trends-chart-wrap w-100">
+        <div className="text-center text-muted small py-4">
+          No price history available yet for this symbol.
+        </div>
       </div>
     );
   }
-
-  if (!layout) return null;
 
   const showMarkers = data.length <= 60;
   const last = data[data.length - 1];
   const lastPriceLabel = `$${last.value.toFixed(2)}`;
   const ariaLabel = `Daily closing price over time, latest ${lastPriceLabel}`;
-
-  const firstDateLabel = formatDateLabel(data[0].date);
-  const lastDateLabel = formatDateLabel(data[data.length - 1].date);
-  const rangeLabel =
-    firstDateLabel === lastDateLabel
-      ? firstDateLabel
-      : `${firstDateLabel} – ${lastDateLabel}`;
+  const hp = hover.index !== null ? layout.points[hover.index] : null;
+  // Day-over-day change at the hovered point, when there is a previous close.
+  const prev = hover.index !== null && hover.index > 0 ? data[hover.index - 1].value : null;
+  const dayChangePct = hp && prev ? ((hp.value - prev) / prev) * 100 : null;
 
   return (
-    <div className="stock-card__trends-chart-wrap stock-card__price-history-chart w-100">
+    <div ref={ref} className="stock-card__trends-chart-wrap stock-card__price-history-chart w-100">
       <div className="d-flex align-items-center flex-wrap gap-2 mb-2 small">
         <span className="badge bg-primary text-white stock-card__badge">
           <span>Latest: {lastPriceLabel}</span>
@@ -864,20 +1003,18 @@ function PriceHistoryChart({
             <i className="bi bi-exclamation-triangle-fill ms-1" aria-hidden />
           </span>
         )}
-        <span className="text-muted" aria-hidden>
-          •
-        </span>
-        <span className="text-muted">{rangeLabel}</span>
+        <ChartRange first={data[0].date} last={last.date} />
       </div>
 
       <div className="position-relative">
         <svg
-          viewBox={`0 0 ${width} ${height}`}
-          preserveAspectRatio="xMidYMid meet"
+          width={width}
+          height={height}
           role="img"
           aria-label={ariaLabel}
           className="stock-card__price-history-chart-svg"
-          style={{ width: "100%", height: "auto", minHeight: "200px" }}
+          style={{ touchAction: "pan-y" }}
+          {...hover.handlers}
         >
           <defs>
             <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="0">
@@ -896,9 +1033,9 @@ function PriceHistoryChart({
                 fill={PRICE_TREND_BAND_STYLE[firedKind].fill}
               />
               <text
-                x={(layout.recentBand.x1 + layout.recentBand.x2) / 2}
+                x={layout.recentBand.x2 - 4}
                 y={marginTop + 12}
-                textAnchor="middle"
+                textAnchor="end"
                 fill={PRICE_TREND_BAND_STYLE[firedKind].text}
                 style={{ fontSize: "10px", fontWeight: 600 }}
               >
@@ -949,27 +1086,39 @@ function PriceHistoryChart({
                 fill="var(--bs-body-bg, #fff)"
                 stroke="#3b82f6"
                 strokeWidth={1.5}
-              >
-                <title>{formatPriceTooltip(data[i].value, p.dateLabel)}</title>
-              </circle>
+              />
             ))}
 
-          {layout.xTickIndices.map((i) => {
-            const p = layout.points[i];
-            return (
-              <text
-                key={`price-xt-${i}`}
-                x={p.x}
-                y={height - 8}
-                textAnchor="middle"
-                fill="currentColor"
-                style={{ fontSize: "10px", opacity: 0.75 }}
-              >
-                {p.dateLabel}
-              </text>
-            );
-          })}
+          {layout.xTicks.map((t, k) => (
+            <text
+              key={`price-xt-${k}`}
+              x={t.x}
+              y={height - 8}
+              textAnchor={tickAnchor(t.x, width)}
+              fill="currentColor"
+              style={{ fontSize: "10px", opacity: 0.75 }}
+            >
+              {t.label}
+            </text>
+          ))}
+
+          {hp && (
+            <ChartCrosshair x={hp.x} y={hp.y} top={marginTop} bottom={marginTop + plotH} color="#3b82f6" />
+          )}
         </svg>
+        {hp && (
+          <ChartTooltip
+            x={hp.x}
+            y={hp.y}
+            width={width}
+            title={`$${hp.value.toFixed(2)}`}
+            meta={
+              dayChangePct === null
+                ? hp.dateLabel
+                : `${hp.dateLabel} · ${dayChangePct >= 0 ? "+" : ""}${dayChangePct.toFixed(1)}%`
+            }
+          />
+        )}
       </div>
     </div>
   );

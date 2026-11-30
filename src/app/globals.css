@@ -2358,6 +2358,34 @@ button.stock-card__user-pill-trigger[aria-expanded="true"] {
   color: var(--accent) !important;
 }
 
+/* ---- Time-series chart hover readout (trends panel) ---- */
+.history-chart-tooltip {
+  position: absolute;
+  z-index: 2;
+  padding: 0.35rem 0.6rem;
+  border-radius: 10px;
+  background: var(--dropdown-bg);
+  border: 1px solid var(--input-border);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  font-size: 0.75rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  color: var(--text-primary);
+  pointer-events: none;
+}
+
+.history-chart-tooltip__value {
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.history-chart-tooltip__meta {
+  color: var(--text-secondary);
+}
+
 /* ---- Signal history table (trends panel) ---- */
 .signal-history {
   background: var(--glass-bg-subtle);
