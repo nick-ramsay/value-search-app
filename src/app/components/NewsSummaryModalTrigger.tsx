@@ -3,23 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
-/** Same fixed-UTC formatting convention as StockResultCard's other
- * "last updated" timestamps — avoids a client/server hydration mismatch
- * from the browser's local timezone. */
-function formatUpdatedAt(value?: string) {
-  if (!value) return "";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  try {
-    const datePart = date.toLocaleDateString("en-US", {
-      dateStyle: "medium",
-      timeZone: "UTC",
-    });
-    return `${datePart} UTC`;
-  } catch {
-    return "";
-  }
-}
+import { useLocalTime } from "@/lib/local-time";
 
 export default function NewsSummaryModalTrigger({
   modalId,
@@ -37,7 +21,8 @@ export default function NewsSummaryModalTrigger({
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
-  const formattedUpdatedAt = formatUpdatedAt(updatedAt);
+  // The summary's generation moment, as a date in the viewer's own time zone.
+  const formattedUpdatedAt = useLocalTime(updatedAt, "date");
 
   const modalEl = (
     <div

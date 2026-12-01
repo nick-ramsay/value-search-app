@@ -4,6 +4,7 @@ import ReactMarkdown from "react-markdown";
 import clientPromise from "@/lib/mongodb";
 import AppNavbar from "../components/AppNavbar";
 import SectorFilterClient from "../components/SectorFilterClient";
+import { LocalTime } from "@/lib/local-time";
 
 const COLLECTION = "stock-sector-industry-assessments";
 
@@ -61,17 +62,6 @@ async function getAssessments(sector?: string): Promise<SectorIndustryAssessment
           ? doc.lastUpdated
           : null,
   }));
-}
-
-function formatDate(iso: string | null): string {
-  if (!iso) return "Unknown";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "Unknown";
-  return d.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
 }
 
 function groupBySector(
@@ -205,7 +195,7 @@ export default async function SectorAssessmentsPage({
                                           <ReactMarkdown>{item.assessment}</ReactMarkdown>
                                         </div>
                                         <p className="sector-assessments-updated mb-0">
-                                          Last updated {formatDate(item.lastUpdated)}
+                                          Last updated <LocalTime value={item.lastUpdated} variant="date" fallback="Unknown" />
                                         </p>
                                       </div>
                                     </div>

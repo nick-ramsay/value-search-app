@@ -3,6 +3,7 @@ import ReactMarkdown from "react-markdown";
 
 import clientPromise from "@/lib/mongodb";
 import AppNavbar from "../components/AppNavbar";
+import { LocalTime } from "@/lib/local-time";
 
 const COLLECTION = "stock-economy-assessment";
 
@@ -90,17 +91,6 @@ const getAssessment = cache(async (): Promise<EconomyAssessment | null> => {
   };
 });
 
-function formatDate(iso: string | null): string {
-  if (!iso) return "Unknown";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "Unknown";
-  return d.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}
-
 export default async function EconomyAssessmentPage() {
   const assessment = await getAssessment();
   const hasContent =
@@ -147,7 +137,7 @@ export default async function EconomyAssessmentPage() {
                         {" · "}
                       </>
                     )}
-                    Last updated {formatDate(assessment.lastUpdated)}
+                    Last updated <LocalTime value={assessment.lastUpdated} variant="date" fallback="Unknown" />
                     {assessment.dataCurrency && assessment.dataCurrency !== "Unknown" && (
                       <> {" · "} Data currency: {assessment.dataCurrency}</>
                     )}

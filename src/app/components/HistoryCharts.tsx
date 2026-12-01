@@ -87,27 +87,39 @@ type FetchState =
   | { status: "success"; data: HistoryResponse }
   | { status: "error"; message: string };
 
-/** Full date, e.g. "Nov 28, 2026". Fixed locale AND fixed UTC timezone so
- * server and client always match (no hydration mismatch) and a date-only
- * "YYYY-MM-DD" (parsed as UTC midnight) can't render as the previous day in a
- * timezone west of UTC. */
-function formatDateLabel(dateIso: string): string {
+/** Full date, e.g. "Nov 28, 2026".
+ *
+ * Two kinds of date reach the charts, and they must be treated differently:
+ *  - CALENDAR dates — a trading day like "2026-12-01" (price history, signal
+ *    start/end). They name a DAY, not a moment, so they're formatted in UTC
+ *    (default): parsed as UTC midnight, converting them to the viewer's zone
+ *    would show the previous day west of UTC.
+ *  - INSTANTS — real timestamps (score / AI-rating history). Pass `local` to
+ *    show the date in the viewer's own time zone.
+ * (These charts only mount after a client-side fetch, so using the viewer's
+ * zone here cannot cause a server/client hydration mismatch.) */
+function formatDateLabel(dateIso: string, local = false): string {
   const d = new Date(dateIso);
   if (Number.isNaN(d.getTime())) return "";
   return d.toLocaleDateString("en-US", {
     year: "numeric",
     month: "short",
     day: "numeric",
-    timeZone: "UTC",
+    ...(local ? {} : { timeZone: "UTC" }),
   });
 }
 
 /** Compact axis date, e.g. "Nov 28" — or "Nov 28 '26" when the series spans
  * more than one calendar year, so the year is only spent where it's needed. */
-function formatAxisDate(ms: number, withYear: boolean): string {
+function formatAxisDate(ms: number, withYear: boolean, local = false): string {
   const d = new Date(ms);
-  const base = d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
-  return withYear ? `${base} '${String(d.getUTCFullYear()).slice(-2)}` : base;
+  const base = d.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    ...(local ? {} : { timeZone: "UTC" }),
+  });
+  const year = local ? d.getFullYear() : d.getUTCFullYear();
+  return withYear ? `${base} '${String(year).slice(-2)}` : base;
 }
 
 // ─── Shared chart plumbing ───────────────────────────────────────────────────
@@ -142,11 +154,15 @@ type XAxis = { xs: number[]; ticks: { x: number; label: string }[] };
 function buildXAxis(dates: string[], mode: "index" | "time", left: number, plotW: number): XAxis {
   const n = dates.length;
   const times = dates.map((d) => Date.parse(d));
+  // "time" mode is used for instants (score / AI-rating snapshots) → viewer's
+  // zone; "index" mode for calendar trading days (price) → UTC, unshifted.
+  const local = mode === "time";
+  const yearOf = (t: number) => (local ? new Date(t).getFullYear() : new Date(t).getUTCFullYear());
   const crossYear =
     n > 0 &&
     !Number.isNaN(times[0]) &&
     !Number.isNaN(times[n - 1]) &&
-    new Date(times[0]).getUTCFullYear() !== new Date(times[n - 1]).getUTCFullYear();
+    yearOf(times[0]) !== yearOf(times[n - 1]);
   const count = pickTickCount(plotW);
 
   const useTime =
@@ -157,7 +173,7 @@ function buildXAxis(dates: string[], mode: "index" | "time", left: number, plotW
     const xs = times.map((t) => left + ((t - t0) / span) * plotW);
     const ticks = Array.from({ length: count }, (_, k) => {
       const t = t0 + (k / (count - 1)) * span;
-      return { x: left + (k / (count - 1)) * plotW, label: formatAxisDate(t, crossYear) };
+      return { x: left + (k / (count - 1)) * plotW, label: formatAxisDate(t, crossYear, local) };
     });
     return { xs, ticks };
   }
@@ -171,7 +187,7 @@ function buildXAxis(dates: string[], mode: "index" | "time", left: number, plotW
         : [...new Set(Array.from({ length: count }, (_, k) => Math.round((k / (count - 1)) * (n - 1))))];
   const ticks = indices.map((i) => ({
     x: xs[i],
-    label: Number.isNaN(times[i]) ? "" : formatAxisDate(times[i], crossYear),
+    label: Number.isNaN(times[i]) ? "" : formatAxisDate(times[i], crossYear, local),
   }));
   return { xs, ticks };
 }
@@ -290,9 +306,9 @@ function ChartTooltip({
 
 /** "May 31, 2026 – Nov 28, 2026", kept on one line so the range never splits
  * mid-way on a narrow screen (it wraps below the badges as a unit instead). */
-function ChartRange({ first, last }: { first: string; last: string }) {
-  const a = formatDateLabel(first);
-  const b = formatDateLabel(last);
+function ChartRange({ first, last, local = false }: { first: string; last: string; local?: boolean }) {
+  const a = formatDateLabel(first, local);
+  const b = formatDateLabel(last, local);
   return <span className="text-muted text-nowrap">{a === b ? a : `${a} – ${b}`}</span>;
 }
 
@@ -351,7 +367,7 @@ function ValueScoreHistoryChart({
     const points = data.map((d, i) => ({
       x: axis.xs[i],
       y: valueToY(d.value),
-      dateLabel: formatDateLabel(d.date),
+      dateLabel: formatDateLabel(d.date, true),
       value: d.value,
     }));
 
@@ -404,7 +420,7 @@ function ValueScoreHistoryChart({
         <span className={scoreBadgeClassForPercent(last.value)}>
           <span>Latest: {lastPctLabel}</span>
         </span>
-        <ChartRange first={data[0].date} last={last.date} />
+        <ChartRange first={data[0].date} last={last.date} local />
       </div>
 
       <div className="position-relative">
@@ -579,7 +595,7 @@ function AiRatingHistoryChart({
     const points = data.map((d, i) => ({
       x: axis.xs[i],
       y: valueToY(d.value),
-      dateLabel: formatDateLabel(d.date),
+      dateLabel: formatDateLabel(d.date, true),
       ratingText: displayRatingForPoint(d.value, d.label),
     }));
 
@@ -654,7 +670,7 @@ function AiRatingHistoryChart({
         >
           <span>Latest: {toTitleCase(layout.lastLabel)}</span>
         </span>
-        <ChartRange first={data[0].date} last={data[data.length - 1].date} />
+        <ChartRange first={data[0].date} last={data[data.length - 1].date} local />
       </div>
 
       <div className="position-relative">

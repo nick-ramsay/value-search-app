@@ -4,6 +4,7 @@ import ReactMarkdown from "react-markdown";
 
 import clientPromise from "@/lib/mongodb";
 import AppNavbar from "../components/AppNavbar";
+import { LocalTime } from "@/lib/local-time";
 
 const COLLECTION = "stock-undervalued-reports";
 
@@ -161,17 +162,6 @@ const getReport = cache(async (): Promise<UndervaluedReport | null> => {
   };
 });
 
-function formatDate(iso: string | null): string {
-  if (!iso) return "Unknown";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "Unknown";
-  return d.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}
-
 export default async function UndervaluedPicksPage() {
   const report = await getReport();
   const hasContent = !!report && (report.picks.length > 0 || !!report.rawText);
@@ -219,7 +209,7 @@ export default async function UndervaluedPicksPage() {
                         {" · "}
                       </>
                     )}
-                    Last updated {formatDate(report.lastUpdated)}
+                    Last updated <LocalTime value={report.lastUpdated} variant="date" fallback="Unknown" />
                   </p>
                   <p className="undervalued-criteria">
                     <span className="undervalued-criteria__item">

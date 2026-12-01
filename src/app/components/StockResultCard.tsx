@@ -12,6 +12,7 @@ import CardNotes from "./CardComments";
 import StockRefreshButton from "./StockRefreshButton";
 import NewsSummaryModalTrigger from "./NewsSummaryModalTrigger";
 import ReactMarkdown from "react-markdown";
+import { useLocalTime } from "@/lib/local-time";
 
 function getRatingAccentClass(rating: string): string {
   switch (rating.trim().toUpperCase()) {
@@ -215,41 +216,6 @@ function AssessmentDataPanel({
   );
 }
 
-/** Format date/time with a fixed locale AND timeZone so server and client
- * render byte-for-byte the same string. Locale alone isn't enough —
- * toLocaleDateString/toLocaleTimeString fall back to the runtime's local
- * timezone when none is given, which differs between the server (Vercel,
- * UTC) and the client (the visitor's own device) for anyone not in UTC.
- * That mismatch is this component's own initial render (unconditionally
- * part of the AI-assessment section, not gated behind a click-reveal
- * state like the price/assessment "last updated" toggles elsewhere in
- * this file), so it's compared during hydration and fails — confirmed via
- * a live WebKit/iPhone-viewport reproduction (React error #418) that
- * didn't reproduce in Chromium, since V8's Intl (Node's engine too) and
- * JavaScriptCore's Intl apply the runtime's zone the same way, but the
- * two runtimes themselves (Vercel's Lambda vs a real device) sit in
- * different zones. Pinning to UTC removes the ambiguity entirely. */
-function formatLastUpdated(value?: string) {
-  if (!value) return "";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  try {
-    const datePart = date.toLocaleDateString("en-US", {
-      dateStyle: "medium",
-      timeZone: "UTC",
-    });
-    const timePart = date.toLocaleTimeString("en-US", {
-      hour: "numeric",
-      minute: "2-digit",
-      hour12: true,
-      timeZone: "UTC",
-    });
-    return `${datePart} ${timePart} UTC`;
-  } catch {
-    return date.toISOString();
-  }
-}
-
 type StockResultCardProps = {
   item: ValueRecord;
   compact?: boolean;
@@ -262,6 +228,10 @@ export default function StockResultCard({
   compact = false,
   minHeight,
 }: StockResultCardProps) {
+  // Real timestamps shown in the viewer's own time zone (UTC until mounted, so
+  // server and first client render agree — see src/lib/local-time.tsx).
+  const priceUpdatedText = useLocalTime(item.priceLastUpdated);
+  const assessmentUpdatedText = useLocalTime(item.aiAssessmentLastUpdated);
   const instanceId = useId();
   const cardDomId = `${item._id}-${instanceId}`;
   const collapseId = `collapse-${cardDomId}`;
@@ -531,7 +501,7 @@ export default function StockResultCard({
                 </button>
                 {showPriceLastUpdated ? (
                   <span className="stock-card__time-text">
-                    {formatLastUpdated(item.priceLastUpdated)}
+                    {priceUpdatedText}
                   </span>
                 ) : null}
               </>
@@ -567,7 +537,7 @@ export default function StockResultCard({
             {showAssessmentLastUpdated ? (
               <span className="stock-card__time-text ms-1">
                 {item.aiAssessmentLastUpdated
-                  ? formatLastUpdated(item.aiAssessmentLastUpdated)
+                  ? assessmentUpdatedText
                   : "Last generated time not available"}
               </span>
             ) : null}
@@ -705,7 +675,7 @@ export default function StockResultCard({
               ))}
               {item.aiAssessmentLastUpdated ? (
                 <p className="stock-card__assessment-updated">
-                  <i className="bi bi-clock-history" aria-hidden /> Updated <span>{formatLastUpdated(item.aiAssessmentLastUpdated)}</span>
+                  <i className="bi bi-clock-history" aria-hidden /> Updated <span>{assessmentUpdatedText}</span>
                 </p>
               ) : null}
             </div>
@@ -718,7 +688,7 @@ export default function StockResultCard({
               ) : null}
               {item.aiAssessmentLastUpdated ? (
                 <p className="stock-card__assessment-updated">
-                  <i className="bi bi-clock-history" aria-hidden /> Updated <span>{formatLastUpdated(item.aiAssessmentLastUpdated)}</span>
+                  <i className="bi bi-clock-history" aria-hidden /> Updated <span>{assessmentUpdatedText}</span>
                 </p>
               ) : null}
             </div>

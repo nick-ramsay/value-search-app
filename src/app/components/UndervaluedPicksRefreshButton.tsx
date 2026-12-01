@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { formatInstant } from "@/lib/local-time";
 
 type RefreshStatus = "pending" | "processing" | "complete" | "error";
 
@@ -22,15 +23,10 @@ type RefreshState = {
 
 const POLL_INTERVAL_MS = 4000;
 
+/** When the cooldown ends, in the admin's own time zone (this renders only
+ * after the state fetch, i.e. client-side, so no hydration concern). */
 function formatCooldownTime(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "later";
-  return d.toLocaleString("en-US", {
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  });
+  return formatInstant(iso, "datetimeShort") || "later";
 }
 
 /**
