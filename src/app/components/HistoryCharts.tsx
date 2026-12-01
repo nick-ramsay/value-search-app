@@ -898,6 +898,11 @@ function SignalHistoryTable({
   );
 }
 
+/** "$1,873.10" — two decimals and thousands separators, matching the axis ticks. */
+function formatPriceFull(value: number): string {
+  return `$${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
 const PRICE_CHART_HEIGHT = 300;
 const PRICE_VOLUME_HEIGHT = 48;
 const PRICE_RANGE_STORAGE_KEY = "valueSearch.priceChartRange";
@@ -954,8 +959,17 @@ function PriceHistoryChart({
   const visible = useMemo(() => sliceByRange(data, range), [data, range]);
 
   const height = PRICE_CHART_HEIGHT;
-  const marginLeft = 8;
-  const marginRight = 58; // price axis lives on the right, like Yahoo Finance
+  // The price axis lives on the right, like Yahoo Finance. Its column is sized
+  // from the widest price actually shown (the latest-price tag, or the highest
+  // axis label) instead of a fixed guess: a fixed width left an empty strip on
+  // the right for short prices and overflowed for long ones ("$1,873.10").
+  const lastValue = visible[visible.length - 1]?.value ?? 0;
+  const maxValue = visible.length ? Math.max(...visible.map((d) => d.value)) : 0;
+  const axisChars = Math.max(formatPriceFull(lastValue).length, formatPriceFull(maxValue).length);
+  const tagW = Math.max(42, Math.ceil(axisChars * 6.3) + 10);
+  const edgeInset = 2; // tag/labels sit flush to the right edge, mirroring the left
+  const marginLeft = 4;
+  const marginRight = tagW + edgeInset + 4; // + gap between plot and axis
   const marginTop = 12;
   const marginBottom = 22; // x-axis labels
   const plotW = width - marginLeft - marginRight;
@@ -1072,7 +1086,7 @@ function PriceHistoryChart({
       ? `${sign}$${Math.abs(change).toFixed(2)}`
       : `${sign}$${Math.abs(change).toFixed(2)} (${sign}${Math.abs(changePct).toFixed(2)}%)`;
   const rangeMeta = CHART_RANGES.find((r) => r.key === range);
-  const lastPriceLabel = `$${last.value.toFixed(2)}`;
+  const lastPriceLabel = formatPriceFull(last.value);
   const ariaLabel = `Daily closing price, ${rangeMeta?.title.toLowerCase() ?? "selected range"}: latest ${lastPriceLabel}, ${changeLabel}`;
 
   const hp = hover.index !== null ? layout.points[hover.index] : null;
@@ -1201,9 +1215,9 @@ function PriceHistoryChart({
                   letting the two overlap into unreadable text. */}
               {Math.abs(t.y - layout.lastY) >= 12 && (
                 <text
-                  x={marginLeft + plotW + 8}
+                  x={width - edgeInset - 4}
                   y={t.y}
-                  textAnchor="start"
+                  textAnchor="end"
                   dominantBaseline="middle"
                   fill="currentColor"
                   style={{ fontSize: "11px", opacity: 0.8 }}
@@ -1257,15 +1271,15 @@ function PriceHistoryChart({
               style={{ fill: "var(--pc-accent)" }}
             />
             <rect
-              x={marginLeft + plotW + 4}
+              x={width - edgeInset - tagW}
               y={layout.lastY - 9}
-              width={50}
+              width={tagW}
               height={18}
               rx={4}
               style={{ fill: "var(--pc-accent)" }}
             />
             <text
-              x={marginLeft + plotW + 4 + 25}
+              x={width - edgeInset - tagW / 2}
               y={layout.lastY}
               textAnchor="middle"
               dominantBaseline="middle"
@@ -1305,7 +1319,7 @@ function PriceHistoryChart({
             y={hp.y}
             width={width}
             height={height}
-            title={`$${hoverPoint.value.toFixed(2)}`}
+            title={formatPriceFull(hoverPoint.value)}
             meta={
               dayChangePct === null
                 ? hp.dateLabel
@@ -1479,9 +1493,6 @@ export function HistoryChartsPanel({
             </button>
           )}
         </div>
-        <p className="stock-card__trends-intro small text-muted mb-3">
-          Explore how the value score and AI rating have evolved over time.
-        </p>
         <div className="d-flex flex-wrap align-items-center gap-2 mb-3">
           <div className="stock-card__trends-view-toggle btn-group btn-group-sm" role="group" aria-label="History view">
             <button
