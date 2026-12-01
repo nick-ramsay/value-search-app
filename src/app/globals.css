@@ -1,78 +1,78 @@
 /* ============================================
-   Design system: taskboard-style glass, gradient, light/dark
+   Design system — two themes: a standard LIGHT and a standard DARK.
+   Warm sand / charcoal surfaces, hairline borders and a single rosewood
+   accent: a calm, flat look. No per-user background presets.
+   The token names below (--glass-*, --accent, --text-*, --bg-*) are what
+   every component reads; change a theme here and the whole app follows.
    ============================================ */
 
 :root,
 [data-theme="light"] {
-  /* Glass material — taskboard.work's own values */
-  --glass-bg: rgba(255, 255, 255, 0.45);
-  --glass-bg-strong: rgba(255, 255, 255, 0.65);
-  --glass-bg-subtle: rgba(255, 255, 255, 0.35);
-  --glass-border: rgba(255, 255, 255, 0.5);
-  --glass-border-subtle: rgba(255, 255, 255, 0.28);
-  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
-  --glass-shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.12);
-  --glass-shadow-floating: 0 12px 48px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.05);
-  --glass-blur: 20px;
-  --glass-blur-strong: 28px;
-  --glass-blur-stronger: 80px;
-  --glass-highlight: rgba(255, 255, 255, 0.8);
-  --skeleton-base: rgba(18, 22, 30, 0.08);
-  --skeleton-sheen: rgba(255, 255, 255, 0.9);
+  /* ── Surfaces ──────────────────────────────────────────────────────────
+     Flat, warm and opaque. These keep the old "glass" token NAMES so every
+     component that reads them keeps working, but the values are now solid
+     colours with hairline borders and barely-there shadows (no blur). */
+  --glass-bg: #fffdf9;
+  --glass-bg-strong: #fffdf9;
+  --glass-bg-subtle: #efebe2;
+  --glass-border: rgba(54, 44, 30, 0.14);
+  --glass-border-subtle: rgba(54, 44, 30, 0.09);
+  --glass-shadow: 0 1px 2px rgba(40, 30, 15, 0.04), 0 2px 10px rgba(40, 30, 15, 0.04);
+  --glass-shadow-lg: 0 8px 28px rgba(40, 30, 15, 0.09);
+  --glass-shadow-floating: 0 12px 36px rgba(40, 30, 15, 0.12), 0 2px 6px rgba(40, 30, 15, 0.05);
+  --glass-blur: 0px;
+  --glass-blur-strong: 0px;
+  --glass-blur-stronger: 0px;
+  --glass-highlight: rgba(255, 255, 255, 0.9);
+  --skeleton-base: rgba(54, 44, 30, 0.07);
+  --skeleton-sheen: rgba(255, 255, 255, 0.85);
 
-  /* Typography — taskboard.work's exact stack */
+  /* Typography — the app's own system sans (headings keep their monospace). */
   --font-sans: ui-sans-serif, system-ui, sans-serif, 'Segoe UI', Roboto, sans-serif;
 
-  /* Accent — taskboard.work's blue. Color-coded labels (BUY/SELL badges,
-     value-search-score, price-trend pills, speculative-risk flags) do NOT
-     use this token — they're independently colored (.badge.bg-success/
-     bg-danger/bg-warning etc.), so this swap can't affect them. */
-  --accent: #0071e3;
-  --accent-hover: #0077ed;
-  --accent-glass: rgba(0, 113, 227, 0.15);
-  --accent-soft: rgba(0, 113, 227, 0.15);
+  /* Accent — a warm rosewood. Color-coded labels (BUY/SELL badges, value score,
+     price-trend pills, speculative-risk flags) do NOT use this token — they're
+     independently colored (.badge.bg-success/bg-danger/bg-warning etc.). */
+  --accent: #b4503f;
+  --accent-hover: #9e4435;
+  --accent-glass: rgba(180, 80, 63, 0.12);
+  --accent-soft: rgba(180, 80, 63, 0.12);
+  /* Accent as TEXT on a light surface (the base clay is too light for small text). */
+  --accent-text: #9a4132;
 
-  /* Unified text-input focus highlight — soft accent-tinted ring + lift.
-     Shared by every text input so active fields feel identical app-wide. */
+  /* Unified text-input focus highlight — soft accent ring. */
   --input-focus-border: var(--accent);
-  --input-focus-ring: 0 0 0 3px var(--accent-glass), 0 3px 12px -6px rgba(0, 113, 227, 0.45);
+  --input-focus-ring: 0 0 0 3px var(--accent-glass);
   --input-focus-border-danger: var(--danger-clear);
-  --input-focus-ring-danger: 0 0 0 3px var(--danger-glass), 0 3px 12px -6px rgba(196, 32, 44, 0.4);
+  --input-focus-ring-danger: 0 0 0 3px var(--danger-glass);
 
-  /* Unified text-input fill/border — deliberately NOT --glass-bg-subtle: that
-     token is a translucent wash of the page's own tone (white-on-near-white
-     here), so it barely separates from whatever's behind it. A flat
-     mid-slate tint at moderate opacity reads as a clearly distinct field
-     against the near-white page in both default and forced light. */
-  --input-bg: rgba(132, 140, 158, 0.18);
-  --input-border: rgba(60, 60, 76, 0.22);
+  /* Inputs are white on the ivory page with a clear hairline border. */
+  --input-bg: #fffdf9;
+  --input-border: rgba(54, 44, 30, 0.24);
 
   /* Semantic */
-  --danger: #C4202C;
+  --danger: #c4202c;
   --danger-glass: rgba(196, 32, 44, 0.11);
   --danger-soft: rgba(196, 32, 44, 0.11);
-  --danger-clear: #C4202C;
-  --success: #0D7A42;
+  --danger-clear: #c4202c;
+  --success: #0d7a42;
   --success-glass: rgba(13, 122, 66, 0.12);
 
-  /* Text */
-  --text-primary: rgba(18, 22, 30, 0.87);
-  --text-secondary: rgba(18, 22, 30, 0.54);
-  --text-tertiary: rgba(18, 22, 30, 0.38);
-  --text-on-glass: rgba(18, 22, 30, 0.92);
+  /* Text — warm near-black on ivory. */
+  --text-primary: #1f1c17;
+  --text-secondary: #625c51;
+  --text-tertiary: #8f887a;
+  --text-on-glass: #1f1c17;
 
-  /* Background (default) – taskboard.work's own default gradient ("focused
-     sunrise → calm teal → crisp sky"). Users can pick an alternate
-     background from /settings (see the data-bg-theme blocks below), which
-     override --bg-start/--bg-mid/--bg-end; this is what shows before any
-     such choice is made. */
-  --bg-start: #f9efe0;
-  --bg-mid: #d9f2f0;
-  --bg-end: #d6e9ff;
+  /* Page background — one flat ivory (all three stops equal, so the gradient
+     rules below render as a solid colour). */
+  --bg-start: #f5f2ec;
+  --bg-mid: #f5f2ec;
+  --bg-end: #f5f2ec;
 
-  /* Dropdown (light) */
-  --dropdown-bg: rgba(255, 255, 255, 0.95);
-  --dropdown-border: rgba(255, 255, 255, 0.5);
+  /* Dropdown */
+  --dropdown-bg: #fffdf9;
+  --dropdown-border: rgba(54, 44, 30, 0.14);
 
   /* Motion */
   --transition-fast: 0.18s ease;
@@ -82,295 +82,138 @@
   --navbar-height: 3.5rem;
 }
 
-/* System preference dark (when theme is "system" and OS is dark) */
+/* Dark: system preference (when no explicit theme is chosen and the OS is dark) */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    /* Glass material — taskboard.work's own dark values */
-    --glass-bg: rgba(30, 30, 40, 0.6);
-    --glass-bg-strong: rgba(40, 40, 55, 0.75);
-    --glass-bg-subtle: rgba(18, 20, 28, 0.52);
-    --glass-border: rgba(255, 255, 255, 0.12);
-    --glass-border-subtle: rgba(255, 255, 255, 0.08);
-    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-    --glass-shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.5);
-    --glass-shadow-floating: 0 12px 48px rgba(0, 0, 0, 0.5);
-    --glass-highlight: rgba(255, 255, 255, 0.05);
-    --skeleton-base: rgba(255, 255, 255, 0.09);
-    --skeleton-sheen: rgba(255, 255, 255, 0.28);
+    /* ── Surfaces ── warm charcoal, flat and opaque (see the light theme). */
+    --glass-bg: #2b2824;
+    --glass-bg-strong: #35312c;
+    --glass-bg-subtle: #26231f;
+    --glass-border: rgba(255, 240, 220, 0.11);
+    --glass-border-subtle: rgba(255, 240, 220, 0.07);
+    --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 10px rgba(0, 0, 0, 0.22);
+    --glass-shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.4);
+    --glass-shadow-floating: 0 12px 36px rgba(0, 0, 0, 0.5);
+    --glass-highlight: rgba(255, 255, 255, 0.04);
+    --skeleton-base: rgba(255, 255, 255, 0.08);
+    --skeleton-sheen: rgba(255, 255, 255, 0.2);
 
-    /* Accent — taskboard.work's blue. Color-coded labels (BUY/SELL badges,
-       value-search-score, price-trend pills, speculative-risk flags) do
-       NOT use this token — they're independently colored (.badge.bg-success/
-       bg-danger/bg-warning etc.), so this swap can't affect them. */
-    --accent: #0a84ff;
-    --accent-hover: #409cff;
-    --accent-glass: rgba(10, 132, 255, 0.25);
-    --accent-soft: rgba(10, 132, 255, 0.25);
+    --accent: #e07b6a;
+    --accent-hover: #ea9082;
+    --accent-glass: rgba(224, 123, 106, 0.2);
+    --accent-soft: rgba(224, 123, 106, 0.2);
+    --accent-text: #ee9c8d;
 
     --input-focus-border: var(--accent);
-    --input-focus-ring: 0 0 0 3px var(--accent-glass), 0 3px 14px -6px rgba(10, 132, 255, 0.5);
+    --input-focus-ring: 0 0 0 3px var(--accent-glass);
     --input-focus-border-danger: var(--danger-clear);
-    --input-focus-ring-danger: 0 0 0 3px var(--danger-glass), 0 3px 14px -6px rgba(255, 77, 85, 0.45);
+    --input-focus-ring-danger: 0 0 0 3px var(--danger-glass);
 
-    /* Lighter than the page (page is near-black navy), not just a translucent
-       wash of the same dark tone — --glass-bg-subtle here was nearly the
-       exact page color at 52% opacity, which barely separates visually. */
-    --input-bg: rgba(255, 255, 255, 0.12);
-    --input-border: rgba(255, 255, 255, 0.20);
+    /* A step lighter than the card surface so a field reads as a field. */
+    --input-bg: #35312c;
+    --input-border: rgba(255, 240, 220, 0.17);
 
-    --danger: #FF4D55;
-    --danger-glass: rgba(255, 77, 85, 0.20);
-    --danger-soft: rgba(255, 77, 85, 0.20);
-    --danger-clear: #FF4D55;
-    --success: #2FE085;
-    --success-glass: rgba(47, 224, 133, 0.20);
+    --danger: #ff6b6b;
+    --danger-glass: rgba(255, 107, 107, 0.2);
+    --danger-soft: rgba(255, 107, 107, 0.2);
+    --danger-clear: #ff6b6b;
+    --success: #3fd68a;
+    --success-glass: rgba(63, 214, 138, 0.2);
 
-    --text-primary: rgba(232, 236, 242, 0.93);
-    --text-secondary: rgba(232, 236, 242, 0.58);
-    --text-tertiary: rgba(232, 236, 242, 0.42);
-    --text-on-glass: rgba(232, 236, 242, 0.97);
+    --text-primary: #efeae0;
+    --text-secondary: #bdb6a8;
+    --text-tertiary: #8a8376;
+    --text-on-glass: #f6f1e8;
 
-    /* Background (default) – taskboard.work's own default dark gradient
-       ("rich navy → teal → indigo"). Users can pick an alternate
-       background from /settings (see the data-bg-theme blocks below),
-       which override --bg-start/--bg-mid/--bg-end; this is what shows
-       before any such choice is made. */
-    --bg-start: #0c1442;
-    --bg-mid: #0e3d4a;
-    --bg-end: #1e1b4b;
+    --bg-start: #211f1c;
+    --bg-mid: #211f1c;
+    --bg-end: #211f1c;
 
-    --dropdown-bg: rgba(35, 35, 48, 0.97);
-    --dropdown-border: rgba(255, 255, 255, 0.1);
+    --dropdown-bg: #2b2824;
+    --dropdown-border: rgba(255, 240, 220, 0.11);
   }
 }
 
-/* Forced dark theme */
+/* Dark: explicitly chosen */
 [data-theme="dark"] {
-  /* Glass material — taskboard.work's own dark values */
-  --glass-bg: rgba(30, 30, 40, 0.6);
-  --glass-bg-strong: rgba(40, 40, 55, 0.75);
-  --glass-bg-subtle: rgba(18, 20, 28, 0.52);
-  --glass-border: rgba(255, 255, 255, 0.12);
-  --glass-border-subtle: rgba(255, 255, 255, 0.08);
-  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-  --glass-shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.5);
-  --glass-shadow-floating: 0 12px 48px rgba(0, 0, 0, 0.5);
-  --glass-highlight: rgba(255, 255, 255, 0.05);
-  --skeleton-base: rgba(255, 255, 255, 0.09);
-  --skeleton-sheen: rgba(255, 255, 255, 0.28);
+  /* ── Surfaces ── warm charcoal, flat and opaque (see the light theme). */
+  --glass-bg: #2b2824;
+  --glass-bg-strong: #35312c;
+  --glass-bg-subtle: #26231f;
+  --glass-border: rgba(255, 240, 220, 0.11);
+  --glass-border-subtle: rgba(255, 240, 220, 0.07);
+  --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 10px rgba(0, 0, 0, 0.22);
+  --glass-shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.4);
+  --glass-shadow-floating: 0 12px 36px rgba(0, 0, 0, 0.5);
+  --glass-highlight: rgba(255, 255, 255, 0.04);
+  --skeleton-base: rgba(255, 255, 255, 0.08);
+  --skeleton-sheen: rgba(255, 255, 255, 0.2);
 
-  /* Accent — taskboard.work's blue. Color-coded labels (BUY/SELL badges,
-     value-search-score, price-trend pills, speculative-risk flags) do NOT
-     use this token — they're independently colored (.badge.bg-success/
-     bg-danger/bg-warning etc.), so this swap can't affect them. */
-  --accent: #0a84ff;
-  --accent-hover: #409cff;
-  --accent-glass: rgba(10, 132, 255, 0.25);
-  --accent-soft: rgba(10, 132, 255, 0.25);
+  --accent: #e07b6a;
+  --accent-hover: #ea9082;
+  --accent-glass: rgba(224, 123, 106, 0.2);
+  --accent-soft: rgba(224, 123, 106, 0.2);
+  --accent-text: #ee9c8d;
 
   --input-focus-border: var(--accent);
-  --input-focus-ring: 0 0 0 3px var(--accent-glass), 0 3px 14px -6px rgba(10, 132, 255, 0.5);
+  --input-focus-ring: 0 0 0 3px var(--accent-glass);
   --input-focus-border-danger: var(--danger-clear);
-  --input-focus-ring-danger: 0 0 0 3px var(--danger-glass), 0 3px 14px -6px rgba(255, 77, 85, 0.45);
+  --input-focus-ring-danger: 0 0 0 3px var(--danger-glass);
 
-  /* Lighter than the page (page is near-black navy), not just a translucent
-     wash of the same dark tone — --glass-bg-subtle here was nearly the
-     exact page color at 52% opacity, which barely separates visually. */
-  --input-bg: rgba(255, 255, 255, 0.12);
-  --input-border: rgba(255, 255, 255, 0.20);
+  /* A step lighter than the card surface so a field reads as a field. */
+  --input-bg: #35312c;
+  --input-border: rgba(255, 240, 220, 0.17);
 
-  --danger: #FF4D55;
-  --danger-glass: rgba(255, 77, 85, 0.20);
-  --danger-soft: rgba(255, 77, 85, 0.20);
-  --danger-clear: #FF4D55;
-  --success: #2FE085;
-  --success-glass: rgba(47, 224, 133, 0.20);
+  --danger: #ff6b6b;
+  --danger-glass: rgba(255, 107, 107, 0.2);
+  --danger-soft: rgba(255, 107, 107, 0.2);
+  --danger-clear: #ff6b6b;
+  --success: #3fd68a;
+  --success-glass: rgba(63, 214, 138, 0.2);
 
-  --text-primary: rgba(232, 236, 242, 0.93);
-  --text-secondary: rgba(232, 236, 242, 0.58);
-  --text-tertiary: rgba(232, 236, 242, 0.42);
-  --text-on-glass: rgba(232, 236, 242, 0.97);
+  --text-primary: #efeae0;
+  --text-secondary: #bdb6a8;
+  --text-tertiary: #8a8376;
+  --text-on-glass: #f6f1e8;
 
-  /* Background (default) – taskboard.work's own default dark gradient
-     ("rich navy → teal → indigo"). Users can pick an alternate background
-     from /settings (see the data-bg-theme blocks below), which override
-     --bg-start/--bg-mid/--bg-end; this is what shows before any such
-     choice is made. */
-  --bg-start: #0c1442;
-  --bg-mid: #0e3d4a;
-  --bg-end: #1e1b4b;
+  --bg-start: #211f1c;
+  --bg-mid: #211f1c;
+  --bg-end: #211f1c;
 
-  --dropdown-bg: rgba(35, 35, 48, 0.97);
-  --dropdown-border: rgba(255, 255, 255, 0.1);
+  --dropdown-bg: #2b2824;
+  --dropdown-border: rgba(255, 240, 220, 0.11);
 }
 
-/* ─── Background theme options (/settings) — ported verbatim from
-   taskboard.work, same 22 preset IDs/values ───────────────────────────── */
-
-/* Light mode gradients */
-[data-theme="light"][data-bg-theme="light-sunrise-studio"] {
-  --bg-start: #ffd2a0;
-  --bg-mid: #ffe6b8;
-  --bg-end: #d6e8ff;
+/* Bootstrap's own variables, so its defaults (links, primary buttons, borders,
+   form controls, dropdowns) follow the same palette instead of Bootstrap blue.
+   `:root[data-theme]` outranks Bootstrap's `[data-bs-theme=…]` rules. */
+:root[data-theme="light"],
+:root:not([data-theme]) {
+  --bs-body-bg: #f5f2ec;
+  --bs-body-color: #1f1c17;
+  --bs-secondary-color: #625c51;
+  --bs-border-color: rgba(54, 44, 30, 0.14);
+  --bs-primary: #b4503f;
+  --bs-primary-rgb: 180, 80, 63;
+  --bs-link-color: #9a4132;
+  --bs-link-color-rgb: 154, 65, 50;
+  --bs-link-hover-color: #823628;
+  --bs-link-hover-color-rgb: 130, 54, 40;
+  --bs-focus-ring-color: rgba(180, 80, 63, 0.25);
 }
 
-[data-theme="light"][data-bg-theme="light-citrus-focus"] {
-  --bg-start: #fff3b0;
-  --bg-mid: #d7f7a8;
-  --bg-end: #c2f4e2;
-}
-
-[data-theme="light"][data-bg-theme="light-lilac-ideas"] {
-  --bg-start: #f0ddff;
-  --bg-mid: #e0e7ff;
-  --bg-end: #d1f7ea;
-}
-
-[data-theme="light"][data-bg-theme="light-mango-waves"] {
-  --bg-start: #ffd6a3;
-  --bg-mid: #ffb3b8;
-  --bg-end: #d3e6ff;
-}
-
-[data-theme="light"][data-bg-theme="light-mint-notes"] {
-  --bg-start: #e7fff4;
-  --bg-mid: #ccf5e7;
-  --bg-end: #d4f1ff;
-}
-
-[data-theme="light"][data-bg-theme="light-sky-meadow"] {
-  --bg-start: #c0e8ff;
-  --bg-mid: #b2e8d4;
-  --bg-end: #b5df98;
-}
-
-/* Dark mode gradients */
-[data-theme="dark"][data-bg-theme="dark-aurora-focus"] {
-  --bg-start: #050818;
-  --bg-mid: #053047;
-  --bg-end: #221b4b;
-}
-
-[data-theme="dark"][data-bg-theme="dark-neon-ocean"] {
-  --bg-start: #020617;
-  --bg-mid: #054960;
-  --bg-end: #312e81;
-}
-
-[data-theme="dark"][data-bg-theme="dark-midnight-grid"] {
-  --bg-start: #090b16;
-  --bg-mid: #141827;
-  --bg-end: #1f2737;
-}
-
-[data-theme="dark"][data-bg-theme="dark-orchid-haze"] {
-  --bg-start: #1b1028;
-  --bg-mid: #261a3f;
-  --bg-end: #141a33;
-}
-
-[data-theme="dark"][data-bg-theme="dark-deep-space"] {
-  --bg-start: #02030b;
-  --bg-mid: #050c20;
-  --bg-end: #0a1f2b;
-}
-
-[data-theme="dark"][data-bg-theme="dark-mars-descent"] {
-  --bg-start: #020203;
-  --bg-mid: #1c0a08;
-  --bg-end: #9a301f;
-}
-
-/* Light mode solids (flatten gradient + dark text) */
-[data-theme="light"][data-bg-theme="light-soft-paper"] {
-  --bg-start: #f9f5ef;
-  --bg-mid: #f9f5ef;
-  --bg-end: #f9f5ef;
-  --text-primary: rgba(0, 0, 0, 0.85);
-  --text-secondary: rgba(0, 0, 0, 0.55);
-  --text-on-glass: rgba(0, 0, 0, 0.9);
-}
-
-[data-theme="light"][data-bg-theme="light-oat"] {
-  --bg-start: #f3e3cf;
-  --bg-mid: #f3e3cf;
-  --bg-end: #f3e3cf;
-  --text-primary: rgba(0, 0, 0, 0.85);
-  --text-secondary: rgba(0, 0, 0, 0.55);
-  --text-on-glass: rgba(0, 0, 0, 0.9);
-}
-
-[data-theme="light"][data-bg-theme="light-cloud-blue"] {
-  --bg-start: #e5f1ff;
-  --bg-mid: #e5f1ff;
-  --bg-end: #e5f1ff;
-  --text-primary: rgba(0, 0, 0, 0.85);
-  --text-secondary: rgba(0, 0, 0, 0.55);
-  --text-on-glass: rgba(0, 0, 0, 0.9);
-}
-
-[data-theme="light"][data-bg-theme="light-pale-rose"] {
-  --bg-start: #ffe8f1;
-  --bg-mid: #ffe8f1;
-  --bg-end: #ffe8f1;
-  --text-primary: rgba(0, 0, 0, 0.85);
-  --text-secondary: rgba(0, 0, 0, 0.55);
-  --text-on-glass: rgba(0, 0, 0, 0.9);
-}
-
-[data-theme="light"][data-bg-theme="light-soft-mint"] {
-  --bg-start: #e7fbf3;
-  --bg-mid: #e7fbf3;
-  --bg-end: #e7fbf3;
-  --text-primary: rgba(0, 0, 0, 0.85);
-  --text-secondary: rgba(0, 0, 0, 0.55);
-  --text-on-glass: rgba(0, 0, 0, 0.9);
-}
-
-/* Dark mode solids (flatten gradient + light text, with visible hue) */
-[data-theme="dark"][data-bg-theme="dark-ink"] {
-  --bg-start: #0f172a;
-  --bg-mid: #0f172a;
-  --bg-end: #0f172a;
-  --text-primary: rgba(255, 255, 255, 0.92);
-  --text-secondary: rgba(255, 255, 255, 0.7);
-  --text-on-glass: rgba(255, 255, 255, 0.95);
-}
-
-[data-theme="dark"][data-bg-theme="dark-charcoal"] {
-  --bg-start: #1e293b;
-  --bg-mid: #1e293b;
-  --bg-end: #1e293b;
-  --text-primary: rgba(255, 255, 255, 0.92);
-  --text-secondary: rgba(255, 255, 255, 0.7);
-  --text-on-glass: rgba(255, 255, 255, 0.95);
-}
-
-[data-theme="dark"][data-bg-theme="dark-forest"] {
-  --bg-start: #0d3329;
-  --bg-mid: #0d3329;
-  --bg-end: #0d3329;
-  --text-primary: rgba(255, 255, 255, 0.92);
-  --text-secondary: rgba(255, 255, 255, 0.7);
-  --text-on-glass: rgba(255, 255, 255, 0.95);
-}
-
-[data-theme="dark"][data-bg-theme="dark-deep-teal"] {
-  --bg-start: #0c3d4d;
-  --bg-mid: #0c3d4d;
-  --bg-end: #0c3d4d;
-  --text-primary: rgba(255, 255, 255, 0.92);
-  --text-secondary: rgba(255, 255, 255, 0.7);
-  --text-on-glass: rgba(255, 255, 255, 0.95);
-}
-
-[data-theme="dark"][data-bg-theme="dark-plum"] {
-  --bg-start: #3d1a4a;
-  --bg-mid: #3d1a4a;
-  --bg-end: #3d1a4a;
-  --text-primary: rgba(255, 255, 255, 0.92);
-  --text-secondary: rgba(255, 255, 255, 0.7);
-  --text-on-glass: rgba(255, 255, 255, 0.95);
+:root[data-theme="dark"] {
+  --bs-body-bg: #211f1c;
+  --bs-body-color: #efeae0;
+  --bs-secondary-color: #bdb6a8;
+  --bs-border-color: rgba(255, 240, 220, 0.11);
+  --bs-primary: #e07b6a;
+  --bs-primary-rgb: 224, 123, 106;
+  --bs-link-color: #ee9c8d;
+  --bs-link-color-rgb: 238, 156, 141;
+  --bs-link-hover-color: #f3b0a4;
+  --bs-link-hover-color-rgb: 243, 176, 164;
+  --bs-focus-ring-color: rgba(224, 123, 106, 0.35);
 }
 
 /* Navbar toggler icon visibility in dark mode (taskboard) */
@@ -439,31 +282,8 @@ body {
   /* dvh tracks the *visible* viewport, so mobile browser toolbars don't
      leave blank space below the content. vh above is the fallback. */
   min-height: 100dvh;
-  /* taskboard.work's own background rule, adapted with a fixed
-     background-size — --bg-start/--bg-mid/--bg-end are overridden by
-     whichever data-bg-theme preset the user picked in /settings, if any.
-     Without an explicit size, a fixed-attachment gradient sizes itself to
-     the current viewport, so its proportions visibly stretch/compress as
-     the viewport height changes (a browser resize, or a mobile toolbar
-     collapsing right after load) — pinning it to one reference height
-     keeps its look identical everywhere. background-color is the same
-     --bg-end the gradient itself finishes on, as a fallback fill for any
-     viewport taller than that reference height; the fallback is flat
-     while the gradient above it is a diagonal (so it doesn't vary
-     left-to-right the way the gradient does right at the seam), so
-     1600px is chosen generously above any realistic real-world browser
-     viewport height specifically so that seam is never actually reached. */
-  background-color: var(--bg-end);
-  background-image: linear-gradient(
-    135deg,
-    var(--bg-start) 0%,
-    var(--bg-mid) 40%,
-    var(--bg-end) 100%
-  );
-  background-attachment: fixed;
-  background-repeat: no-repeat;
-  background-position: top left;
-  background-size: 100vw 1600px;
+  /* One flat page colour (--bg-start/mid/end are equal in both themes). */
+  background-color: var(--bg-start);
 }
 
 
@@ -695,7 +515,7 @@ button.accordion-button.ai-accordion-button:focus-visible {
 [data-theme="light"] button.accordion-button.ai-accordion-button:focus-visible {
   background: rgba(248, 248, 250, 0.98) !important;
   border-color: rgba(60, 60, 67, 0.18) !important;
-  box-shadow: 0 0 0 3px rgba(30, 138, 114, 0.10) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 10%, transparent) !important;
 }
 
 /* All modals – clean rounded edges, no dividers */
@@ -1205,15 +1025,15 @@ button.accordion-button.ai-accordion-button:focus-visible {
   padding: 0;
   margin-left: 0.4rem;
   border-radius: 50%;
-  border: 1px solid rgba(0, 98, 196, 0.3);
-  background: rgba(0, 98, 196, 0.12);
-  color: #003d7a;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  background: var(--accent-glass);
+  color: var(--accent-text);
   transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
 }
 
 .stock-card__refresh-btn:hover:not(:disabled) {
-  background: rgba(0, 98, 196, 0.2);
-  border-color: rgba(0, 98, 196, 0.5);
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
 }
 
 .stock-card__refresh-btn:disabled {
@@ -1934,7 +1754,7 @@ button.accordion-button.ai-accordion-button:focus-visible {
 
 .stock-card__action--secondary[aria-expanded="true"] {
   background: var(--accent-glass);
-  border-color: rgba(30, 138, 114, 0.38);
+  border-color: color-mix(in srgb, var(--accent) 38%, transparent);
 }
 
 .stock-card__action--icon {
@@ -2082,7 +1902,7 @@ button.stock-card__user-pill-trigger:focus-visible {
 
 button.stock-card__user-pill-trigger[aria-expanded="true"] {
   background: var(--accent-glass);
-  border-color: rgba(30, 138, 114, 0.38);
+  border-color: color-mix(in srgb, var(--accent) 38%, transparent);
   color: var(--accent);
 }
 
@@ -2459,7 +2279,8 @@ button.stock-card__user-pill-trigger[aria-expanded="true"] {
   gap: 0.1rem;
   padding: 0.15rem;
   border-radius: 999px;
-  background: var(--input-bg);
+  background: var(--glass-bg-subtle);
+  border: 1px solid var(--glass-border-subtle);
 }
 
 .history-price-chart__range {
@@ -3261,11 +3082,11 @@ button.stock-card__user-pill-trigger.stock-card__user-pill--hold,
 }
 
 .label-toggle-btn--active {
-  background: rgba(34, 140, 132, 0.2);
-  border-color: rgba(34, 140, 132, 0.65);
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 65%, transparent);
   color: #0e6b65;
   font-weight: 600;
-  box-shadow: inset 0 0 0 1px rgba(34, 140, 132, 0.25);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent);
 }
 
 [data-theme="dark"] .label-toggle-btn--active,
@@ -3347,7 +3168,7 @@ button.stock-card__user-pill-trigger.stock-card__user-pill--hold,
   color: var(--text-tertiary);
 }
 
-/* Label pills – distinct from accordion buttons (grey/glass); use teal tint so they read as tags.
+/* Label pills – distinct from accordion buttons (grey/glass); use an accent tint so they read as tags.
    font-size matches .stock-card__target-pill (the Buy/Sell market-order pill shown in the same
    row) so both read as the same size, not just visually close. */
 .stock-card__label-pill {
@@ -3358,7 +3179,7 @@ button.stock-card__user-pill-trigger.stock-card__user-pill--hold,
   line-height: 1.3;
   border-radius: 999px;
   border: 1px solid transparent;
-  background: rgba(34, 140, 132, 0.18);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
   color: var(--text-secondary);
   font-size: 0.6875rem;
   cursor: default;
@@ -3373,7 +3194,7 @@ button.stock-card__user-pill-trigger.stock-card__user-pill--hold,
   background: #c8f0ec;
   border-color: transparent;
   color: #0d4d48;
-  box-shadow: 0 1px 2px rgba(34, 140, 132, 0.15);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--accent) 15%, transparent);
 }
 
 .stock-card__labels-list .stock-card__label-pill:hover:not(:disabled),
@@ -3383,12 +3204,12 @@ button.stock-card__user-pill-trigger.stock-card__user-pill--hold,
   color: var(--text-primary);
 }
 
-/* Dark theme: label pills stay teal-tinted and distinct from grey accordion buttons */
+/* Dark theme: label pills stay accent-tinted and distinct from grey accordion buttons */
 [data-theme="dark"] .stock-card__label-pill,
 :root:not([data-theme="light"]) .stock-card__label-pill {
-  background: rgba(45, 160, 155, 0.22);
+  background: var(--accent-glass);
   border-color: transparent;
-  color: rgba(200, 240, 238, 0.95);
+  color: var(--accent-text);
 }
 
 .stock-card__label-pill:disabled {
@@ -4955,13 +4776,13 @@ textarea.form-control:focus {
 
 /* Light theme: open-accordion trigger — !important needed to override the base light-theme rule at line 3077 */
 [data-theme="light"] .stock-card__action--secondary[aria-expanded="true"] {
-  background: rgba(30, 138, 114, 0.12) !important;
-  border-color: rgba(30, 138, 114, 0.28) !important;
+  background: color-mix(in srgb, var(--accent) 12%, transparent) !important;
+  border-color: color-mix(in srgb, var(--accent) 28%, transparent) !important;
 }
 
 [data-theme="light"] button.stock-card__user-pill-trigger[aria-expanded="true"] {
-  background: rgba(30, 138, 114, 0.12) !important;
-  border-color: rgba(30, 138, 114, 0.28) !important;
+  background: color-mix(in srgb, var(--accent) 12%, transparent) !important;
+  border-color: color-mix(in srgb, var(--accent) 28%, transparent) !important;
   color: var(--accent);
 }
 
@@ -4998,7 +4819,7 @@ textarea.form-control:focus {
   border-color: var(--accent);
   color: #ffffff;
   font-weight: 600;
-  box-shadow: 0 1px 3px rgba(30, 138, 114, 0.28);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--accent) 28%, transparent);
 }
 
 [data-theme="light"] .label-toggle-btn--active:hover:not(:disabled) {
@@ -5307,18 +5128,12 @@ nav[aria-busy="true"][aria-label="Results pages"] .pagination-page-label {
 
 .badge.bg-primary,
 .badge.bg-secondary {
-  background-color: rgba(0, 98, 196, 0.2) !important;
+  background-color: var(--accent-glass) !important;
   border: none !important;
-  color: #003d7a !important;
+  color: var(--accent-text) !important;
 }
 
-[data-theme="dark"] .badge.bg-primary,
-[data-theme="dark"] .badge.bg-secondary,
-:root:not([data-theme="light"]) .badge.bg-primary,
-:root:not([data-theme="light"]) .badge.bg-secondary {
-  background-color: rgba(61, 158, 255, 0.28) !important;
-  color: #e3f2fd !important;
-}
+/* (primary/secondary badges follow --accent-glass / --accent-text, which the dark theme redefines.) */
 
 /* Result card: AI Rating and Score labels – smaller, no border */
 .result-card-badge,
