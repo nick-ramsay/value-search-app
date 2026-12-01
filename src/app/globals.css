@@ -2386,6 +2386,127 @@ button.stock-card__user-pill-trigger[aria-expanded="true"] {
   color: var(--text-secondary);
 }
 
+/* ---- Price history chart: finance-app style (range selector, headline) ---- */
+.history-price-chart {
+  --pc-up: #0D7A42;
+  --pc-down: #C4202C;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .history-price-chart {
+    --pc-up: #2BCA55;
+    --pc-down: #F44434;
+  }
+}
+
+:root[data-theme="dark"] .history-price-chart {
+  --pc-up: #2BCA55;
+  --pc-down: #F44434;
+}
+
+/* Up/down accent for the line, area, latest-price tag and change readout. */
+.history-price-chart--up { --pc-accent: var(--pc-up); }
+.history-price-chart--down { --pc-accent: var(--pc-down); }
+
+.history-price-chart__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.6rem;
+}
+
+.history-price-chart__headline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1rem 0.65rem;
+  min-width: 0;
+}
+
+.history-price-chart__price {
+  font-size: 1.65rem;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.history-price-chart__change {
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--pc-accent);
+}
+
+.history-price-chart__change .bi {
+  margin-right: 0.25rem;
+  font-size: 0.7em;
+}
+
+.history-price-chart__period {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* Segmented range control. Every button keeps the same 1px border in every
+   state (only colors change), so hover/selection never nudges the layout. */
+.history-price-chart__ranges {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 0.1rem;
+  padding: 0.15rem;
+  border-radius: 999px;
+  background: var(--input-bg);
+}
+
+.history-price-chart__range {
+  padding: 0.35rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.history-price-chart__range:hover:not(:disabled):not(.is-active) {
+  background: var(--accent-glass);
+  color: var(--accent);
+}
+
+.history-price-chart__range:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.history-price-chart__range.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.history-price-chart__range:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Same contrast fix the history-toggle uses: the dark-theme accent is light,
+   so white text on it fails; use the page-background tone instead. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .history-price-chart__range.is-active {
+    color: var(--bg-start);
+  }
+}
+
+:root[data-theme="dark"] .history-price-chart__range.is-active {
+  color: var(--bg-start);
+}
+
 /* ---- Signal history table (trends panel) ---- */
 .signal-history {
   background: var(--glass-bg-subtle);

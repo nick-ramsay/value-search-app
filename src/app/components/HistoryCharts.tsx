@@ -5,11 +5,24 @@ import type { PointerEvent as ReactPointerEvent } from "react";
 
 import { getRatingBadgeClass, toTitleCase } from "@/lib/ai-rating-display";
 import { useContainerWidth } from "@/app/monthly-balances/useContainerWidth";
+import {
+  CHART_RANGES,
+  defaultChartRange,
+  formatCompactVolume,
+  formatPriceTick,
+  isChartRange,
+  isRangeAvailable,
+  niceTicks,
+  sliceByRange,
+  type ChartRange,
+} from "@/lib/chart-ranges";
 
 type HistoryPoint = {
   date: string;
   value: number;
   label?: string;
+  /** Shares traded that day (price history only). */
+  volume?: number | null;
 };
 
 type PriceTrendPatternSummary = {
@@ -163,9 +176,11 @@ function buildXAxis(dates: string[], mode: "index" | "time", left: number, plotW
   return { xs, ticks };
 }
 
-/** Anchor for an X tick label so the last one isn't clipped by the SVG's right
- * edge (a centred "Nov 28" at the plot's right edge overflows it). */
-function tickAnchor(x: number, width: number): "middle" | "end" {
+/** Anchor for an X tick label so the first/last ones aren't clipped by the
+ * SVG's edges (a centred "Nov 28" sitting on the plot's left or right edge
+ * overflows it). `left` is the x where visible space starts (default 0). */
+function tickAnchor(x: number, width: number, left = 0): "start" | "middle" | "end" {
+  if (x - 26 < left) return "start";
   return x + 26 > width ? "end" : "middle";
 }
 
@@ -243,12 +258,17 @@ function ChartTooltip({
   width,
   title,
   meta,
+  extra,
+  height = CHART_HEIGHT,
 }: {
   x: number;
   y: number;
   width: number;
   title: string;
   meta: string;
+  /** Optional third line (e.g. volume). */
+  extra?: string;
+  height?: number;
 }) {
   const flip = x > width * 0.55;
   return (
@@ -258,11 +278,12 @@ function ChartTooltip({
       style={{
         left: flip ? undefined : x + 12,
         right: flip ? width - x + 12 : undefined,
-        top: Math.max(0, Math.min(CHART_HEIGHT - 58, y - 30)),
+        top: Math.max(0, Math.min(height - (extra ? 72 : 58), y - 30)),
       }}
     >
       <div className="history-chart-tooltip__value">{title}</div>
       <div className="history-chart-tooltip__meta">{meta}</div>
+      {extra ? <div className="history-chart-tooltip__meta">{extra}</div> : null}
     </div>
   );
 }
@@ -861,28 +882,75 @@ function SignalHistoryTable({
   );
 }
 
-/** Daily closing price, with the recent window shaded when price_trend.py
- * flagged a bottoming, topping-chop, momentum, or falling-knife pattern (see
- * that module for the underlying algorithm — this only visualizes the
- * result, never recomputes it). */
+const PRICE_CHART_HEIGHT = 300;
+const PRICE_VOLUME_HEIGHT = 48;
+const PRICE_RANGE_STORAGE_KEY = "valueSearch.priceChartRange";
+
+function readStoredRange(): ChartRange | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const v = window.localStorage.getItem(PRICE_RANGE_STORAGE_KEY);
+    return isChartRange(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+function storeRange(range: ChartRange): void {
+  try {
+    window.localStorage.setItem(PRICE_RANGE_STORAGE_KEY, range);
+  } catch {
+    // storage unavailable (private mode etc.) — the choice just isn't remembered
+  }
+}
+
+/** Daily closing price over a selectable window (1W … Max), in the style of a
+ * brokerage/finance app: the headline shows the latest price and the change
+ * over the visible range, the line is green/red by that change with a soft
+ * area fill, a dashed line marks where the range started, volume bars sit under
+ * the price, and the price axis is on the right with a tag on the latest
+ * price. The recent window is still shaded when price_trend.py flagged a
+ * bottoming, topping-chop, momentum, or falling-knife pattern (see that module
+ * for the algorithm — this only visualizes the result, never recomputes it). */
 function PriceHistoryChart({
   data,
   priceTrend,
-  gradientId = "priceHistoryLineGrad",
+  gradientId = "priceHistoryArea",
 }: {
   data: HistoryPoint[];
   priceTrend: PriceTrendSummary;
   gradientId?: string;
 }) {
   const { ref, width } = useChartWidth();
-  const height = CHART_HEIGHT;
-  const marginLeft = 60;
-  const marginRight = 14;
-  const marginTop = 10;
-  const marginBottom = 34;
+  const [rangeChoice, setRangeChoice] = useState<ChartRange | null>(() => readStoredRange());
 
+  const available = useMemo(
+    () =>
+      Object.fromEntries(CHART_RANGES.map((r) => [r.key, isRangeAvailable(data, r.key)])) as Record<
+        ChartRange,
+        boolean
+      >,
+    [data],
+  );
+  // The remembered/clicked range, unless this symbol doesn't have that much history.
+  const range: ChartRange =
+    rangeChoice && available[rangeChoice] ? rangeChoice : defaultChartRange(data);
+  const visible = useMemo(() => sliceByRange(data, range), [data, range]);
+
+  const height = PRICE_CHART_HEIGHT;
+  const marginLeft = 8;
+  const marginRight = 58; // price axis lives on the right, like Yahoo Finance
+  const marginTop = 12;
+  const marginBottom = 22; // x-axis labels
   const plotW = width - marginLeft - marginRight;
-  const plotH = height - marginTop - marginBottom;
+
+  const hasVolume = visible.some((p) => (p.volume ?? 0) > 0);
+  const volumeH = hasVolume ? PRICE_VOLUME_HEIGHT : 0;
+  const volumeGap = hasVolume ? 10 : 0;
+  const priceTop = marginTop;
+  const priceBottom = height - marginBottom - volumeH - volumeGap;
+  const priceH = priceBottom - priceTop;
+  const volumeBottom = height - marginBottom;
 
   const bottomingFired = priceTrend?.bottoming.fired ?? false;
   const toppingFired = priceTrend?.toppingChop.fired ?? false;
@@ -899,25 +967,24 @@ function PriceHistoryChart({
           : null;
 
   const layout = useMemo(() => {
-    if (!data.length) return null;
+    if (!visible.length) return null;
 
-    const values = data.map((d) => d.value);
+    const values = visible.map((d) => d.value);
     const rawMin = Math.min(...values);
     const rawMax = Math.max(...values);
-    const pad = Math.max((rawMax - rawMin) * 0.08, rawMax * 0.01, 0.01);
+    const pad = Math.max((rawMax - rawMin) * 0.06, rawMax * 0.004, 0.01);
     const domainMin = Math.max(0, rawMin - pad);
     const domainMax = rawMax + pad;
     const span = domainMax - domainMin || 1;
-
-    const valueToY = (v: number) => marginTop + ((domainMax - v) / span) * plotH;
+    const yAt = (v: number) => priceTop + ((domainMax - v) / span) * priceH;
 
     // Trading-day prices: even spacing by index (no weekend/holiday gaps).
-    const axis = buildXAxis(data.map((d) => d.date), "index", marginLeft, plotW);
-    const n = data.length;
+    const axis = buildXAxis(visible.map((d) => d.date), "index", marginLeft, plotW);
+    const n = visible.length;
 
-    const points = data.map((d, i) => ({
+    const points = visible.map((d, i) => ({
       x: axis.xs[i],
-      y: valueToY(d.value),
+      y: yAt(d.value),
       dateLabel: formatDateLabel(d.date),
       value: d.value,
     }));
@@ -925,15 +992,23 @@ function PriceHistoryChart({
     const lineD = points
       .map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(2)} ${p.y.toFixed(2)}`)
       .join(" ");
+    const areaD = `${lineD} L ${points[n - 1].x.toFixed(2)} ${priceBottom} L ${points[0].x.toFixed(2)} ${priceBottom} Z`;
 
-    const TICK_COUNT = 4;
-    const tickYs = Array.from({ length: TICK_COUNT + 1 }, (_, i) => {
-      const v = domainMin + (span * i) / TICK_COUNT;
-      return { value: v, y: valueToY(v), label: `$${v.toFixed(2)}` };
-    }).reverse();
+    const ticks = niceTicks(domainMin, domainMax, width < 420 ? 4 : 5);
+    const tickYs = ticks.map((v) => ({ value: v, y: yAt(v), label: formatPriceTick(v, ticks) }));
 
-    // Shade the trailing window price_trend.py actually evaluated — only
-    // when a pattern fired, so an unremarkable stretch of price stays plain.
+    const maxVolume = hasVolume ? Math.max(...visible.map((d) => d.volume ?? 0)) : 0;
+    const barW = Math.max(1, Math.min(10, (plotW / n) * 0.72));
+    const bars = hasVolume
+      ? visible.map((d, i) => ({
+          x: axis.xs[i] - barW / 2,
+          h: maxVolume > 0 ? Math.max(0, ((d.volume ?? 0) / maxVolume) * volumeH) : 0,
+          up: i === 0 || d.value >= visible[i - 1].value,
+        }))
+      : [];
+
+    // Shade the trailing window price_trend.py actually evaluated — only when
+    // a pattern fired, so an unremarkable stretch of price stays plain.
     let recentBand: { x1: number; x2: number; label: string } | null = null;
     if (firedKind && n > PRICE_TREND_RECENT_WINDOW) {
       recentBand = {
@@ -943,8 +1018,19 @@ function PriceHistoryChart({
       };
     }
 
-    return { points, lineD, tickYs, xTicks: axis.ticks, recentBand };
-  }, [data, marginLeft, plotW, plotH, marginTop, firedKind]);
+    return {
+      points,
+      lineD,
+      areaD,
+      tickYs,
+      bars,
+      barW,
+      xTicks: axis.ticks,
+      recentBand,
+      startY: yAt(visible[0].value),
+      lastY: yAt(visible[n - 1].value),
+    };
+  }, [visible, plotW, priceTop, priceH, priceBottom, volumeH, hasVolume, firedKind, width]);
 
   const xs = useMemo(() => layout?.points.map((p) => p.x) ?? [], [layout]);
   const hover = useChartHover(xs, marginLeft, marginLeft + plotW);
@@ -959,47 +1045,93 @@ function PriceHistoryChart({
     );
   }
 
-  const showMarkers = data.length <= 60;
-  const last = data[data.length - 1];
+  const first = visible[0];
+  const last = visible[visible.length - 1];
+  const change = last.value - first.value;
+  const changePct = first.value ? (change / first.value) * 100 : null;
+  const up = change >= 0;
+  const sign = up ? "+" : "−";
+  const changeLabel =
+    changePct === null
+      ? `${sign}$${Math.abs(change).toFixed(2)}`
+      : `${sign}$${Math.abs(change).toFixed(2)} (${sign}${Math.abs(changePct).toFixed(2)}%)`;
+  const rangeMeta = CHART_RANGES.find((r) => r.key === range);
   const lastPriceLabel = `$${last.value.toFixed(2)}`;
-  const ariaLabel = `Daily closing price over time, latest ${lastPriceLabel}`;
+  const ariaLabel = `Daily closing price, ${rangeMeta?.title.toLowerCase() ?? "selected range"}: latest ${lastPriceLabel}, ${changeLabel}`;
+
   const hp = hover.index !== null ? layout.points[hover.index] : null;
-  // Day-over-day change at the hovered point, when there is a previous close.
-  const prev = hover.index !== null && hover.index > 0 ? data[hover.index - 1].value : null;
-  const dayChangePct = hp && prev ? ((hp.value - prev) / prev) * 100 : null;
+  const hoverPoint = hover.index !== null ? visible[hover.index] : null;
+  // `visible` is always a suffix of `data`, so the day before the first visible
+  // point is still available for the day-over-day change.
+  const offset = data.length - visible.length;
+  const prevClose =
+    hover.index !== null && offset + hover.index > 0 ? data[offset + hover.index - 1].value : null;
+  const dayChangePct = hoverPoint && prevClose ? ((hoverPoint.value - prevClose) / prevClose) * 100 : null;
 
   return (
-    <div ref={ref} className="stock-card__trends-chart-wrap stock-card__price-history-chart w-100">
-      <div className="d-flex align-items-center flex-wrap gap-2 mb-2 small">
-        <span className="badge bg-primary text-white stock-card__badge">
-          <span>Latest: {lastPriceLabel}</span>
-        </span>
-        {bottomingFired && (
-          <span className="badge bg-success text-white stock-card__badge">
-            Bottom
-            <i className="bi bi-check-lg ms-1" aria-hidden />
+    <div
+      ref={ref}
+      className={`stock-card__trends-chart-wrap stock-card__price-history-chart history-price-chart history-price-chart--${up ? "up" : "down"} w-100`}
+    >
+      <div className="history-price-chart__top">
+        <div className="history-price-chart__headline">
+          <span className="history-price-chart__price">{lastPriceLabel}</span>
+          <span className="history-price-chart__change">
+            <i className={`bi ${up ? "bi-caret-up-fill" : "bi-caret-down-fill"}`} aria-hidden />
+            {changeLabel}
           </span>
-        )}
-        {toppingFired && (
-          <span className="badge bg-warning text-dark stock-card__badge">
-            Topping
-            <i className="bi bi-activity ms-1" aria-hidden />
+          <span className="history-price-chart__period">
+            {formatDateLabel(first.date)} – {formatDateLabel(last.date)}
           </span>
-        )}
-        {momentumFired && (
-          <span className="badge bg-info text-dark stock-card__badge">
-            Momentum
-            <i className="bi bi-rocket-takeoff-fill ms-1" aria-hidden />
-          </span>
-        )}
-        {fallingKnifeFired && (
-          <span className="badge bg-danger text-white stock-card__badge">
-            Falling Knife
-            <i className="bi bi-exclamation-triangle-fill ms-1" aria-hidden />
-          </span>
-        )}
-        <ChartRange first={data[0].date} last={last.date} />
+        </div>
+        <div className="history-price-chart__ranges" role="group" aria-label="Chart time range">
+          {CHART_RANGES.map((r) => (
+            <button
+              key={r.key}
+              type="button"
+              className={`history-price-chart__range${range === r.key ? " is-active" : ""}`}
+              aria-pressed={range === r.key}
+              disabled={!available[r.key]}
+              title={available[r.key] ? r.title : `${r.title} — not enough history yet`}
+              onClick={() => {
+                setRangeChoice(r.key);
+                storeRange(r.key);
+              }}
+            >
+              {r.label}
+            </button>
+          ))}
+        </div>
       </div>
+
+      {(bottomingFired || toppingFired || momentumFired || fallingKnifeFired) && (
+        <div className="d-flex align-items-center flex-wrap gap-2 mb-2 small">
+          {bottomingFired && (
+            <span className="badge bg-success text-white stock-card__badge">
+              Bottom
+              <i className="bi bi-check-lg ms-1" aria-hidden />
+            </span>
+          )}
+          {toppingFired && (
+            <span className="badge bg-warning text-dark stock-card__badge">
+              Topping
+              <i className="bi bi-activity ms-1" aria-hidden />
+            </span>
+          )}
+          {momentumFired && (
+            <span className="badge bg-info text-dark stock-card__badge">
+              Momentum
+              <i className="bi bi-rocket-takeoff-fill ms-1" aria-hidden />
+            </span>
+          )}
+          {fallingKnifeFired && (
+            <span className="badge bg-danger text-white stock-card__badge">
+              Falling Knife
+              <i className="bi bi-exclamation-triangle-fill ms-1" aria-hidden />
+            </span>
+          )}
+        </div>
+      )}
 
       <div className="position-relative">
         <svg
@@ -1012,9 +1144,9 @@ function PriceHistoryChart({
           {...hover.handlers}
         >
           <defs>
-            <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#00A87C" />
-              <stop offset="100%" stopColor="#3b82f6" />
+            <linearGradient id={`${gradientId}-area`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" style={{ stopColor: "var(--pc-accent)" }} stopOpacity={0.28} />
+              <stop offset="100%" style={{ stopColor: "var(--pc-accent)" }} stopOpacity={0.02} />
             </linearGradient>
           </defs>
 
@@ -1022,14 +1154,14 @@ function PriceHistoryChart({
             <>
               <rect
                 x={layout.recentBand.x1}
-                y={marginTop}
+                y={priceTop}
                 width={Math.max(0, layout.recentBand.x2 - layout.recentBand.x1)}
-                height={plotH}
+                height={priceH}
                 fill={PRICE_TREND_BAND_STYLE[firedKind].fill}
               />
               <text
                 x={layout.recentBand.x2 - 4}
-                y={marginTop + 12}
+                y={priceTop + 12}
                 textAnchor="end"
                 fill={PRICE_TREND_BAND_STYLE[firedKind].text}
                 style={{ fontSize: "10px", fontWeight: 600 }}
@@ -1049,47 +1181,91 @@ function PriceHistoryChart({
                 stroke="rgba(148, 163, 184, 0.22)"
                 strokeWidth={0.75}
               />
-              <text
-                x={marginLeft - 8}
-                y={t.y}
-                textAnchor="end"
-                dominantBaseline="middle"
-                fill="currentColor"
-                style={{ fontSize: "11px" }}
-              >
-                {t.label}
-              </text>
+              {/* The latest-price tag covers this spot — drop the label instead of
+                  letting the two overlap into unreadable text. */}
+              {Math.abs(t.y - layout.lastY) >= 12 && (
+                <text
+                  x={marginLeft + plotW + 8}
+                  y={t.y}
+                  textAnchor="start"
+                  dominantBaseline="middle"
+                  fill="currentColor"
+                  style={{ fontSize: "11px", opacity: 0.8 }}
+                >
+                  {t.label}
+                </text>
+              )}
             </g>
           ))}
 
+          {/* Where the visible range started — everything above/below it is the range's gain/loss. */}
+          <line
+            x1={marginLeft}
+            x2={marginLeft + plotW}
+            y1={layout.startY}
+            y2={layout.startY}
+            stroke="currentColor"
+            strokeOpacity={0.4}
+            strokeWidth={1}
+            strokeDasharray="2 4"
+          />
+
+          <path d={layout.areaD} fill={`url(#${gradientId}-area)`} stroke="none" />
           <path
             d={layout.lineD}
             fill="none"
-            stroke={`url(#${gradientId})`}
-            strokeWidth={2.25}
+            style={{ stroke: "var(--pc-accent)" }}
+            strokeWidth={2}
             strokeLinecap="round"
             strokeLinejoin="round"
           />
 
-          {showMarkers &&
-            layout.points.map((p, i) => (
-              <circle
-                key={i}
-                cx={p.x}
-                cy={p.y}
-                r={3}
-                fill="var(--bs-body-bg, #fff)"
-                stroke="#3b82f6"
-                strokeWidth={1.5}
-              />
-            ))}
+          {layout.bars.map((b, i) => (
+            <rect
+              key={i}
+              x={b.x}
+              y={volumeBottom - b.h}
+              width={layout.barW}
+              height={b.h}
+              style={{ fill: b.up ? "var(--pc-up)" : "var(--pc-down)" }}
+              opacity={0.38}
+            />
+          ))}
+
+          {/* Latest-price tag on the axis, like a finance app's last-trade marker. */}
+          <g pointerEvents="none">
+            <circle
+              cx={layout.points[layout.points.length - 1].x}
+              cy={layout.lastY}
+              r={3.5}
+              style={{ fill: "var(--pc-accent)" }}
+            />
+            <rect
+              x={marginLeft + plotW + 4}
+              y={layout.lastY - 9}
+              width={50}
+              height={18}
+              rx={4}
+              style={{ fill: "var(--pc-accent)" }}
+            />
+            <text
+              x={marginLeft + plotW + 4 + 25}
+              y={layout.lastY}
+              textAnchor="middle"
+              dominantBaseline="middle"
+              fill="#fff"
+              style={{ fontSize: "10.5px", fontWeight: 700 }}
+            >
+              {lastPriceLabel}
+            </text>
+          </g>
 
           {layout.xTicks.map((t, k) => (
             <text
               key={`price-xt-${k}`}
               x={t.x}
-              y={height - 8}
-              textAnchor={tickAnchor(t.x, width)}
+              y={height - 6}
+              textAnchor={tickAnchor(t.x, width - marginRight + 40, 0)}
               fill="currentColor"
               style={{ fontSize: "10px", opacity: 0.75 }}
             >
@@ -1098,20 +1274,28 @@ function PriceHistoryChart({
           ))}
 
           {hp && (
-            <ChartCrosshair x={hp.x} y={hp.y} top={marginTop} bottom={marginTop + plotH} color="#3b82f6" />
+            <ChartCrosshair
+              x={hp.x}
+              y={hp.y}
+              top={priceTop}
+              bottom={volumeBottom}
+              color="var(--pc-accent)"
+            />
           )}
         </svg>
-        {hp && (
+        {hp && hoverPoint && (
           <ChartTooltip
             x={hp.x}
             y={hp.y}
             width={width}
-            title={`$${hp.value.toFixed(2)}`}
+            height={height}
+            title={`$${hoverPoint.value.toFixed(2)}`}
             meta={
               dayChangePct === null
                 ? hp.dateLabel
-                : `${hp.dateLabel} · ${dayChangePct >= 0 ? "+" : ""}${dayChangePct.toFixed(1)}%`
+                : `${hp.dateLabel} · ${dayChangePct >= 0 ? "+" : "−"}${Math.abs(dayChangePct).toFixed(2)}%`
             }
+            extra={hasVolume ? `Vol ${formatCompactVolume(hoverPoint.volume)}` : undefined}
           />
         )}
       </div>

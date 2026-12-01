@@ -28,6 +28,8 @@ type HistoryPoint = {
   date: string;
   value: number;
   label?: string;
+  /** Shares traded that day — price history only (drives the chart's volume bars). */
+  volume?: number | null;
 };
 
 type PriceTrendPatternSummary = {
@@ -66,7 +68,7 @@ type HistoryResponse = {
 };
 
 type PriceHistoryDoc = {
-  prices?: { date?: unknown; close?: unknown }[];
+  prices?: { date?: unknown; close?: unknown; volume?: unknown }[];
 };
 
 type AssessmentPriceTrendDoc = {
@@ -297,7 +299,8 @@ export async function GET(request: Request) {
       const date = typeof p.date === "string" ? p.date : normaliseDate(p.date);
       const value = toNumber(p.close);
       if (!date || value == null) return null;
-      return { date, value } satisfies HistoryPoint;
+      const point: HistoryPoint = { date, value, volume: toNumber(p.volume) };
+      return point;
     })
     .filter((point): point is HistoryPoint => point !== null)
     .sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
