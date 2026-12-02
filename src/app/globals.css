@@ -8755,12 +8755,3 @@ input[type="radio"] {
 .stock-card .stock-card__inner-accordion .stock-card__inner-accordion-btn:not(.collapsed) {
   background: transparent !important;
 }
-
-/* Subtle rounded outline around the price-history chart. A ring (box-shadow)
-   rather than a border so the SVG's drawing width is unchanged and nothing at
-   its right edge (the price tag) gets clipped. */
-.stock-card__price-history-chart-svg {
-  display: block;
-  border-radius: 12px;
-  box-shadow: 0 0 0 1px var(--glass-border-subtle);
-}
