@@ -1,6 +1,6 @@
 /* ============================================
    Design system — two themes: a standard LIGHT and a standard DARK.
-   Warm sand / charcoal surfaces, hairline borders and a single slate-blue
+   Warm sand / charcoal surfaces, hairline borders and a single moss-green
    accent: a calm, flat look. No per-user background presets.
    The token names below (--glass-*, --accent, --text-*, --bg-*) are what
    every component reads; change a theme here and the whole app follows.
@@ -30,16 +30,16 @@
   /* Typography — the app's own system sans (headings keep their monospace). */
   --font-sans: ui-sans-serif, system-ui, sans-serif, 'Segoe UI', Roboto, sans-serif;
 
-  /* Accent — slate blue. Color-coded labels (BUY/SELL badges, value score,
+  /* Accent — moss green. Color-coded labels (BUY/SELL badges, value score,
      price-trend pills, speculative-risk flags) do NOT use this token — they're
      independently colored (.badge.bg-success/bg-danger/bg-warning etc.). */
-  --accent: #4b6f98;
-  --accent-hover: #3e5d82;
-  --accent-glass: rgba(75, 111, 152, 0.12);
-  --accent-soft: rgba(75, 111, 152, 0.12);
+  --accent: #5f742f;
+  --accent-hover: #52652a;
+  --accent-glass: rgba(95, 116, 47, 0.12);
+  --accent-soft: rgba(95, 116, 47, 0.12);
   /* Accent as TEXT on a light surface (the base clay is too light for small text). */
-  --accent-text: #395574;
-  /* Text/icon colour ON a solid accent fill: white on the deeper light-theme blue, dark on the lighter dark-theme blue. */
+  --accent-text: #4a5b25;
+  /* Text/icon colour ON a solid accent fill: white on the deeper light-theme green, dark on the lighter dark-theme green. */
   --on-accent: #ffffff;
 
   /* Unified text-input focus highlight — soft accent ring. */
@@ -100,11 +100,11 @@
     --skeleton-base: rgba(255, 255, 255, 0.08);
     --skeleton-sheen: rgba(255, 255, 255, 0.2);
 
-    --accent: #8caed4;
-    --accent-hover: #a3c0de;
-    --accent-glass: rgba(140, 174, 212, 0.2);
-    --accent-soft: rgba(140, 174, 212, 0.2);
-    --accent-text: #b5cbe3;
+    --accent: #96b450;
+    --accent-hover: #a6c260;
+    --accent-glass: rgba(150, 180, 80, 0.2);
+    --accent-soft: rgba(150, 180, 80, 0.2);
+    --accent-text: #a3bd65;
   --on-accent: #211f1c;
 
     --input-focus-border: var(--accent);
@@ -152,11 +152,11 @@
   --skeleton-base: rgba(255, 255, 255, 0.08);
   --skeleton-sheen: rgba(255, 255, 255, 0.2);
 
-  --accent: #8caed4;
-  --accent-hover: #a3c0de;
-  --accent-glass: rgba(140, 174, 212, 0.2);
-  --accent-soft: rgba(140, 174, 212, 0.2);
-  --accent-text: #b5cbe3;
+  --accent: #96b450;
+  --accent-hover: #a6c260;
+  --accent-glass: rgba(150, 180, 80, 0.2);
+  --accent-soft: rgba(150, 180, 80, 0.2);
+  --accent-text: #a3bd65;
   --on-accent: #211f1c;
 
   --input-focus-border: var(--accent);
@@ -197,13 +197,13 @@
   --bs-body-color: #1f1c17;
   --bs-secondary-color: #625c51;
   --bs-border-color: rgba(54, 44, 30, 0.14);
-  --bs-primary: #4b6f98;
-  --bs-primary-rgb: 75, 111, 152;
-  --bs-link-color: #395574;
-  --bs-link-color-rgb: 57, 85, 116;
-  --bs-link-hover-color: #2d4560;
-  --bs-link-hover-color-rgb: 45, 69, 96;
-  --bs-focus-ring-color: rgba(75, 111, 152, 0.25);
+  --bs-primary: #5f742f;
+  --bs-primary-rgb: 95, 116, 47;
+  --bs-link-color: #4a5b25;
+  --bs-link-color-rgb: 74, 91, 37;
+  --bs-link-hover-color: #3a481d;
+  --bs-link-hover-color-rgb: 58, 72, 29;
+  --bs-focus-ring-color: rgba(95, 116, 47, 0.25);
 }
 
 :root[data-theme="dark"] {
@@ -211,13 +211,13 @@
   --bs-body-color: #efeae0;
   --bs-secondary-color: #bdb6a8;
   --bs-border-color: rgba(255, 240, 220, 0.11);
-  --bs-primary: #8caed4;
-  --bs-primary-rgb: 140, 174, 212;
-  --bs-link-color: #b5cbe3;
-  --bs-link-color-rgb: 181, 203, 227;
-  --bs-link-hover-color: #cddcec;
-  --bs-link-hover-color-rgb: 205, 220, 236;
-  --bs-focus-ring-color: rgba(140, 174, 212, 0.35);
+  --bs-primary: #96b450;
+  --bs-primary-rgb: 150, 180, 80;
+  --bs-link-color: #a3bd65;
+  --bs-link-color-rgb: 163, 189, 101;
+  --bs-link-hover-color: #b6cc84;
+  --bs-link-hover-color-rgb: 182, 204, 132;
+  --bs-focus-ring-color: rgba(150, 180, 80, 0.35);
 }
 
 /* Navbar toggler icon visibility in dark mode (taskboard) */
