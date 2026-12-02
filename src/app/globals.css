@@ -1,6 +1,6 @@
 /* ============================================
    Design system — two themes: a standard LIGHT and a standard DARK.
-   Warm sand / charcoal surfaces, hairline borders and a single rosewood
+   Warm sand / charcoal surfaces, hairline borders and a single bronze
    accent: a calm, flat look. No per-user background presets.
    The token names below (--glass-*, --accent, --text-*, --bg-*) are what
    every component reads; change a theme here and the whole app follows.
@@ -30,15 +30,17 @@
   /* Typography — the app's own system sans (headings keep their monospace). */
   --font-sans: ui-sans-serif, system-ui, sans-serif, 'Segoe UI', Roboto, sans-serif;
 
-  /* Accent — a warm rosewood. Color-coded labels (BUY/SELL badges, value score,
+  /* Accent — bronze. Color-coded labels (BUY/SELL badges, value score,
      price-trend pills, speculative-risk flags) do NOT use this token — they're
      independently colored (.badge.bg-success/bg-danger/bg-warning etc.). */
-  --accent: #b4503f;
-  --accent-hover: #9e4435;
-  --accent-glass: rgba(180, 80, 63, 0.12);
-  --accent-soft: rgba(180, 80, 63, 0.12);
+  --accent: #8f6423;
+  --accent-hover: #7a5320;
+  --accent-glass: rgba(143, 100, 35, 0.12);
+  --accent-soft: rgba(143, 100, 35, 0.12);
   /* Accent as TEXT on a light surface (the base clay is too light for small text). */
-  --accent-text: #9a4132;
+  --accent-text: #7a5320;
+  /* Text/icon colour ON a solid accent fill: white on the dark bronze, dark on the lighter dark-theme bronze. */
+  --on-accent: #ffffff;
 
   /* Unified text-input focus highlight — soft accent ring. */
   --input-focus-border: var(--accent);
@@ -98,11 +100,12 @@
     --skeleton-base: rgba(255, 255, 255, 0.08);
     --skeleton-sheen: rgba(255, 255, 255, 0.2);
 
-    --accent: #e07b6a;
-    --accent-hover: #ea9082;
-    --accent-glass: rgba(224, 123, 106, 0.2);
-    --accent-soft: rgba(224, 123, 106, 0.2);
-    --accent-text: #ee9c8d;
+    --accent: #d1a05a;
+    --accent-hover: #dbb069;
+    --accent-glass: rgba(209, 160, 90, 0.2);
+    --accent-soft: rgba(209, 160, 90, 0.2);
+    --accent-text: #e0b676;
+  --on-accent: #211f1c;
 
     --input-focus-border: var(--accent);
     --input-focus-ring: 0 0 0 3px var(--accent-glass);
@@ -149,11 +152,12 @@
   --skeleton-base: rgba(255, 255, 255, 0.08);
   --skeleton-sheen: rgba(255, 255, 255, 0.2);
 
-  --accent: #e07b6a;
-  --accent-hover: #ea9082;
-  --accent-glass: rgba(224, 123, 106, 0.2);
-  --accent-soft: rgba(224, 123, 106, 0.2);
-  --accent-text: #ee9c8d;
+  --accent: #d1a05a;
+  --accent-hover: #dbb069;
+  --accent-glass: rgba(209, 160, 90, 0.2);
+  --accent-soft: rgba(209, 160, 90, 0.2);
+  --accent-text: #e0b676;
+  --on-accent: #211f1c;
 
   --input-focus-border: var(--accent);
   --input-focus-ring: 0 0 0 3px var(--accent-glass);
@@ -193,13 +197,13 @@
   --bs-body-color: #1f1c17;
   --bs-secondary-color: #625c51;
   --bs-border-color: rgba(54, 44, 30, 0.14);
-  --bs-primary: #b4503f;
-  --bs-primary-rgb: 180, 80, 63;
-  --bs-link-color: #9a4132;
-  --bs-link-color-rgb: 154, 65, 50;
-  --bs-link-hover-color: #823628;
-  --bs-link-hover-color-rgb: 130, 54, 40;
-  --bs-focus-ring-color: rgba(180, 80, 63, 0.25);
+  --bs-primary: #8f6423;
+  --bs-primary-rgb: 143, 100, 35;
+  --bs-link-color: #7a5320;
+  --bs-link-color-rgb: 122, 83, 32;
+  --bs-link-hover-color: #654319;
+  --bs-link-hover-color-rgb: 101, 67, 25;
+  --bs-focus-ring-color: rgba(143, 100, 35, 0.25);
 }
 
 :root[data-theme="dark"] {
@@ -207,13 +211,13 @@
   --bs-body-color: #efeae0;
   --bs-secondary-color: #bdb6a8;
   --bs-border-color: rgba(255, 240, 220, 0.11);
-  --bs-primary: #e07b6a;
-  --bs-primary-rgb: 224, 123, 106;
-  --bs-link-color: #ee9c8d;
-  --bs-link-color-rgb: 238, 156, 141;
-  --bs-link-hover-color: #f3b0a4;
-  --bs-link-hover-color-rgb: 243, 176, 164;
-  --bs-focus-ring-color: rgba(224, 123, 106, 0.35);
+  --bs-primary: #d1a05a;
+  --bs-primary-rgb: 209, 160, 90;
+  --bs-link-color: #e0b676;
+  --bs-link-color-rgb: 224, 182, 118;
+  --bs-link-hover-color: #ebc994;
+  --bs-link-hover-color-rgb: 235, 201, 148;
+  --bs-focus-ring-color: rgba(209, 160, 90, 0.35);
 }
 
 /* Navbar toggler icon visibility in dark mode (taskboard) */
@@ -4625,7 +4629,7 @@ textarea.form-control:focus {
 .theme-toggle-btn.active {
   background: var(--accent) !important;
   border: none !important;
-  color: #fff !important;
+  color: var(--on-accent) !important;
   box-shadow: 0 2px 8px var(--accent-glass);
 }
 
@@ -5479,7 +5483,7 @@ a:hover {
 .glass-btn-primary {
   background: var(--accent) !important;
   border: none !important;
-  color: #fff !important;
+  color: var(--on-accent) !important;
   box-shadow: 0 4px 16px var(--accent-glass);
   transition: transform var(--transition-fast), box-shadow var(--transition-smooth);
 }
@@ -5487,7 +5491,7 @@ a:hover {
 .glass-btn-primary:hover:not(:disabled) {
   background: var(--accent-hover) !important;
   border: none !important;
-  color: #fff !important;
+  color: var(--on-accent) !important;
   transform: translateY(-1px);
   box-shadow: 0 6px 20px var(--accent-glass);
 }
