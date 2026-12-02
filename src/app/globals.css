@@ -8721,3 +8721,22 @@ a:hover {
     color: #ffffff !important;
   }
 }
+
+/* Checkboxes / radios / switches: Bootstrap hard-codes its blue (#0d6efd) for
+   the checked state, and plain <input type="checkbox"> uses the browser's blue.
+   Use the accent for both. */
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--accent);
+}
+
+.form-check-input:checked,
+.form-check-input[type="checkbox"]:indeterminate {
+  background-color: var(--accent);
+  border-color: var(--accent);
+}
+
+.form-check-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 0.25rem var(--accent-glass);
+}
