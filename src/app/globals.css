@@ -3106,11 +3106,11 @@ button.stock-card__user-pill-trigger.stock-card__user-pill--hold,
 
 [data-theme="dark"] .label-toggle-btn--active,
 :root:not([data-theme="light"]) .label-toggle-btn--active {
-  background: rgba(45, 160, 155, 0.38);
-  border-color: rgba(45, 160, 155, 0.7);
-  color: #b8f0ec;
+  background: var(--accent-glass);
+  border-color: var(--accent);
+  color: #ffffff;
   font-weight: 600;
-  box-shadow: inset 0 0 0 1px rgba(45, 160, 155, 0.25);
+  box-shadow: inset 0 0 0 1px var(--accent-glass);
 }
 
 /* Status dropdown – clearly clickable */
@@ -8697,6 +8697,27 @@ a:hover {
   :root:not([data-theme="light"]) .stock-card__target-pill--sell,
   :root:not([data-theme="light"]) .monthly-balances-view-toggle .btn.active,
   :root:not([data-theme="light"]) .monthly-balances-view-toggle .btn[aria-pressed="true"] {
+    color: #ffffff !important;
+  }
+}
+
+/* Same rule for the Monthly Balances action tabs and "more" button, the open
+   Edit trigger (when it isn't status-coloured) and the "View trends" chip.
+   !important on the chip because its base colour is !important. */
+[data-theme="dark"] .monthly-balances-action-btn--active,
+[data-theme="dark"] .monthly-balances-action-btn--active:hover,
+[data-theme="dark"] .monthly-balances-data-more-btn[aria-expanded="true"],
+[data-theme="dark"] .view-trends-btn,
+[data-theme="dark"] button.stock-card__user-pill-trigger[aria-expanded="true"]:not([class*="stock-card__user-pill--"]) {
+  color: #ffffff !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .monthly-balances-action-btn--active,
+  :root:not([data-theme="light"]) .monthly-balances-action-btn--active:hover,
+  :root:not([data-theme="light"]) .monthly-balances-data-more-btn[aria-expanded="true"],
+  :root:not([data-theme="light"]) .view-trends-btn,
+  :root:not([data-theme="light"]) button.stock-card__user-pill-trigger[aria-expanded="true"]:not([class*="stock-card__user-pill--"]) {
     color: #ffffff !important;
   }
 }
