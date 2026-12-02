@@ -3193,7 +3193,7 @@ button.stock-card__user-pill-trigger.stock-card__user-pill--hold,
   line-height: 1.3;
   border-radius: 999px;
   border: 1px solid transparent;
-  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  background: rgba(118, 118, 128, 0.14);
   color: var(--text-secondary);
   font-size: 0.6875rem;
   cursor: default;
@@ -3205,10 +3205,10 @@ button.stock-card__user-pill-trigger.stock-card__user-pill--hold,
 }
 
 [data-theme="light"] .stock-card__labels-list .stock-card__label-pill {
-  background: #c8f0ec;
+  background: rgba(118, 118, 128, 0.14);
   border-color: transparent;
-  color: #0d4d48;
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--accent) 15%, transparent);
+  color: var(--text-secondary);
+  box-shadow: none;
 }
 
 .stock-card__labels-list .stock-card__label-pill:hover:not(:disabled),
@@ -3218,12 +3218,13 @@ button.stock-card__user-pill-trigger.stock-card__user-pill--hold,
   color: var(--text-primary);
 }
 
-/* Dark theme: label pills stay accent-tinted and distinct from grey accordion buttons */
+/* Dark theme: neutral too — labels are the user's own tags, not verdicts, so
+   they carry no colour (see the label-row block at the end of this file). */
 [data-theme="dark"] .stock-card__label-pill,
 :root:not([data-theme="light"]) .stock-card__label-pill {
-  background: var(--accent-glass);
+  background: rgba(118, 118, 128, 0.2);
   border-color: transparent;
-  color: var(--accent-text);
+  color: var(--text-secondary);
 }
 
 .stock-card__label-pill:disabled {
@@ -3259,9 +3260,9 @@ button.stock-card__user-pill-trigger.stock-card__user-pill--hold,
 }
 
 [data-theme="light"] .stock-card__labels-inline .stock-card__label-pill {
-  background: #c8f0ec;
+  background: rgba(118, 118, 128, 0.14);
   border-color: transparent;
-  color: #0d4d48;
+  color: var(--text-secondary);
   box-shadow: none;
 }
 
@@ -8753,4 +8754,132 @@ input[type="radio"] {
 .stock-card .stock-card__inner-accordion .stock-card__inner-accordion-btn,
 .stock-card .stock-card__inner-accordion .stock-card__inner-accordion-btn:not(.collapsed) {
   background: transparent !important;
+}
+
+
+/* ==========================================================================
+   Card label row (rating, score, price-trend flags, price target, labels)
+   One pill shape; type is conveyed by style, not by size/border differences:
+     verdicts (AI rating, score) — solid tint
+     signals  (Bottom, Momentum, Topping, Falling Knife) — outline only
+     yours    (price target, labels) — accent outline / neutral ghost
+   Order: verdicts, signals, yours (CSS `order`; DOM unchanged).
+   ========================================================================== */
+article.stock-card .stock-card__signals > .badge,
+article.stock-card .stock-card__signals .stock-card__label-pill,
+article.stock-card .stock-card__signals .stock-card__target-pill,
+article.stock-card .stock-card__signals .stock-card__price-trend-pill {
+  box-sizing: border-box;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 0.3rem;
+  height: 1.4rem;
+  min-height: 1.4rem;
+  margin: 0;
+  padding: 0 0.55rem !important;
+  font-size: 0.7rem !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  letter-spacing: 0.01em;
+  border: 0 !important;
+  border-radius: 999px !important;
+  white-space: nowrap;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+article.stock-card--compact .stock-card__signals > .badge,
+article.stock-card--compact .stock-card__signals .stock-card__label-pill,
+article.stock-card--compact .stock-card__signals .stock-card__target-pill,
+article.stock-card--compact .stock-card__signals .stock-card__price-trend-pill {
+  height: 1.3rem;
+  min-height: 1.3rem;
+  font-size: 0.66rem !important;
+}
+
+/* Verdict pills keep their tint; the 1px dark-theme ring on rating/score stays
+   (it is what keeps Strong Sell/Buy legible on dark). Everything else is flat. */
+article.stock-card .stock-card__signals .stock-card__price-trend-pill,
+article.stock-card .stock-card__signals .stock-card__target-pill,
+article.stock-card .stock-card__signals .stock-card__label-pill {
+  box-shadow: none;
+}
+
+/* Verdict pills: the in-pill rating clock hides until hover/focus on devices
+   that hover (stays focusable; always visible on touch). */
+@media (hover: hover) {
+  article.stock-card .stock-card__signals .stock-card__time-btn {
+    width: 0;
+    margin: 0 !important;
+    padding: 0;
+    overflow: hidden;
+    opacity: 0;
+  }
+  article.stock-card .stock-card__signals .badge:hover .stock-card__time-btn,
+  article.stock-card .stock-card__signals .stock-card__time-btn:focus-visible {
+    width: auto;
+    margin-left: 0.25rem !important;
+    overflow: visible;
+    opacity: 1;
+  }
+  article.stock-card .stock-card__signals .stock-card__score-pill .stock-card__score-pill-icon {
+    display: none;
+  }
+  article.stock-card .stock-card__signals .stock-card__score-pill:hover .stock-card__score-pill-icon,
+  article.stock-card .stock-card__signals .stock-card__score-pill:focus-visible .stock-card__score-pill-icon {
+    display: inline-flex;
+  }
+}
+
+/* Signals: outline only — neutral for Bottom/Momentum, coloured only for the
+   two that flag risk (Topping amber, Falling Knife red). */
+article.stock-card .stock-card__signals .stock-card__price-trend-pill {
+  order: 1;
+  background: transparent !important;
+}
+article.stock-card .stock-card__signals .stock-card__price-trend-pill--bottoming,
+article.stock-card .stock-card__signals .stock-card__price-trend-pill--momentum {
+  color: var(--text-secondary) !important;
+  box-shadow: inset 0 0 0 1px var(--glass-border) !important;
+}
+article.stock-card .stock-card__signals .stock-card__price-trend-pill--topping {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 55%, transparent) !important;
+}
+article.stock-card .stock-card__signals .stock-card__price-trend-pill--falling-knife {
+  box-shadow: inset 0 0 0 1px currentColor !important;
+}
+/* Icons repeat the label except where they carry the warning. */
+article.stock-card .stock-card__signals .stock-card__price-trend-pill:not(.stock-card__price-trend-pill--falling-knife) .bi {
+  display: none;
+}
+/* Gap between the groups. */
+article.stock-card .stock-card__signals > button.stock-card__price-trend-pill:first-of-type,
+article.stock-card .stock-card__signals > .stock-card__signals-slot:not(:empty) {
+  margin-left: 0.35rem;
+}
+article.stock-card .stock-card__signals > .stock-card__signals-slot,
+article.stock-card .stock-card__signals > .stock-card__labels-slot {
+  order: 2;
+}
+
+/* Yours: price target = accent outline with a target icon; labels = neutral ghost. */
+article.stock-card .stock-card__signals .stock-card__target-pill {
+  background: transparent !important;
+  color: var(--accent-text) !important;
+  box-shadow: inset 0 0 0 1px var(--accent) !important;
+}
+article.stock-card .stock-card__signals .stock-card__target-pill--fulfilled {
+  color: var(--success) !important;
+  box-shadow: inset 0 0 0 1px var(--success) !important;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) article.stock-card .stock-card__signals .stock-card__target-pill:not(.stock-card__target-pill--fulfilled) {
+    color: #ffffff !important;
+  }
+}
+[data-theme="dark"] article.stock-card .stock-card__signals .stock-card__target-pill:not(.stock-card__target-pill--fulfilled) {
+  color: #ffffff !important;
+}
+article.stock-card .stock-card__signals .stock-card__label-pill {
+  font-weight: 500 !important;
 }

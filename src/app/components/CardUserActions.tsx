@@ -254,6 +254,7 @@ export default function CardUserActions({
       aria-label={targetFulfilled ? fulfilledLabel : showBuyTargetInput ? `Buy target: $${formatTarget(buyTarget ?? 0)}` : `Sell target: $${formatTarget(sellTarget ?? 0)}`}
       title={targetFulfilled ? fulfilledLabel : undefined}
     >
+      <i className="bi bi-bullseye" aria-hidden />
       {showBuyTargetInput ? `Buy @ $${formatTarget(buyTarget ?? 0)}` : `Sell @ $${formatTarget(sellTarget ?? 0)}`}
       {targetFulfilled ? (
         <i className="bi bi-check-circle-fill stock-card__target-pill-tick" aria-hidden />
