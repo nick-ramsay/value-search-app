@@ -39,6 +39,7 @@
   --accent-soft: rgba(158, 78, 64, 0.12);
   /* Accent as TEXT on a light surface (the base clay is too light for small text). */
   --accent-text: #864337;
+  --logo-mark: #9e4e40;
   /* Text/icon colour ON a solid accent fill: white on both themes' mahogany fills. */
   --on-accent: #ffffff;
 
@@ -105,6 +106,7 @@
     --accent-glass: rgba(223, 149, 136, 0.2);
     --accent-soft: rgba(223, 149, 136, 0.2);
     --accent-text: #dba79e;
+    --logo-mark: #d98f80;
   --on-accent: #ffffff;
 
     --input-focus-border: var(--accent);
@@ -157,6 +159,7 @@
   --accent-glass: rgba(223, 149, 136, 0.2);
   --accent-soft: rgba(223, 149, 136, 0.2);
   --accent-text: #dba79e;
+  --logo-mark: #d98f80;
   --on-accent: #ffffff;
 
   --input-focus-border: var(--accent);
