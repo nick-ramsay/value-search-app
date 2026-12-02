@@ -106,7 +106,7 @@
     --accent-glass: rgba(220, 168, 171, 0.2);
     --accent-soft: rgba(220, 168, 171, 0.2);
     --accent-text: #dca8ab;
-    --logo-mark: #d39296;
+    --logo-mark: #ece3da;
   --on-accent: #ffffff;
 
     --input-focus-border: var(--accent);
@@ -159,7 +159,7 @@
   --accent-glass: rgba(220, 168, 171, 0.2);
   --accent-soft: rgba(220, 168, 171, 0.2);
   --accent-text: #dca8ab;
-  --logo-mark: #d39296;
+  --logo-mark: #ece3da;
   --on-accent: #ffffff;
 
   --input-focus-border: var(--accent);
@@ -445,10 +445,13 @@ main {
    breakpoint would let the menu column grow past the compact edge width
    below (576-960px is inside this compact condition but outside `sm`'s
    cutoff). */
+/* Wide viewports show the wordmark beside the mark, so the mark is sized to
+   the text (~1.25rem) instead of dwarfing it; the compact tier below, where
+   the mark stands alone, restores the 1.75rem size. */
 .navbar-brand-logo {
   display: block;
-  height: 1.75rem;
-  width: auto;
+  height: 1.25rem;
+  width: 1.25rem;
 }
 
 .navbar-menu-username,
@@ -463,6 +466,11 @@ main {
 @media (max-width: 767.98px), (max-width: 960px) and (orientation: landscape) {
   .navbar-brand-wordmark {
     display: none;
+  }
+
+  .navbar-brand-logo {
+    height: 1.75rem;
+    width: 1.75rem;
   }
 
   .navbar-menu-username,
