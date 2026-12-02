@@ -5699,7 +5699,7 @@ a:hover {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--accent) 0%, #30B0C7 100%);
+  background: var(--accent);
   flex-shrink: 0;
   animation: navbarSkeletonPulse 1.4s ease-in-out infinite;
 }

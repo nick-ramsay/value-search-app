@@ -59,11 +59,12 @@ export default function AppNavbar({
     <>
       <li className="px-3 py-2 d-flex align-items-center gap-2">
         <span
-          className="d-inline-flex align-items-center justify-content-center rounded-circle text-white fw-medium"
+          className="d-inline-flex align-items-center justify-content-center rounded-circle fw-medium"
           style={{
             width: 24,
             height: 24,
-            background: "linear-gradient(135deg, var(--accent) 0%, #30B0C7 100%)",
+            background: "var(--accent)",
+            color: "var(--on-accent)",
             fontSize: "0.75rem",
             flexShrink: 0,
           }}
@@ -276,11 +277,12 @@ export default function AppNavbar({
                   {status === "authenticated" ? (
                     <>
                       <span
-                        className="d-inline-flex align-items-center justify-content-center rounded-circle text-white fw-medium"
+                        className="d-inline-flex align-items-center justify-content-center rounded-circle fw-medium"
                         style={{
                           width: 28,
                           height: 28,
-                          background: "linear-gradient(135deg, var(--accent) 0%, #30B0C7 100%)",
+                          background: "var(--accent)",
+            color: "var(--on-accent)",
                           fontSize: "0.8rem",
                         }}
                       >
