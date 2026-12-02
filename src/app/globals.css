@@ -5026,6 +5026,7 @@ nav[aria-busy="true"][aria-label="Results pages"] .pagination-page-label {
 :root:not([data-theme="light"]) .badge-rating-strong-sell {
   background-color: rgba(160, 40, 30, 0.26) !important;
   color: #f7826e !important;
+  box-shadow: inset 0 0 0 1px rgba(247, 130, 110, 0.6) !important;
 }
 
 .badge-rating-sell {
@@ -5080,6 +5081,7 @@ nav[aria-busy="true"][aria-label="Results pages"] .pagination-page-label {
 :root:not([data-theme="light"]) .badge-rating-strong-buy {
   background-color: rgba(20, 85, 40, 0.30) !important;
   color: #59cf78 !important;
+  box-shadow: inset 0 0 0 1px rgba(89, 207, 120, 0.55) !important;
 }
 
 /* Make Bootstrap semantic badge colors translucent over glass; text for
@@ -5101,6 +5103,7 @@ nav[aria-busy="true"][aria-label="Results pages"] .pagination-page-label {
 :root:not([data-theme="light"]) .badge.bg-success-subtle {
   background-color: rgba(20, 85, 40, 0.30) !important;
   color: #59cf78 !important;
+  box-shadow: inset 0 0 0 1px rgba(89, 207, 120, 0.55) !important;
 }
 
 .badge.bg-danger,
@@ -5116,6 +5119,7 @@ nav[aria-busy="true"][aria-label="Results pages"] .pagination-page-label {
 :root:not([data-theme="light"]) .badge.bg-danger-subtle {
   background-color: rgba(160, 40, 30, 0.26) !important;
   color: #f7826e !important;
+  box-shadow: inset 0 0 0 1px rgba(247, 130, 110, 0.6) !important;
 }
 
 .badge.bg-warning {
