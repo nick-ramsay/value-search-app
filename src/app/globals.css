@@ -750,10 +750,11 @@ button.accordion-button.ai-accordion-button:focus-visible {
   border: none;
 }
 
+/* No backdrop-filter here: it paints the panel's own square box (not clipped to
+   a rounded parent), which showed up as a warmer, square-cornered block at the
+   bottom of the open Filters accordion. The parent already supplies the glass. */
 .accordion-body {
   background: var(--glass-bg-subtle);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
   border: 1px solid var(--glass-border-subtle);
   border-top: none;
   border-radius: 0 0 12px 12px;
@@ -5229,6 +5230,9 @@ a:hover {
 }
 
 .filters-accordion-glass .accordion-body {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
   border-radius: 0;
   border: none;
   border-top: 1px solid var(--glass-border-subtle);
