@@ -5390,18 +5390,23 @@ a:hover {
   border-color: var(--glass-border);
 }
 
-.portfolio-tabs-glass .portfolio-tab-btn.active {
-  background: var(--accent-glass);
+/* Selected status: solid accent fill with white text, kept identical in every
+   state (hover, focus, disabled while loading) so the label never changes
+   colour or dims. */
+.portfolio-tabs-glass .portfolio-tab-btn.active,
+.portfolio-tabs-glass .portfolio-tab-btn.active:hover,
+.portfolio-tabs-glass .portfolio-tab-btn.active:disabled {
+  background: var(--accent);
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--on-accent);
   font-weight: 600;
-  box-shadow: 0 0 0 1px var(--accent-glass);
+  box-shadow: none;
+  opacity: 1;
 }
 
 .portfolio-tabs-glass .portfolio-tab-btn.active:hover {
-  background: var(--accent-glass);
-  border-color: var(--accent);
-  color: var(--accent);
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
 }
 
 /* Hide the "(n)" count badges when buttons are too narrow to show them */

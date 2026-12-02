@@ -1,15 +1,60 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useIsClient } from "@/lib/local-time";
 import type { ValueRecord } from "@/lib/value-search";
 import StockResultCard from "./StockResultCard";
 
 const STATUSES = ["Avoid", "Watch", "Queued", "Own", "Hold"] as const;
 
-type Counts = Record<(typeof STATUSES)[number], number>;
+type Status = (typeof STATUSES)[number];
+type Counts = Record<Status, number>;
+
+const DEFAULT_STATUS: Status = "Watch";
+const STORAGE_KEY = "valuesearch:portfolio-status";
+
+/* The last status the user picked is remembered per browser so leaving and
+   returning to the page reopens it. Read through useSyncExternalStore so the
+   server render and the hydrating render both use the default (no hydration
+   mismatch) and the stored value is applied right after mount. Storage can
+   be unavailable (private windows, blocked site data), so every access is
+   guarded and the page simply falls back to the default. */
+const statusListeners = new Set<() => void>();
+
+function readStoredStatus(): Status {
+  try {
+    const v = window.localStorage.getItem(STORAGE_KEY);
+    if (v && (STATUSES as readonly string[]).includes(v)) return v as Status;
+  } catch {
+    /* storage unavailable */
+  }
+  return DEFAULT_STATUS;
+}
+
+function subscribeStatus(cb: () => void) {
+  statusListeners.add(cb);
+  window.addEventListener("storage", cb);
+  return () => {
+    statusListeners.delete(cb);
+    window.removeEventListener("storage", cb);
+  };
+}
 
 export default function PortfolioStatusTabs() {
-  const [activeStatus, setActiveStatus] = useState<(typeof STATUSES)[number]>("Watch");
+  const isClient = useIsClient();
+  const activeStatus = useSyncExternalStore(
+    subscribeStatus,
+    readStoredStatus,
+    () => DEFAULT_STATUS,
+  );
+  const setActiveStatus = useCallback((status: Status) => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, status);
+    } catch {
+      /* storage unavailable */
+    }
+    statusListeners.forEach((cb) => cb());
+  }, []);
   const [stocks, setStocks] = useState<ValueRecord[]>([]);
   const [counts, setCounts] = useState<Counts | null>(null);
   const [loading, setLoading] = useState(true);
@@ -100,15 +145,19 @@ export default function PortfolioStatusTabs() {
   }, []);
 
   useEffect(() => {
-    setLoading(true);
-    fetch(
-      `/api/user-stocks-by-status?status=${encodeURIComponent(activeStatus)}&full=1`
-    )
-      .then((r) => (r.ok ? r.json() : { stocks: [] }))
-      .then((data) => setStocks(data.stocks ?? []))
-      .catch(() => setStocks([]))
-      .finally(() => setLoading(false));
-  }, [activeStatus]);
+    // Wait for the hydrated render so the remembered status is the first (and
+    // only) one fetched, rather than flashing the default status first.
+    if (isClient) {
+      setLoading(true);
+      fetch(
+        `/api/user-stocks-by-status?status=${encodeURIComponent(activeStatus)}&full=1`
+      )
+        .then((r) => (r.ok ? r.json() : { stocks: [] }))
+        .then((data) => setStocks(data.stocks ?? []))
+        .catch(() => setStocks([]))
+        .finally(() => setLoading(false));
+    }
+  }, [activeStatus, isClient]);
 
   return (
     <section
