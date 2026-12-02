@@ -5390,23 +5390,33 @@ a:hover {
   border-color: var(--glass-border);
 }
 
-/* Selected status: solid accent fill with white text, kept identical in every
-   state (hover, focus, disabled while loading) so the label never changes
-   colour or dims. */
+/* Selected status: the original tinted pill (accent-glass fill, accent border).
+   Text stays one colour in every state (hover, loading/disabled) and is white
+   on the dark theme. On the light theme the tint is near-white, so white text
+   would vanish; there it keeps the accent colour. */
 .portfolio-tabs-glass .portfolio-tab-btn.active,
 .portfolio-tabs-glass .portfolio-tab-btn.active:hover,
 .portfolio-tabs-glass .portfolio-tab-btn.active:disabled {
-  background: var(--accent);
+  background: var(--accent-glass);
   border-color: var(--accent);
-  color: var(--on-accent);
+  color: var(--accent);
   font-weight: 600;
-  box-shadow: none;
+  box-shadow: 0 0 0 1px var(--accent-glass);
   opacity: 1;
 }
 
-.portfolio-tabs-glass .portfolio-tab-btn.active:hover {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
+[data-theme="dark"] .portfolio-tabs-glass .portfolio-tab-btn.active,
+[data-theme="dark"] .portfolio-tabs-glass .portfolio-tab-btn.active:hover,
+[data-theme="dark"] .portfolio-tabs-glass .portfolio-tab-btn.active:disabled {
+  color: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .portfolio-tabs-glass .portfolio-tab-btn.active,
+  :root:not([data-theme="light"]) .portfolio-tabs-glass .portfolio-tab-btn.active:hover,
+  :root:not([data-theme="light"]) .portfolio-tabs-glass .portfolio-tab-btn.active:disabled {
+    color: #ffffff;
+  }
 }
 
 /* Hide the "(n)" count badges when buttons are too narrow to show them */
