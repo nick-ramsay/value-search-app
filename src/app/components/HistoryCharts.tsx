@@ -792,8 +792,8 @@ function AiRatingHistoryChart({
 const PRICE_TREND_BAND_STYLE = {
   bottoming: { label: "Bottom", fill: "rgba(26, 127, 75, 0.10)", text: "#1a7f4b" },
   topping: { label: "Topping", fill: "rgba(180, 83, 9, 0.10)", text: "#b45309" },
-  momentum: { label: "Momentum", fill: "rgba(37, 99, 235, 0.10)", text: "#2563eb" },
-  fallingKnife: { label: "Falling Knife", fill: "rgba(220, 38, 38, 0.10)", text: "#DC2626" },
+  momentum: { label: "Momentum", fill: "rgba(67, 87, 153, 0.10)", text: "#435799" },
+  fallingKnife: { label: "Falling Knife", fill: "rgba(180, 51, 35, 0.10)", text: "#b43323" },
 } as const;
 
 /** Every time a price-trend signal fired for this symbol, newest first —
@@ -1149,7 +1149,7 @@ function PriceHistoryChart({
             </span>
           )}
           {momentumFired && (
-            <span className="badge bg-info text-dark stock-card__badge">
+            <span className="badge stock-card__badge stock-card__price-trend-pill signal-history__pill stock-card__price-trend-pill--momentum">
               Momentum
               <i className="bi bi-rocket-takeoff-fill ms-1" aria-hidden />
             </span>
