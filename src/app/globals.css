@@ -33,13 +33,13 @@
   /* Accent — mahogany. Color-coded labels (BUY/SELL badges, value score,
      price-trend pills, speculative-risk flags) do NOT use this token — they're
      independently colored (.badge.bg-success/bg-danger/bg-warning etc.). */
-  --accent: #9e4e40;
-  --accent-hover: #8a4235;
-  --accent-glass: rgba(158, 78, 64, 0.12);
-  --accent-soft: rgba(158, 78, 64, 0.12);
+  --accent: #8d3f43;
+  --accent-hover: #793437;
+  --accent-glass: rgba(141, 63, 67, 0.12);
+  --accent-soft: rgba(141, 63, 67, 0.12);
   /* Accent as TEXT on a light surface (the base clay is too light for small text). */
-  --accent-text: #864337;
-  --logo-mark: #9e4e40;
+  --accent-text: #7d3639;
+  --logo-mark: #8d3f43;
   /* Text/icon colour ON a solid accent fill: white on both themes' mahogany fills. */
   --on-accent: #ffffff;
 
@@ -101,12 +101,12 @@
     --skeleton-base: rgba(255, 255, 255, 0.08);
     --skeleton-sheen: rgba(255, 255, 255, 0.2);
 
-    --accent: #b55443;
-    --accent-hover: #a84d3d;
-    --accent-glass: rgba(223, 149, 136, 0.2);
-    --accent-soft: rgba(223, 149, 136, 0.2);
-    --accent-text: #dba79e;
-    --logo-mark: #d98f80;
+    --accent: #a04b4f;
+    --accent-hover: #944246;
+    --accent-glass: rgba(220, 168, 171, 0.2);
+    --accent-soft: rgba(220, 168, 171, 0.2);
+    --accent-text: #dca8ab;
+    --logo-mark: #d39296;
   --on-accent: #ffffff;
 
     --input-focus-border: var(--accent);
@@ -154,12 +154,12 @@
   --skeleton-base: rgba(255, 255, 255, 0.08);
   --skeleton-sheen: rgba(255, 255, 255, 0.2);
 
-  --accent: #b55443;
-  --accent-hover: #a84d3d;
-  --accent-glass: rgba(223, 149, 136, 0.2);
-  --accent-soft: rgba(223, 149, 136, 0.2);
-  --accent-text: #dba79e;
-  --logo-mark: #d98f80;
+  --accent: #a04b4f;
+  --accent-hover: #944246;
+  --accent-glass: rgba(220, 168, 171, 0.2);
+  --accent-soft: rgba(220, 168, 171, 0.2);
+  --accent-text: #dca8ab;
+  --logo-mark: #d39296;
   --on-accent: #ffffff;
 
   --input-focus-border: var(--accent);
@@ -200,13 +200,13 @@
   --bs-body-color: #1f1c17;
   --bs-secondary-color: #625c51;
   --bs-border-color: rgba(54, 44, 30, 0.14);
-  --bs-primary: #9e4e40;
-  --bs-primary-rgb: 158, 78, 64;
-  --bs-link-color: #864337;
-  --bs-link-color-rgb: 134, 67, 55;
+  --bs-primary: #8d3f43;
+  --bs-primary-rgb: 141, 63, 67;
+  --bs-link-color: #7d3639;
+  --bs-link-color-rgb: 125, 54, 57;
   --bs-link-hover-color: #6f372d;
   --bs-link-hover-color-rgb: 111, 55, 45;
-  --bs-focus-ring-color: rgba(158, 78, 64, 0.25);
+  --bs-focus-ring-color: rgba(141, 63, 67, 0.25);
 }
 
 :root[data-theme="dark"] {
@@ -214,13 +214,13 @@
   --bs-body-color: #efeae0;
   --bs-secondary-color: #bdb6a8;
   --bs-border-color: rgba(255, 240, 220, 0.11);
-  --bs-primary: #b55443;
-  --bs-primary-rgb: 181, 84, 67;
-  --bs-link-color: #dba79e;
-  --bs-link-color-rgb: 219, 167, 158;
+  --bs-primary: #a04b4f;
+  --bs-primary-rgb: 160, 75, 79;
+  --bs-link-color: #dca8ab;
+  --bs-link-color-rgb: 220, 168, 171;
   --bs-link-hover-color: #e6bdb5;
   --bs-link-hover-color-rgb: 230, 189, 181;
-  --bs-focus-ring-color: rgba(181, 84, 67, 0.4);
+  --bs-focus-ring-color: rgba(160, 75, 79, 0.4);
 }
 
 /* Navbar toggler icon visibility in dark mode (taskboard) */
