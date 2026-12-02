@@ -8679,3 +8679,24 @@ a:hover {
 }
 
 
+
+/* White text on the dark theme for selected/tinted accent pills: the portfolio
+   status pill, the Buy/Sell price-target pills on stock cards, and the
+   Monthly Balances view toggle. Only the text colour changes; the tinted
+   fill, border and glow are untouched. Light theme keeps accent/success text
+   (the fill there is near-white, so white would vanish). */
+[data-theme="dark"] .stock-card__target-pill--buy,
+[data-theme="dark"] .stock-card__target-pill--sell,
+[data-theme="dark"] .monthly-balances-view-toggle .btn.active,
+[data-theme="dark"] .monthly-balances-view-toggle .btn[aria-pressed="true"] {
+  color: #ffffff !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .stock-card__target-pill--buy,
+  :root:not([data-theme="light"]) .stock-card__target-pill--sell,
+  :root:not([data-theme="light"]) .monthly-balances-view-toggle .btn.active,
+  :root:not([data-theme="light"]) .monthly-balances-view-toggle .btn[aria-pressed="true"] {
+    color: #ffffff !important;
+  }
+}
