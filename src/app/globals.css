@@ -8740,3 +8740,18 @@ input[type="radio"] {
   border-color: var(--accent);
   box-shadow: 0 0 0 0.25rem var(--accent-glass);
 }
+
+/* Accordions inside stock cards share the card's own background: no extra
+   tinted/blurred layer on the panels or the inner header buttons (borders stay
+   so the sections are still delineated). */
+.stock-card .accordion-body,
+.stock-card .stock-card__inner-accordion-body {
+  background: transparent !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.stock-card .stock-card__inner-accordion .stock-card__inner-accordion-btn,
+.stock-card .stock-card__inner-accordion .stock-card__inner-accordion-btn:not(.collapsed) {
+  background: transparent !important;
+}
