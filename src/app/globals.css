@@ -1950,7 +1950,6 @@ button.stock-card__user-pill-trigger[aria-expanded="true"] {
   box-sizing: border-box;
   margin-bottom: 0.75rem;
   padding-bottom: 0.35rem;
-  border-bottom: 1px solid var(--glass-border-subtle);
 }
 .stock-card__panel-heading {
   flex: 1 1 0%;
