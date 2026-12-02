@@ -338,10 +338,8 @@ function clampScorePercent(value: number): number {
 
 function ValueScoreHistoryChart({
   data,
-  gradientId = "valueScoreLineGrad",
 }: {
   data: HistoryPoint[];
-  gradientId?: string;
 }) {
   const { ref, width } = useChartWidth();
   const height = CHART_HEIGHT;
@@ -433,12 +431,6 @@ function ValueScoreHistoryChart({
           style={{ touchAction: "pan-y" }}
           {...hover.handlers}
         >
-          <defs>
-            <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#00A87C" />
-              <stop offset="100%" stopColor="#8b5cf6" />
-            </linearGradient>
-          </defs>
 
           {layout.bandRects.map((b) => (
             <rect
@@ -447,7 +439,8 @@ function ValueScoreHistoryChart({
               y={b.y1}
               width={plotW}
               height={Math.max(0.5, b.y2 - b.y1)}
-              fill={`rgba(139, 92, 246, ${b.alpha})`}
+              style={{ fill: "var(--accent)" }}
+              fillOpacity={b.alpha * 0.5}
             />
           ))}
 
@@ -488,7 +481,7 @@ function ValueScoreHistoryChart({
           <path
             d={layout.lineD}
             fill="none"
-            stroke={`url(#${gradientId})`}
+            style={{ stroke: "var(--accent)" }}
             strokeWidth={2.25}
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -501,7 +494,7 @@ function ValueScoreHistoryChart({
               cy={p.y}
               r={4}
               fill="var(--bs-body-bg, #fff)"
-              stroke="#8b5cf6"
+              style={{ stroke: "var(--accent)" }}
               strokeWidth={2}
             />
           ))}
@@ -520,7 +513,7 @@ function ValueScoreHistoryChart({
           ))}
 
           {hp && (
-            <ChartCrosshair x={hp.x} y={hp.y} top={marginTop} bottom={marginTop + plotH} color="#8b5cf6" />
+            <ChartCrosshair x={hp.x} y={hp.y} top={marginTop} bottom={marginTop + plotH} color="var(--accent)" />
           )}
         </svg>
         {hp && hover.index !== null && (
@@ -566,10 +559,8 @@ function displayRatingForPoint(value: number, label?: string): string {
 
 function AiRatingHistoryChart({
   data,
-  gradientId = "aiRatingLineGrad",
 }: {
   data: HistoryPoint[];
-  gradientId?: string;
 }) {
   const { ref, width } = useChartWidth();
   const height = CHART_HEIGHT;
@@ -683,12 +674,6 @@ function AiRatingHistoryChart({
           style={{ touchAction: "pan-y" }}
           {...hover.handlers}
         >
-          <defs>
-            <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#7cb342" />
-              <stop offset="100%" stopColor="#9ACD32" />
-            </linearGradient>
-          </defs>
 
           {layout.bandRects.map((b) => (
             <rect
@@ -742,7 +727,7 @@ function AiRatingHistoryChart({
           <path
             d={layout.lineD}
             fill="none"
-            stroke={`url(#${gradientId})`}
+            style={{ stroke: "var(--accent)" }}
             strokeWidth={2.25}
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -755,7 +740,7 @@ function AiRatingHistoryChart({
               cy={p.y}
               r={4}
               fill="var(--bs-body-bg, #fff)"
-              stroke="#9ACD32"
+              style={{ stroke: "var(--accent)" }}
               strokeWidth={2}
             />
           ))}
@@ -775,7 +760,7 @@ function AiRatingHistoryChart({
           ))}
 
           {hp && (
-            <ChartCrosshair x={hp.x} y={hp.y} top={marginTop} bottom={marginTop + plotH} color="#9ACD32" />
+            <ChartCrosshair x={hp.x} y={hp.y} top={marginTop} bottom={marginTop + plotH} color="var(--accent)" />
           )}
         </svg>
         {hp && (
@@ -936,11 +921,9 @@ function storeRange(range: ChartRange): void {
 function PriceHistoryChart({
   data,
   priceTrend,
-  gradientId = "priceHistoryArea",
 }: {
   data: HistoryPoint[];
   priceTrend: PriceTrendSummary;
-  gradientId?: string;
 }) {
   const { ref, width } = useChartWidth();
   const [rangeChoice, setRangeChoice] = useState<ChartRange | null>(() => readStoredRange());
@@ -1173,12 +1156,6 @@ function PriceHistoryChart({
           style={{ touchAction: "pan-y" }}
           {...hover.handlers}
         >
-          <defs>
-            <linearGradient id={`${gradientId}-area`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" style={{ stopColor: "var(--pc-accent)" }} stopOpacity={0.28} />
-              <stop offset="100%" style={{ stopColor: "var(--pc-accent)" }} stopOpacity={0.02} />
-            </linearGradient>
-          </defs>
 
           {layout.recentBand && firedKind && (
             <>
@@ -1240,7 +1217,7 @@ function PriceHistoryChart({
             strokeDasharray="2 4"
           />
 
-          <path d={layout.areaD} fill={`url(#${gradientId}-area)`} stroke="none" />
+          <path d={layout.areaD} style={{ fill: "var(--pc-accent)" }} fillOpacity={0.1} stroke="none" />
           <path
             d={layout.lineD}
             fill="none"
@@ -1559,7 +1536,6 @@ export function HistoryChartsPanel({
                 <h6 className="fw-semibold mb-3">Value Score Over Time</h6>
                 <ValueScoreHistoryChart
                   data={state.data.scoreHistory}
-                  gradientId={`${collapseId}-score-gradient`}
                 />
               </div>
             ) : activeView === "rating" ? (
@@ -1567,7 +1543,6 @@ export function HistoryChartsPanel({
                 <h6 className="fw-semibold mb-3">AI Rating Over Time</h6>
                 <AiRatingHistoryChart
                   data={state.data.ratingHistory}
-                  gradientId={`${collapseId}-ai-rating-line`}
                 />
               </div>
             ) : activeView === "signals" ? (
@@ -1584,7 +1559,6 @@ export function HistoryChartsPanel({
                 <PriceHistoryChart
                   data={state.data.priceHistory}
                   priceTrend={state.data.priceTrend}
-                  gradientId={`${collapseId}-price-gradient`}
                 />
               </div>
             )}

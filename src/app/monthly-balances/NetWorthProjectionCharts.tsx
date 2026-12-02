@@ -117,14 +117,6 @@ function ScalarUsdAreaChart({
           aria-label={`${ariaSummaryPrefix}. ${ariaSummary}`}
         >
           <defs>
-            <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--success)" stopOpacity="0.5" />
-              <stop offset="100%" stopColor="var(--success)" stopOpacity="0.03" />
-            </linearGradient>
-            <linearGradient id={`${gradId}-neg`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--danger)" stopOpacity="0.03" />
-              <stop offset="100%" stopColor="var(--danger)" stopOpacity="0.5" />
-            </linearGradient>
             <clipPath id={posClipId}>
               <rect x={PAD_L} y={PAD_T} width={plotW} height={Math.max(0, zeroY - PAD_T)} />
             </clipPath>
@@ -209,13 +201,15 @@ function ScalarUsdAreaChart({
                 <g key={si}>
                   <path
                     d={areaPath}
-                    fill={`url(#${gradId})`}
+                    fill="var(--success)"
+                    fillOpacity={0.2}
                     clipPath={`url(#${posClipId})`}
                     className="monthly-balances-net-chart-area"
                   />
                   <path
                     d={areaPath}
-                    fill={`url(#${gradId}-neg)`}
+                    fill="var(--danger)"
+                    fillOpacity={0.2}
                     clipPath={`url(#${negClipId})`}
                     className="monthly-balances-net-chart-area"
                   />
