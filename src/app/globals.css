@@ -1442,16 +1442,16 @@ button.accordion-button.ai-accordion-button:focus-visible {
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .stock-card__price-trend-pill--bottoming { color: #3bba58; background: rgba(59, 186, 88, 0.32) !important; box-shadow: inset 0 0 0 1px rgba(59, 186, 88, 0.35) !important; }
-  :root:not([data-theme="light"]) .stock-card__price-trend-pill--topping { color: #ebb234; background: rgba(235, 178, 52, 0.26) !important; box-shadow: inset 0 0 0 1px rgba(235, 178, 52, 0.32) !important; }
-  :root:not([data-theme="light"]) .stock-card__price-trend-pill--momentum { color: #97bede; background: rgba(151, 190, 222, 0.28) !important; box-shadow: inset 0 0 0 1px rgba(151, 190, 222, 0.34) !important; }
-  :root:not([data-theme="light"]) .stock-card__price-trend-pill--falling-knife { color: #e15c47; background: rgba(225, 92, 71, 0.30) !important; box-shadow: inset 0 0 0 1px rgba(225, 92, 71, 0.34) !important; }
+  :root:not([data-theme="light"]) .stock-card__price-trend-pill--bottoming { color: #59cf78; background: rgba(20, 85, 40, 0.30) !important; box-shadow: inset 0 0 0 1px rgba(89, 207, 120, 0.34) !important; }
+  :root:not([data-theme="light"]) .stock-card__price-trend-pill--topping { color: #edb947; background: rgba(235, 178, 52, 0.26) !important; box-shadow: inset 0 0 0 1px rgba(235, 178, 52, 0.32) !important; }
+  :root:not([data-theme="light"]) .stock-card__price-trend-pill--momentum { color: #a8c9e4; background: rgba(151, 190, 222, 0.28) !important; box-shadow: inset 0 0 0 1px rgba(151, 190, 222, 0.34) !important; }
+  :root:not([data-theme="light"]) .stock-card__price-trend-pill--falling-knife { color: #f7826e; background: rgba(160, 40, 30, 0.26) !important; box-shadow: inset 0 0 0 1px rgba(247, 130, 110, 0.34) !important; }
 }
 
-:root[data-theme="dark"] .stock-card__price-trend-pill--bottoming { color: #3bba58; background: rgba(59, 186, 88, 0.32) !important; box-shadow: inset 0 0 0 1px rgba(59, 186, 88, 0.35) !important; }
-:root[data-theme="dark"] .stock-card__price-trend-pill--topping { color: #ebb234; background: rgba(235, 178, 52, 0.26) !important; box-shadow: inset 0 0 0 1px rgba(235, 178, 52, 0.32) !important; }
-:root[data-theme="dark"] .stock-card__price-trend-pill--momentum { color: #97bede; background: rgba(151, 190, 222, 0.28) !important; box-shadow: inset 0 0 0 1px rgba(151, 190, 222, 0.34) !important; }
-:root[data-theme="dark"] .stock-card__price-trend-pill--falling-knife { color: #e15c47; background: rgba(225, 92, 71, 0.30) !important; box-shadow: inset 0 0 0 1px rgba(225, 92, 71, 0.34) !important; }
+:root[data-theme="dark"] .stock-card__price-trend-pill--bottoming { color: #59cf78; background: rgba(20, 85, 40, 0.30) !important; box-shadow: inset 0 0 0 1px rgba(89, 207, 120, 0.34) !important; }
+:root[data-theme="dark"] .stock-card__price-trend-pill--topping { color: #edb947; background: rgba(235, 178, 52, 0.26) !important; box-shadow: inset 0 0 0 1px rgba(235, 178, 52, 0.32) !important; }
+:root[data-theme="dark"] .stock-card__price-trend-pill--momentum { color: #a8c9e4; background: rgba(151, 190, 222, 0.28) !important; box-shadow: inset 0 0 0 1px rgba(151, 190, 222, 0.34) !important; }
+:root[data-theme="dark"] .stock-card__price-trend-pill--falling-knife { color: #f7826e; background: rgba(160, 40, 30, 0.26) !important; box-shadow: inset 0 0 0 1px rgba(247, 130, 110, 0.34) !important; }
 
 /* ---- Value score progress bar (thin accent strip below signals) ---- */
 .stock-card__score-bar-wrap {
@@ -2472,14 +2472,14 @@ button.stock-card__user-pill-trigger[aria-expanded="true"] {
 
 [data-theme="dark"] .signal-history__move--up,
 :root:not([data-theme="light"]) .signal-history__move--up {
-  color: #3bba58;
-  background: rgba(59, 186, 88, 0.18);
+  color: #59cf78;
+  background: rgba(20, 85, 40, 0.30);
 }
 
 [data-theme="dark"] .signal-history__move--down,
 :root:not([data-theme="light"]) .signal-history__move--down {
-  color: #e15c47;
-  background: rgba(225, 92, 71, 0.2);
+  color: #f7826e;
+  background: rgba(160, 40, 30, 0.26);
 }
 
 .stock-card__assessment-text {
@@ -5024,8 +5024,8 @@ nav[aria-busy="true"][aria-label="Results pages"] .pagination-page-label {
 
 [data-theme="dark"] .badge-rating-strong-sell,
 :root:not([data-theme="light"]) .badge-rating-strong-sell {
-  background-color: rgba(225, 92, 71, 0.30) !important;
-  color: #e15c47 !important;
+  background-color: rgba(160, 40, 30, 0.26) !important;
+  color: #f7826e !important;
 }
 
 .badge-rating-sell {
@@ -5037,7 +5037,7 @@ nav[aria-busy="true"][aria-label="Results pages"] .pagination-page-label {
 [data-theme="dark"] .badge-rating-sell,
 :root:not([data-theme="light"]) .badge-rating-sell {
   background-color: rgba(235, 144, 132, 0.20) !important;
-  color: #eb9084 !important;
+  color: #ed9a8f !important;
 }
 
 .badge-rating-neutral {
@@ -5078,8 +5078,8 @@ nav[aria-busy="true"][aria-label="Results pages"] .pagination-page-label {
 
 [data-theme="dark"] .badge-rating-strong-buy,
 :root:not([data-theme="light"]) .badge-rating-strong-buy {
-  background-color: rgba(59, 186, 88, 0.32) !important;
-  color: #3bba58 !important;
+  background-color: rgba(20, 85, 40, 0.30) !important;
+  color: #59cf78 !important;
 }
 
 /* Make Bootstrap semantic badge colors translucent over glass; text for
@@ -5099,8 +5099,8 @@ nav[aria-busy="true"][aria-label="Results pages"] .pagination-page-label {
 [data-theme="dark"] .badge.bg-success-subtle,
 :root:not([data-theme="light"]) .badge.bg-success,
 :root:not([data-theme="light"]) .badge.bg-success-subtle {
-  background-color: rgba(59, 186, 88, 0.32) !important;
-  color: #3bba58 !important;
+  background-color: rgba(20, 85, 40, 0.30) !important;
+  color: #59cf78 !important;
 }
 
 .badge.bg-danger,
@@ -5114,8 +5114,8 @@ nav[aria-busy="true"][aria-label="Results pages"] .pagination-page-label {
 [data-theme="dark"] .badge.bg-danger-subtle,
 :root:not([data-theme="light"]) .badge.bg-danger,
 :root:not([data-theme="light"]) .badge.bg-danger-subtle {
-  background-color: rgba(225, 92, 71, 0.30) !important;
-  color: #e15c47 !important;
+  background-color: rgba(160, 40, 30, 0.26) !important;
+  color: #f7826e !important;
 }
 
 .badge.bg-warning {
