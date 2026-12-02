@@ -473,8 +473,9 @@ export default function StockResultCard({
       </div>
 
       {/* Current price – row below name/symbol (from stock-quotes, quote.price) */}
-      {typeof item.price === "number" && !Number.isNaN(item.price) ? (
+      {(typeof item.price === "number" && !Number.isNaN(item.price)) || (item.priceTrend?.bottoming?.isBottoming || item.priceTrend?.toppingChop?.isToppingChop || item.priceTrend?.momentum?.isMomentum || item.priceTrend?.fallingKnife?.isFallingKnife) ? (
         <div className="stock-card__price-row">
+          {typeof item.price === "number" && !Number.isNaN(item.price) ? (
           <div className="stock-card__price-row-inner">
             <p
               className="stock-card__subheader"
@@ -507,10 +508,61 @@ export default function StockResultCard({
               </>
             ) : null}
           </div>
+          ) : null}
+          <div className="stock-card__price-flags">
+          {item.priceTrend?.bottoming?.isBottoming ? (
+            <button
+              type="button"
+              className="badge stock-card__badge stock-card__price-trend-pill stock-card__price-trend-pill--bottoming"
+              title="Fell over recent weeks but shows signs of finding a bottom — view price trends"
+              aria-label="Fell over recent weeks but shows signs of finding a bottom — view price trends"
+              onClick={handleOpenPriceTrend}
+            >
+              <span className="stock-card__price-trend-pill__label">Bottom</span>
+              <i className="bi bi-check-lg" aria-hidden />
+            </button>
+          ) : null}
+          {item.priceTrend?.toppingChop?.isToppingChop ? (
+            <button
+              type="button"
+              className="badge stock-card__badge stock-card__price-trend-pill stock-card__price-trend-pill--topping"
+              title="Rallied then stalled into a sideways range — possible top — view price trends"
+              aria-label="Rallied then stalled into a sideways range — possible top — view price trends"
+              onClick={handleOpenPriceTrend}
+            >
+              <span className="stock-card__price-trend-pill__label">Topping</span>
+              <i className="bi bi-activity" aria-hidden />
+            </button>
+          ) : null}
+          {item.priceTrend?.momentum?.isMomentum ? (
+            <button
+              type="button"
+              className="badge stock-card__badge stock-card__price-trend-pill stock-card__price-trend-pill--momentum"
+              title="Rising and still pushing to fresh highs — strong momentum — view price trends"
+              aria-label="Rising and still pushing to fresh highs — strong momentum — view price trends"
+              onClick={handleOpenPriceTrend}
+            >
+              <span className="stock-card__price-trend-pill__label">Momentum</span>
+              <i className="bi bi-rocket-takeoff-fill" aria-hidden />
+            </button>
+          ) : null}
+          {item.priceTrend?.fallingKnife?.isFallingKnife ? (
+            <button
+              type="button"
+              className="badge stock-card__badge stock-card__price-trend-pill stock-card__price-trend-pill--falling-knife"
+              title="Fell over recent weeks and is still making fresh lows — a falling knife, not necessarily a bargain — view price trends"
+              aria-label="Fell over recent weeks and is still making fresh lows — a falling knife, not necessarily a bargain — view price trends"
+              onClick={handleOpenPriceTrend}
+            >
+              <span className="stock-card__price-trend-pill__label">Falling Knife</span>
+              <i className="bi bi-exclamation-triangle-fill" aria-hidden />
+            </button>
+          ) : null}
+          </div>
         </div>
       ) : null}
 
-      {/* At-a-glance signals: AI rating, score, labels, buy/sell target (when logged in) */}
+      {/* At-a-glance signals: AI rating, score, labels, buy/sell target (when logged in). Price-trend flags live in the price row. */}
       <div className="stock-card__signals">
         {item.aiRating ? (
           <span
@@ -569,54 +621,6 @@ export default function StockResultCard({
           id={`stock-card-labels-slot-${cardDomId}`}
           aria-hidden="true"
         />
-        {item.priceTrend?.bottoming?.isBottoming ? (
-          <button
-            type="button"
-            className="badge stock-card__badge stock-card__price-trend-pill stock-card__price-trend-pill--bottoming"
-            title="Fell over recent weeks but shows signs of finding a bottom — view price trends"
-            aria-label="Fell over recent weeks but shows signs of finding a bottom — view price trends"
-            onClick={handleOpenPriceTrend}
-          >
-            <span className="stock-card__price-trend-pill__label">Bottom</span>
-            <i className="bi bi-check-lg" aria-hidden />
-          </button>
-        ) : null}
-        {item.priceTrend?.toppingChop?.isToppingChop ? (
-          <button
-            type="button"
-            className="badge stock-card__badge stock-card__price-trend-pill stock-card__price-trend-pill--topping"
-            title="Rallied then stalled into a sideways range — possible top — view price trends"
-            aria-label="Rallied then stalled into a sideways range — possible top — view price trends"
-            onClick={handleOpenPriceTrend}
-          >
-            <span className="stock-card__price-trend-pill__label">Topping</span>
-            <i className="bi bi-activity" aria-hidden />
-          </button>
-        ) : null}
-        {item.priceTrend?.momentum?.isMomentum ? (
-          <button
-            type="button"
-            className="badge stock-card__badge stock-card__price-trend-pill stock-card__price-trend-pill--momentum"
-            title="Rising and still pushing to fresh highs — strong momentum — view price trends"
-            aria-label="Rising and still pushing to fresh highs — strong momentum — view price trends"
-            onClick={handleOpenPriceTrend}
-          >
-            <span className="stock-card__price-trend-pill__label">Momentum</span>
-            <i className="bi bi-rocket-takeoff-fill" aria-hidden />
-          </button>
-        ) : null}
-        {item.priceTrend?.fallingKnife?.isFallingKnife ? (
-          <button
-            type="button"
-            className="badge stock-card__badge stock-card__price-trend-pill stock-card__price-trend-pill--falling-knife"
-            title="Fell over recent weeks and is still making fresh lows — a falling knife, not necessarily a bargain — view price trends"
-            aria-label="Fell over recent weeks and is still making fresh lows — a falling knife, not necessarily a bargain — view price trends"
-            onClick={handleOpenPriceTrend}
-          >
-            <span className="stock-card__price-trend-pill__label">Falling Knife</span>
-            <i className="bi bi-exclamation-triangle-fill" aria-hidden />
-          </button>
-        ) : null}
       </div>
 
       {/* Primary actions: View trends, Assessment, Edit (when logged in) */}

@@ -8763,12 +8763,13 @@ input[type="radio"] {
      verdicts (AI rating, score) — solid tint
      signals  (Bottom, Momentum, Topping, Falling Knife) — outline only
      yours    (price target, labels) — accent outline / neutral ghost
-   Order: verdicts, signals, yours (CSS `order`; DOM unchanged).
+   Price-trend flags sit in the price row (.stock-card__price-flags); the label
+   row holds verdicts, then yours (target, labels).
    ========================================================================== */
 article.stock-card .stock-card__signals > .badge,
 article.stock-card .stock-card__signals .stock-card__label-pill,
 article.stock-card .stock-card__signals .stock-card__target-pill,
-article.stock-card .stock-card__signals .stock-card__price-trend-pill {
+article.stock-card .stock-card__price-flags .stock-card__price-trend-pill {
   box-sizing: border-box;
   display: inline-flex !important;
   align-items: center;
@@ -8791,7 +8792,7 @@ article.stock-card .stock-card__signals .stock-card__price-trend-pill {
 article.stock-card--compact .stock-card__signals > .badge,
 article.stock-card--compact .stock-card__signals .stock-card__label-pill,
 article.stock-card--compact .stock-card__signals .stock-card__target-pill,
-article.stock-card--compact .stock-card__signals .stock-card__price-trend-pill {
+article.stock-card--compact .stock-card__price-flags .stock-card__price-trend-pill {
   height: 1.3rem;
   min-height: 1.3rem;
   font-size: 0.66rem !important;
@@ -8799,7 +8800,7 @@ article.stock-card--compact .stock-card__signals .stock-card__price-trend-pill {
 
 /* Verdict pills keep their tint; the 1px dark-theme ring on rating/score stays
    (it is what keeps Strong Sell/Buy legible on dark). Everything else is flat. */
-article.stock-card .stock-card__signals .stock-card__price-trend-pill,
+article.stock-card .stock-card__price-flags .stock-card__price-trend-pill,
 article.stock-card .stock-card__signals .stock-card__target-pill,
 article.stock-card .stock-card__signals .stock-card__label-pill {
   box-shadow: none;
@@ -8833,27 +8834,26 @@ article.stock-card .stock-card__signals .stock-card__label-pill {
 
 /* Signals: outline only — neutral for Bottom/Momentum, coloured only for the
    two that flag risk (Topping amber, Falling Knife red). */
-article.stock-card .stock-card__signals .stock-card__price-trend-pill {
+article.stock-card .stock-card__price-flags .stock-card__price-trend-pill {
   order: 1;
   background: transparent !important;
 }
-article.stock-card .stock-card__signals .stock-card__price-trend-pill--bottoming,
-article.stock-card .stock-card__signals .stock-card__price-trend-pill--momentum {
+article.stock-card .stock-card__price-flags .stock-card__price-trend-pill--bottoming,
+article.stock-card .stock-card__price-flags .stock-card__price-trend-pill--momentum {
   color: var(--text-secondary) !important;
   box-shadow: inset 0 0 0 1px var(--glass-border) !important;
 }
-article.stock-card .stock-card__signals .stock-card__price-trend-pill--topping {
+article.stock-card .stock-card__price-flags .stock-card__price-trend-pill--topping {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 55%, transparent) !important;
 }
-article.stock-card .stock-card__signals .stock-card__price-trend-pill--falling-knife {
+article.stock-card .stock-card__price-flags .stock-card__price-trend-pill--falling-knife {
   box-shadow: inset 0 0 0 1px currentColor !important;
 }
 /* Icons repeat the label except where they carry the warning. */
-article.stock-card .stock-card__signals .stock-card__price-trend-pill:not(.stock-card__price-trend-pill--falling-knife) .bi {
+article.stock-card .stock-card__price-flags .stock-card__price-trend-pill:not(.stock-card__price-trend-pill--falling-knife) .bi {
   display: none;
 }
-/* Gap between the groups. */
-article.stock-card .stock-card__signals > button.stock-card__price-trend-pill:first-of-type,
+/* Gap before the target pill. */
 article.stock-card .stock-card__signals > .stock-card__signals-slot:not(:empty) {
   margin-left: 0.35rem;
 }
@@ -8882,4 +8882,24 @@ article.stock-card .stock-card__signals .stock-card__target-pill--fulfilled {
 }
 article.stock-card .stock-card__signals .stock-card__label-pill {
   font-weight: 500 !important;
+}
+
+/* Price-trend flags in the price row: a touch smaller than the label-row
+   pills so the price stays the anchor; wrap under the price when narrow. */
+.stock-card__price-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.5rem;
+}
+.stock-card__price-flags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+article.stock-card .stock-card__price-flags .stock-card__price-trend-pill {
+  height: 1.25rem;
+  min-height: 1.25rem;
+  font-size: 0.66rem !important;
 }
