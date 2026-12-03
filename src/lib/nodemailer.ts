@@ -1,7 +1,7 @@
-import nodemailer from "nodemailer";
+import nodemailer, { type Transporter } from "nodemailer";
 import { google } from "googleapis";
 
-function createPasswordTransporter(): nodemailer.Transporter | null {
+function createPasswordTransporter(): Transporter | null {
   const user = process.env.EMAIL_USER;
   const pass = process.env.EMAIL_PASSWORD;
   if (!user || !pass) return null;
@@ -13,7 +13,7 @@ function createPasswordTransporter(): nodemailer.Transporter | null {
   });
 }
 
-async function getTransporter(): Promise<nodemailer.Transporter> {
+async function getTransporter(): Promise<Transporter> {
   const clientId =
     process.env.GMAIL_CLIENT_ID || process.env.REACT_APP_GMAIL_CLIENT_ID;
   const clientSecret =

@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useIsClient } from "@/lib/local-time";
+
 import { createPortal } from "react-dom";
 
 const SCORE_EXPLANATION_ID = "score-explanation-modal";
 
 export default function ScoreExplanationModal() {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useIsClient();
 
   const modalEl = (
     <div

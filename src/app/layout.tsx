@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono } from "next/font/google";
 import "bootstrap/dist/css/bootstrap.min.css";
 import BootstrapClient from "./bootstrap-client";
-import "bootstrap-icons/font/bootstrap-icons.css";
+import "./bootstrap-icons-subset.css"; // generated: scripts/subset-icons.py
 import "./globals.css";
 import { DatadogAppRouter } from "@datadog/browser-rum-nextjs";
 import ThemeInitScript from "./components/ThemeInitScript";

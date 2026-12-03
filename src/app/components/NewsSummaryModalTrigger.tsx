@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+
 import { createPortal } from "react-dom";
 
-import { useLocalTime } from "@/lib/local-time";
+import { useLocalTime, useIsClient } from "@/lib/local-time";
 
 export default function NewsSummaryModalTrigger({
   modalId,
@@ -18,8 +18,7 @@ export default function NewsSummaryModalTrigger({
   summary: string;
   updatedAt?: string;
 }) {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useIsClient();
 
   // The summary's generation moment, as a date in the viewer's own time zone.
   const formattedUpdatedAt = useLocalTime(updatedAt, "date");

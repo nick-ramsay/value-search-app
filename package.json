@@ -6,7 +6,9 @@
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "icons": "python3 scripts/subset-icons.py",
+    "icons:check": "python3 scripts/subset-icons.py --check"
   },
   "dependencies": {
     "@datadog/browser-rum": "^7.5.0",
@@ -21,9 +23,9 @@
     "jspdf-autotable": "^5.0.9",
     "mongodb": "^7.1.0",
     "mongoose": "^8.0.0",
-    "next": "16.4.3",
+    "next": "16.4.6",
     "next-auth": "^4.24.0",
-    "nodemailer": "^7.0.0",
+    "nodemailer": "^10.6.3",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-markdown": "^10.1.0"
@@ -37,5 +39,11 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.3",
     "typescript": "^5"
+  },
+  "overrides": {
+    "next-auth": {
+      "nodemailer": "$nodemailer"
+    },
+    "dompurify": "^3.4.18"
   }
 }

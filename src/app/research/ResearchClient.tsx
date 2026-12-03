@@ -1,5 +1,6 @@
 "use client";
 
+import { useIsClient } from "@/lib/local-time";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -473,8 +474,7 @@ export default function ResearchClient() {
   // document.body doesn't exist during SSR — the portal below only renders
   // once mounted on the client, same pattern every other modal in this app
   // already uses (ScoreModalTrigger, DisclosureModal, etc.).
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useIsClient();
 
   useEffect(() => {
     let cancelled = false;

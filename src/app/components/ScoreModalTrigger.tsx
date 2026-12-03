@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useIsClient } from "@/lib/local-time";
+
 import { createPortal } from "react-dom";
 
 // Keys and labels mirror value-search-pyworker/stock_score.py's rule set
@@ -52,8 +53,7 @@ export default function ScoreModalTrigger({
   buttonClassName: string;
   buttonLabel: string;
 }) {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useIsClient();
 
   const modalEl = (
     <div

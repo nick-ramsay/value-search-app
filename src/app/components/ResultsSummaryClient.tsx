@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useOptimistic, useState } from "react";
+import { useIsClient } from "@/lib/local-time";
+import { useOptimistic } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { useHomeNavigation } from "./HomeNavigationContext";
@@ -36,8 +37,7 @@ export default function ResultsSummaryClient({
     chips,
     (current, idToRemove: string) => current.filter((c) => c.id !== idToRemove),
   );
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useIsClient();
 
   const handleRemove = (chip: SummaryChip) => {
     startTransition(() => {

@@ -136,3 +136,15 @@ If you see `MongoServerSelectionError: Server selection timed out after 30000 ms
 4. Confirm.
 
 Use a strong database username and password; access is still protected by credentials. Ensure `MONGODB_URI` and any other required env vars are set in your Vercel project **Settings → Environment Variables**.
+
+## Icons
+
+The app uses a trimmed copy of Bootstrap Icons (`src/app/bootstrap-icons-subset.css` +
+`src/app/fonts/bootstrap-icons-subset.woff2`, ~10KB instead of ~230KB). It is generated from
+the icons actually referenced under `src/`:
+
+```bash
+npm run icons          # regenerate after adding/removing an icon (needs: pip install fonttools brotli)
+npm run icons:check    # exits non-zero if the subset is stale — an icon used in code but
+                       # missing here would render as a blank square
+```

@@ -13,7 +13,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { buildMonthlyBalancesGroupedTotalsCsv } from "@/lib/monthly-balances-export-csv";
-import { buildAccountDetailsPdf } from "@/lib/monthly-balances-export-pdf";
 import {
   ASSET_ACCOUNT_TYPES,
   DEBT_ACCOUNT_TYPES,
@@ -978,7 +977,10 @@ export default function MonthlyBalancesClient() {
     URL.revokeObjectURL(url);
   }, [accounts, monthRows]);
 
-  const handleExportAccountDetailsPdf = useCallback(() => {
+  const handleExportAccountDetailsPdf = useCallback(async () => {
+    // jsPDF (+ autotable) is ~530KB; load it only when someone actually exports,
+    // instead of shipping it with the whole Monthly Balances page.
+    const { buildAccountDetailsPdf } = await import("@/lib/monthly-balances-export-pdf");
     const doc = buildAccountDetailsPdf(accounts);
     const d = new Date();
     const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;

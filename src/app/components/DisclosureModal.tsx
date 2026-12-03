@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useIsClient } from "@/lib/local-time";
+
 import { createPortal } from "react-dom";
 
 const DISCLAIMER_MODAL_ID = "disclaimer-modal";
 
 export default function DisclosureModal({ iconOnly = false }: { iconOnly?: boolean }) {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useIsClient();
 
   const modalEl = (
     <div
