@@ -19,7 +19,7 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "valuesearch.app",
+  title: { default: "valuesearch.app", template: "%s · valuesearch.app" },
   description: "AI-powered value investing research. Search stocks by name or ticker to get AI assessments, value scores, and sector outlooks.",
 };
 

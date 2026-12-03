@@ -6,6 +6,8 @@ import AppNavbar from "../components/AppNavbar";
 import SectorFilterClient from "../components/SectorFilterClient";
 import { LocalTime } from "@/lib/local-time";
 
+export const metadata = { title: "Sector & Industry Assessments" };
+
 const COLLECTION = "stock-sector-industry-assessments";
 
 type SectorIndustryAssessment = {
@@ -114,7 +116,7 @@ export default async function SectorAssessmentsPage({
               <div
                 className="card-body monthly-balances-page-heading-body"
               >
-                <h2 className="h5 mb-0">Sector &amp; Industry Assessments</h2>
+                <h1 className="h5 mb-0">Sector &amp; Industry Assessments</h1>
                 <p className="sector-assessments-lead mb-0">
                   AI-generated outlooks by sector and industry, refreshed on weekends.
                 </p>

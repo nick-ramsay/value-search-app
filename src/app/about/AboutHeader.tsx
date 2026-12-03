@@ -31,7 +31,7 @@ export default function AboutHeader() {
           aria-label="About"
         >
           <div className="card-body monthly-balances-page-heading-body px-3 px-sm-4">
-            <h2 className="h5 mb-0">About</h2>
+            <h1 className="h5 mb-0">About</h1>
           </div>
         </section>
         <div className="about-page-header__spacer" aria-hidden="true" />

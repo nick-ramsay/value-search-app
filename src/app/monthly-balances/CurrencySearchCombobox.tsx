@@ -109,6 +109,7 @@ export default function CurrencySearchCombobox({
                 <button
                   type="button"
                   role="option"
+                  aria-selected={opt.code === value}
                   className="w-100 text-start suggestion-item-glass border-0 py-2 px-3"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => {

@@ -1,6 +1,8 @@
 import AppNavbar from "../components/AppNavbar";
 import MonthlyBalancesClient from "./MonthlyBalancesClient";
 
+export const metadata = { title: "Monthly Balances" };
+
 export default function MonthlyBalancesPage() {
   return (
     <div className="min-vh-100 d-flex flex-column">

@@ -1,6 +1,8 @@
 import AppNavbar from "../components/AppNavbar";
 import AboutHeader from "./AboutHeader";
 
+export const metadata = { title: "About" };
+
 export default function AboutPage() {
   return (
     <div className="min-vh-100">

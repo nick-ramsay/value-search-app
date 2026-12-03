@@ -40,6 +40,8 @@
   /* Accent as TEXT on a light surface (the base clay is too light for small text). */
   --accent-text: #7d3639;
   --logo-mark: #8d3f43;
+  --accent-fg: var(--accent);
+  --accent-fg-hover: var(--accent-hover);
   /* Text/icon colour ON a solid accent fill: white on both themes' mahogany fills. */
   --on-accent: #ffffff;
 
@@ -64,7 +66,7 @@
   /* Text — warm near-black on ivory. */
   --text-primary: #1f1c17;
   --text-secondary: #625c51;
-  --text-tertiary: #8f887a;
+  --text-tertiary: #706a5d;
   --text-on-glass: #1f1c17;
 
   /* Page background — one flat ivory (all three stops equal, so the gradient
@@ -107,6 +109,8 @@
     --accent-soft: rgba(220, 168, 171, 0.2);
     --accent-text: #dca8ab;
     --logo-mark: #ece3da;
+    --accent-fg: var(--accent-text);
+    --accent-fg-hover: #e8bfc1;
   --on-accent: #ffffff;
 
     --input-focus-border: var(--accent);
@@ -127,7 +131,7 @@
 
     --text-primary: #efeae0;
     --text-secondary: #bdb6a8;
-    --text-tertiary: #8a8376;
+    --text-tertiary: #9a9386;
     --text-on-glass: #f6f1e8;
 
     --bg-start: #211f1c;
@@ -160,6 +164,8 @@
   --accent-soft: rgba(220, 168, 171, 0.2);
   --accent-text: #dca8ab;
   --logo-mark: #ece3da;
+  --accent-fg: var(--accent-text);
+  --accent-fg-hover: #e8bfc1;
   --on-accent: #ffffff;
 
   --input-focus-border: var(--accent);
@@ -180,7 +186,7 @@
 
   --text-primary: #efeae0;
   --text-secondary: #bdb6a8;
-  --text-tertiary: #8a8376;
+  --text-tertiary: #9a9386;
   --text-on-glass: #f6f1e8;
 
   --bg-start: #211f1c;
@@ -626,7 +632,7 @@ button.accordion-button.ai-accordion-button:focus-visible {
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.02em;
-  color: var(--accent);
+  color: var(--accent-fg);
 }
 
 .score-breakdown-modal .score-breakdown-summary__detail {
@@ -697,7 +703,7 @@ button.accordion-button.ai-accordion-button:focus-visible {
 }
 
 .score-breakdown-modal .score-breakdown-item--pass .score-breakdown-item__icon {
-  color: var(--accent);
+  color: var(--accent-fg);
 }
 
 .score-breakdown-modal .score-breakdown-item--fail .score-breakdown-item__icon {
@@ -716,7 +722,7 @@ button.accordion-button.ai-accordion-button:focus-visible {
 }
 
 .score-breakdown-modal .score-breakdown-item--pass .score-breakdown-item__points {
-  color: var(--accent);
+  color: var(--accent-fg);
   font-weight: 600;
 }
 
@@ -946,7 +952,7 @@ button.accordion-button.ai-accordion-button:focus-visible {
 .stock-card__company-info-btn:focus-visible {
   background: var(--glass-bg-strong);
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-fg);
 }
 
 .stock-card__company-info-btn .bi {
@@ -968,7 +974,7 @@ button.accordion-button.ai-accordion-button:focus-visible {
 [data-theme="light"] .stock-card__company-info-btn:focus-visible {
   background: rgba(60, 60, 67, 0.08);
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-fg);
 }
 
 /* News summary — circular icon button, same neutral glass tint and hover
@@ -996,7 +1002,7 @@ button.accordion-button.ai-accordion-button:focus-visible {
 .stock-card__news-btn:focus-visible {
   background: var(--glass-bg-strong);
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-fg);
 }
 
 .stock-card__news-btn .bi {
@@ -1013,7 +1019,7 @@ button.accordion-button.ai-accordion-button:focus-visible {
 [data-theme="light"] .stock-card__news-btn:focus-visible {
   background: rgba(60, 60, 67, 0.08);
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-fg);
 }
 
 .news-summary-modal__text {
@@ -1129,7 +1135,7 @@ button.accordion-button.ai-accordion-button:focus-visible {
 }
 
 .stock-card__title:hover {
-  color: var(--accent);
+  color: var(--accent-fg);
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
@@ -1174,7 +1180,7 @@ button.accordion-button.ai-accordion-button:focus-visible {
 }
 
 .stock-card__ticker-link:hover {
-  color: var(--accent);
+  color: var(--accent-fg);
 }
 
 .stock-card__ticker-link:hover .stock-card__title-icon {
@@ -1752,7 +1758,7 @@ button.accordion-button.ai-accordion-button:focus-visible {
 
 .stock-card__action--primary {
   background: var(--accent-glass);
-  color: var(--accent);
+  color: var(--accent-fg);
 }
 
 .stock-card__action--primary:hover:not(:disabled),
@@ -1853,7 +1859,7 @@ button.accordion-button.ai-accordion-button:focus-visible {
 
 .stock-card__target-pill--buy {
   background: var(--accent-glass);
-  color: var(--accent);
+  color: var(--accent-fg);
   border: 1px solid var(--accent-glass);
 }
 
@@ -1925,7 +1931,7 @@ button.stock-card__user-pill-trigger:focus-visible {
 button.stock-card__user-pill-trigger[aria-expanded="true"] {
   background: var(--accent-glass);
   border-color: color-mix(in srgb, var(--accent) 38%, transparent);
-  color: var(--accent);
+  color: var(--accent-fg);
 }
 
 .stock-card__action--compact {
@@ -2196,7 +2202,7 @@ button.stock-card__user-pill-trigger[aria-expanded="true"] {
 .stock-card__trends-view-toggle.btn-group .btn-outline-primary:focus {
   background: var(--accent-glass) !important;
   border-color: var(--accent) !important;
-  color: var(--accent) !important;
+  color: var(--accent-fg) !important;
 }
 
 /* ---- Time-series chart hover readout (trends panel) ---- */
@@ -2318,7 +2324,7 @@ button.stock-card__user-pill-trigger[aria-expanded="true"] {
 
 .history-price-chart__range:hover:not(:disabled):not(.is-active) {
   background: var(--accent-glass);
-  color: var(--accent);
+  color: var(--accent-fg);
 }
 
 .history-price-chart__range:focus-visible {
@@ -2805,7 +2811,7 @@ button.stock-card__user-pill-trigger[aria-expanded="true"] {
 }
 
 .stock-card__detail-raw-toggle:hover {
-  color: var(--accent);
+  color: var(--accent-fg);
 }
 
 /* User row: status + edit */
@@ -3105,7 +3111,7 @@ button.stock-card__user-pill-trigger.stock-card__user-pill--hold,
 .label-toggle-btn--active {
   background: color-mix(in srgb, var(--accent) 20%, transparent);
   border-color: color-mix(in srgb, var(--accent) 65%, transparent);
-  color: #0e6b65;
+  color: var(--accent-text);
   font-weight: 600;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent);
 }
@@ -3705,7 +3711,7 @@ textarea.form-control:focus {
    focus rather than the whole bar changing color, echoing the restrained
    way the signature gradient is used elsewhere (sparingly, for one moment). */
 .symbol-search-wrap:focus-within .symbol-search-icon {
-  color: var(--accent);
+  color: var(--accent-fg);
 }
 
 .symbol-search-input {
@@ -4295,7 +4301,7 @@ textarea.form-control:focus {
 
 .info-tooltip__trigger:hover,
 .info-tooltip__trigger:focus-visible {
-  color: var(--accent);
+  color: var(--accent-fg);
 }
 
 .info-tooltip__bubble {
@@ -4365,7 +4371,7 @@ textarea.form-control:focus {
   padding-bottom: 0 !important;
 }
 
-.about-page-header__title .monthly-balances-page-heading-body h2 {
+.about-page-header__title .monthly-balances-page-heading-body :is(h1, h2) {
   line-height: 1.2;
 }
 
@@ -4456,7 +4462,7 @@ textarea.form-control:focus {
 .about-page-section-icon {
   font-size: 1rem;
   line-height: 1;
-  color: var(--accent);
+  color: var(--accent-fg);
   flex-shrink: 0;
 }
 
@@ -4562,7 +4568,7 @@ textarea.form-control:focus {
 
 .card-status-badge--watch {
   background: var(--accent-glass);
-  color: var(--accent);
+  color: var(--accent-fg);
 }
 
 .card-status-badge--own,
@@ -4781,7 +4787,7 @@ textarea.form-control:focus {
 [data-theme="light"] button.stock-card__user-pill-trigger[aria-expanded="true"] {
   background: color-mix(in srgb, var(--accent) 12%, transparent) !important;
   border-color: color-mix(in srgb, var(--accent) 28%, transparent) !important;
-  color: var(--accent);
+  color: var(--accent-fg);
 }
 
 /* Light theme: status buttons need visible borders on light glass backgrounds.
@@ -4888,7 +4894,7 @@ a:has(.page-change-icon):hover .page-change-icon {
 }
 
 .pagination-loading-overlay .spinner-border {
-  color: var(--accent);
+  color: var(--accent-fg);
   opacity: 0.85;
 }
 
@@ -5139,7 +5145,7 @@ button.result-card-badge {
 /* "View trends" button – taskboard-style accent chip */
 .view-trends-btn {
   background: var(--accent-glass);
-  color: var(--accent) !important;
+  color: var(--accent-fg) !important;
   border-radius: 999px;
   padding-inline: 0.9rem;
 }
@@ -5152,12 +5158,12 @@ button.result-card-badge {
 
 /* Links */
 a {
-  color: var(--accent);
+  color: var(--accent-fg);
   transition: color var(--transition-fast);
 }
 
 a:hover {
-  color: var(--accent-hover);
+  color: var(--accent-fg-hover);
 }
 
 /* Filters accordion wrapper – match stock card background; no difference between header and body */
@@ -5409,7 +5415,7 @@ a:hover {
 .portfolio-tabs-glass .portfolio-tab-btn.active:disabled {
   background: var(--accent-glass);
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-fg);
   font-weight: 600;
   box-shadow: 0 0 0 1px var(--accent-glass);
   opacity: 1;
@@ -5535,13 +5541,13 @@ a:hover {
 }
 
 .glass-link {
-  color: var(--accent);
+  color: var(--accent-fg);
   text-decoration: none;
   font-weight: 500;
 }
 
 .glass-link:hover {
-  color: var(--accent-hover);
+  color: var(--accent-fg-hover);
   text-decoration: underline;
 }
 
@@ -5858,7 +5864,7 @@ a:hover {
   text-align: center;
 }
 
-.monthly-balances-page-heading .monthly-balances-page-heading-body h2 {
+.monthly-balances-page-heading .monthly-balances-page-heading-body :is(h1, h2) {
   font-size: clamp(1.1rem, 4.5vw, 1.5rem);
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -6228,14 +6234,14 @@ a:hover {
   font-size: 1rem;
   font-weight: 700;
   letter-spacing: -0.01em;
-  color: var(--accent);
+  color: var(--accent-fg);
   text-decoration: none;
 }
 
 .undervalued-pick__symbol:hover,
 .undervalued-pick__symbol:focus-visible {
   text-decoration: underline;
-  color: var(--accent);
+  color: var(--accent-fg);
 }
 
 .undervalued-pick__name {
@@ -6275,15 +6281,15 @@ a:hover {
 }
 
 .undervalued-chip--good {
-  color: #1a7f4b;
-  background: color-mix(in srgb, #1a7f4b 12%, transparent);
-  border-color: color-mix(in srgb, #1a7f4b 26%, transparent);
+  color: #14653c;
+  background: color-mix(in srgb, #14653c 12%, transparent);
+  border-color: color-mix(in srgb, #14653c 26%, transparent);
 }
 
 .undervalued-chip--warn {
-  color: #b45309;
-  background: color-mix(in srgb, #b45309 12%, transparent);
-  border-color: color-mix(in srgb, #b45309 26%, transparent);
+  color: #964506;
+  background: color-mix(in srgb, #964506 12%, transparent);
+  border-color: color-mix(in srgb, #964506 26%, transparent);
 }
 
 .undervalued-chip--danger {
@@ -6356,21 +6362,21 @@ a:hover {
 /* Colour-coded so the bull case and the bear case stay distinguishable at a
    glance when scanning a long list of picks. */
 .undervalued-pick__label--thesis {
-  color: var(--accent);
+  color: var(--accent-fg);
   background: color-mix(in srgb, var(--accent) 12%, transparent);
   border-color: color-mix(in srgb, var(--accent) 28%, transparent);
 }
 
 .undervalued-pick__label--catalyst {
-  color: #1a7f4b;
-  background: color-mix(in srgb, #1a7f4b 12%, transparent);
-  border-color: color-mix(in srgb, #1a7f4b 28%, transparent);
+  color: #14653c;
+  background: color-mix(in srgb, #14653c 12%, transparent);
+  border-color: color-mix(in srgb, #14653c 28%, transparent);
 }
 
 .undervalued-pick__label--bear {
-  color: #c2410c;
-  background: color-mix(in srgb, #c2410c 12%, transparent);
-  border-color: color-mix(in srgb, #c2410c 28%, transparent);
+  color: #a2360a;
+  background: color-mix(in srgb, #a2360a 12%, transparent);
+  border-color: color-mix(in srgb, #a2360a 28%, transparent);
 }
 
 /* Both labels need lighter text on a dark ground to stay legible. */
@@ -6478,7 +6484,7 @@ a:hover {
 .monthly-balances-data-more-btn[aria-expanded="true"] {
   background: var(--accent-glass);
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-fg);
 }
 
 /* Dropdown menu — same glass recipe as the navbar's user-dropdown-menu */
@@ -6623,7 +6629,7 @@ a:hover {
 .monthly-balances-action-btn--active {
   background: var(--accent-glass);
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-fg);
   font-weight: 600;
 }
 
@@ -6688,7 +6694,7 @@ a:hover {
 [data-theme="light"] .monthly-balances-action-btn--active {
   background: var(--accent-glass);
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-fg);
   box-shadow: none;
 }
 
@@ -6876,7 +6882,7 @@ a:hover {
   padding: 0.2rem 0.5rem;
   border-radius: 999px;
   background: color-mix(in srgb, var(--accent-glass) 55%, transparent);
-  color: var(--accent);
+  color: var(--accent-fg);
   border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
   flex-shrink: 0;
 }
@@ -7128,7 +7134,7 @@ a:hover {
   padding: 0.12rem 0.38rem;
   border-radius: 999px;
   background: color-mix(in srgb, var(--accent-glass) 55%, transparent);
-  color: var(--accent);
+  color: var(--accent-fg);
   border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
   line-height: 1.2;
   white-space: nowrap;
@@ -7136,7 +7142,7 @@ a:hover {
 
 .monthly-balances-account-info-btn {
   flex-shrink: 0;
-  color: var(--accent) !important;
+  color: var(--accent-fg) !important;
   font-size: 1rem;
   line-height: 1;
   opacity: 0.9;
@@ -7151,7 +7157,7 @@ a:hover {
 
 .monthly-balances-account-info-btn:hover {
   opacity: 1;
-  color: var(--accent-hover) !important;
+  color: var(--accent-fg-hover) !important;
 }
 
 .monthly-balances-account-info-btn:focus-visible {
@@ -7363,7 +7369,7 @@ a:hover {
 .monthly-balances-view-toggle .btn.active,
 .monthly-balances-view-toggle .btn[aria-pressed="true"] {
   background: var(--accent-glass) !important;
-  color: var(--accent) !important;
+  color: var(--accent-fg) !important;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14), 0 0.5px 1px rgba(0, 0, 0, 0.08) !important;
 }
 
@@ -8142,7 +8148,7 @@ a:hover {
 
 .research-empty-state__icon {
   font-size: 1.5rem;
-  color: var(--accent);
+  color: var(--accent-fg);
   opacity: 0.6;
 }
 
@@ -8220,7 +8226,7 @@ a:hover {
 }
 
 .research-query-card__chevron-btn:hover {
-  color: var(--accent);
+  color: var(--accent-fg);
   background: var(--accent-glass);
 }
 
@@ -8237,7 +8243,7 @@ a:hover {
 }
 
 .research-inline-stock-link {
-  color: var(--accent);
+  color: var(--accent-fg);
   font-weight: 600;
   text-decoration: underline;
   text-decoration-color: var(--accent-glass);
@@ -8404,7 +8410,7 @@ a:hover {
   font-weight: 600;
   text-decoration: none;
   background: var(--glass-bg-subtle);
-  color: var(--accent);
+  color: var(--accent-fg);
   border: 1px solid var(--glass-border-subtle);
   transition: background var(--transition-fast), border-color var(--transition-fast);
 }
@@ -8412,7 +8418,7 @@ a:hover {
 .research-stock-link:hover {
   background: var(--accent-glass);
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-fg);
 }
 
 .research-stock-link--all {
@@ -8937,4 +8943,25 @@ article.stock-card .stock-card__price-flags .stock-card__price-trend-pill--momen
   :root:not([data-theme="light"]) article.stock-card .stock-card__price-flags .stock-card__price-trend-pill--momentum {
     color: #6fa8ff !important;
   }
+}
+
+
+/* Keyboard focus for the accordion headers. The Filters header (and the card
+   accordions) had `outline: none !important` with no replacement, so tabbing to
+   them showed nothing. Inset ring in the accent text colour; keyboard only. */
+button.accordion-button.ai-accordion-button:focus-visible,
+.filters-accordion-glass .accordion-button:focus-visible,
+.filters-accordion-glass .ai-accordion-button:focus-visible,
+.filters-accordion-glass button.accordion-button.ai-accordion-button:focus-visible {
+  outline: 2px solid var(--accent-fg) !important;
+  outline-offset: -2px !important;
+}
+
+/* Dark-theme text contrast: these two were 4.0:1 against their tinted
+   backgrounds (need 4.5:1). */
+[data-theme="dark"] .about-page-section-title--disclaimer { color: #ffb3ac; }
+[data-theme="dark"] .history-price-chart--down .history-price-chart__change { color: #f47a66; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .about-page-section-title--disclaimer { color: #ffb3ac; }
+  :root:not([data-theme="light"]) .history-price-chart--down .history-price-chart__change { color: #f47a66; }
 }

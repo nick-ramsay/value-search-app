@@ -5,6 +5,8 @@ import AppNavbar from "../components/AppNavbar";
 import EconomyAssessmentRefreshButton from "../components/EconomyAssessmentRefreshButton";
 import UndervaluedPicksRefreshButton from "../components/UndervaluedPicksRefreshButton";
 
+export const metadata = { title: "Admin" };
+
 export default async function AdminPage() {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) {
@@ -26,7 +28,7 @@ export default async function AdminPage() {
               aria-label="Admin"
             >
               <div className="card-body monthly-balances-page-heading-body">
-                <h2 className="h5 mb-0">Admin</h2>
+                <h1 className="h5 mb-0">Admin</h1>
                 <p className="economy-assessment-lead mb-0">
                   Manual data-refresh controls, admin-only.
                 </p>

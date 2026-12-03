@@ -1,6 +1,8 @@
 import AppNavbar from "../components/AppNavbar";
 import ThesisClient from "./ThesisClient";
 
+export const metadata = { title: "Thesis" };
+
 export default function ThesisPage() {
   return (
     <div className="min-vh-100 d-flex flex-column">
@@ -13,7 +15,7 @@ export default function ThesisPage() {
               aria-label="Thesis"
             >
               <div className="card-body monthly-balances-page-heading-body px-3 px-sm-4">
-                <h2 className="h5 mb-0">Thesis</h2>
+                <h1 className="h5 mb-0">Thesis</h1>
                 <p className="thesis-page__lead mb-0">
                   What you&apos;re interested in right now, and what you want to avoid.
                 </p>

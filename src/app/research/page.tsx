@@ -1,6 +1,8 @@
 import AppNavbar from "../components/AppNavbar";
 import ResearchClient from "./ResearchClient";
 
+export const metadata = { title: "Research" };
+
 export default function ResearchPage() {
   return (
     <div className="min-vh-100 d-flex flex-column">
@@ -13,7 +15,7 @@ export default function ResearchPage() {
               aria-label="Research"
             >
               <div className="card-body monthly-balances-page-heading-body px-3 px-sm-4">
-                <h2 className="h5 mb-0">Research</h2>
+                <h1 className="h5 mb-0">Research</h1>
               </div>
             </section>
             <ResearchClient />

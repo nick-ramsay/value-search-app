@@ -5,6 +5,8 @@ import clientPromise from "@/lib/mongodb";
 import AppNavbar from "../components/AppNavbar";
 import { LocalTime } from "@/lib/local-time";
 
+export const metadata = { title: "Economy & Market Assessment" };
+
 const COLLECTION = "stock-economy-assessment";
 
 // Deliberately uncached — every request re-reads the "current" document
@@ -108,7 +110,7 @@ export default async function EconomyAssessmentPage() {
               aria-label="Economy assessment"
             >
               <div className="card-body monthly-balances-page-heading-body">
-                <h2 className="h5 mb-0">Economy &amp; Market Assessment</h2>
+                <h1 className="h5 mb-0">Economy &amp; Market Assessment</h1>
                 <p className="economy-assessment-lead mb-0">
                   AI-generated synthesis of every sector &amp; industry assessment, refreshed weekly.
                 </p>

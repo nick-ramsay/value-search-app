@@ -4,6 +4,8 @@ import PortfolioStatusTabs from "../components/PortfolioStatusTabs";
 import PortfolioCurrentSelection from "../components/PortfolioCurrentSelection";
 import { getValueBySymbol } from "@/lib/value-search";
 
+export const metadata = { title: "Portfolio" };
+
 type PortfolioPageProps = {
   searchParams?: Promise<{
     q?: string;
@@ -36,7 +38,7 @@ export default async function PortfolioPage({
               aria-label="Portfolio"
             >
               <div className="card-body monthly-balances-page-heading-body px-3 px-sm-4">
-                <h2 className="h5 mb-0">Portfolio</h2>
+                <h1 className="h5 mb-0">Portfolio</h1>
               </div>
             </section>
             <PortfolioCurrentSelection

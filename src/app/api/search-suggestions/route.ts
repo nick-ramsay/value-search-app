@@ -32,25 +32,47 @@ export async function GET(request: Request) {
 
   const client = await clientPromise;
   const db = client.db(dbName);
-  const regex = new RegExp(escapeRegExp(query), "i");
+  const collection = db.collection(aiAssessmentsCollection);
 
-  const docs = await db
-    .collection(aiAssessmentsCollection)
-    .find({
-      symbol: { $exists: true, $ne: "" },
-      $or: [{ symbol: regex }, { name: regex }],
-    })
-    .project({ symbol: 1, name: 1 })
-    .sort({ symbol: 1, name: 1 })
-    .limit(10)
-    .toArray();
+  // Rank by relevance, not alphabet. Previously every symbol OR name that merely
+  // CONTAINED the text matched and the list was sorted by symbol, so "aapl"
+  // listed AAPB/AAPD/AAPE ahead of AAPL and "SF" led with ACSI. Tiers, best first:
+  //   1. the symbol IS the query            (SFM  <- "sfm")
+  //   2. the symbol STARTS with the query   (SFM, SFL <- "sf")
+  //   3. a word in the NAME starts with it  ("Sprouts Farmers Market" <- "spro")
+  //   4. the symbol or name contains it anywhere
+  // Each tier is its own small query, run together; results are merged in tier
+  // order (alphabetical within a tier), de-duplicated, and cut to 10.
+  const LIMIT = 10;
+  const q = escapeRegExp(query);
+  const baseFilter = { symbol: { $exists: true, $ne: "" } };
+  const tier = (filter: Record<string, unknown>) =>
+    collection
+      .find({ ...baseFilter, ...filter })
+      .project({ symbol: 1, name: 1 })
+      .sort({ symbol: 1, name: 1 })
+      .limit(LIMIT)
+      .toArray();
 
-  const suggestions: Suggestion[] = docs
-    .map((doc) => ({
-      symbol: typeof doc.symbol === "string" ? doc.symbol : undefined,
-      name: typeof doc.name === "string" ? doc.name : undefined,
-    }))
-    .filter((item) => item.symbol || item.name);
+  const [exact, symbolPrefix, namePrefix, contains] = await Promise.all([
+    tier({ symbol: query.toUpperCase() }),
+    tier({ symbol: new RegExp(`^${q}`, "i") }),
+    tier({ name: new RegExp(`(^|[\\s(\\-/&.])${q}`, "i") }),
+    tier({ $or: [{ symbol: new RegExp(q, "i") }, { name: new RegExp(q, "i") }] }),
+  ]);
+
+  const seen = new Set<string>();
+  const suggestions: Suggestion[] = [];
+  for (const doc of [...exact, ...symbolPrefix, ...namePrefix, ...contains]) {
+    const symbol = typeof doc.symbol === "string" ? doc.symbol : undefined;
+    const name = typeof doc.name === "string" ? doc.name : undefined;
+    if (!symbol && !name) continue;
+    const key = symbol ?? name ?? "";
+    if (seen.has(key)) continue;
+    seen.add(key);
+    suggestions.push({ symbol, name });
+    if (suggestions.length >= LIMIT) break;
+  }
 
   return NextResponse.json({ suggestions });
 }

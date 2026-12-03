@@ -212,7 +212,7 @@ export async function GET(request: Request) {
 
   // Build a symbol matcher that is resilient to case and minor format differences
   const symbolRegex = new RegExp(`^${escapeRegExp(symbol)}$`, "i");
-  const symbolFilter = {
+  const legacySymbolFilter = {
     $or: [
       // Common "symbol" casings
       { symbol },
@@ -232,14 +232,63 @@ export async function GET(request: Request) {
     ],
   };
 
-  // Fetch score history
-  const rawScoreDocs = (await db
-    .collection(scoreHistoryCollection)
-    .find(symbolFilter)
-    .sort({ timestamp: 1, date: 1, createdAt: 1 })
-    .limit(365)
-    .toArray()) as RawDoc[];
+  // Symbols are stored uppercase everywhere (verified across every history
+  // collection), so the fast path is a plain indexable equality match. The
+  // original, much broader matcher above (12 OR-branches incl. unindexed
+  // `ticker`/`Symbol` fields and regexes) forced a full collection scan on the
+  // two ~230k-doc history collections, so it is kept only as a fallback for
+  // the (never observed) case where the exact match finds nothing.
+  const exactSymbolFilter = { symbol: symbol.toUpperCase() };
 
+  // The five lookups are independent — run them together instead of one after
+  // another (this route took ~780ms when they were awaited sequentially).
+  const fetchAll = (filter: Record<string, unknown>) =>
+    Promise.all([
+      db
+        .collection(scoreHistoryCollection)
+        .find(filter)
+        .sort({ timestamp: 1, date: 1, createdAt: 1 })
+        .limit(365)
+        .toArray() as Promise<RawDoc[]>,
+      db
+        .collection(ratingHistoryCollection)
+        .find(filter)
+        .sort({ timestamp: 1, date: 1, createdAt: 1 })
+        .limit(365)
+        .toArray() as Promise<RawDoc[]>,
+      // A single doc per symbol holding a `prices` array (see
+      // fetch_price_history.py), unlike the one-doc-per-snapshot shape of
+      // score/rating history.
+      db.collection(priceHistoryCollection).findOne(filter) as Promise<PriceHistoryDoc | null>,
+      // Bottoming/toppingChop/momentum/earlyMomentum/fallingKnife signal
+      // (price_trend.py), computed and stored on the assessment doc — read
+      // here only to annotate the price chart, not recomputed.
+      db
+        .collection(aiAssessmentsCollection)
+        .findOne(filter, { projection: { priceTrend: 1 } }) as Promise<AssessmentPriceTrendDoc | null>,
+      // Signal episodes (price_signal_history.py): one doc per time a signal
+      // fired, open (active) until it stops firing.
+      db
+        .collection(signalHistoryCollection)
+        .find(filter)
+        .sort({ startDate: -1 })
+        .limit(200)
+        .toArray() as Promise<Record<string, unknown>[]>,
+    ]);
+
+  let [rawScoreDocs, rawRatingDocs, priceHistoryDoc, assessmentDoc, rawSignalDocs] =
+    await fetchAll(exactSymbolFilter);
+  if (
+    rawScoreDocs.length === 0 &&
+    rawRatingDocs.length === 0 &&
+    !priceHistoryDoc &&
+    !assessmentDoc
+  ) {
+    [rawScoreDocs, rawRatingDocs, priceHistoryDoc, assessmentDoc, rawSignalDocs] =
+      await fetchAll(legacySymbolFilter);
+  }
+
+  // Score history
   const scoreHistory: HistoryPoint[] = rawScoreDocs
     .map((doc) => {
       const date = getFirstValidDate(doc);
@@ -258,14 +307,6 @@ export async function GET(request: Request) {
     })
     .filter((point): point is HistoryPoint => point !== null)
     .sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
-
-  // Fetch AI rating history
-  const rawRatingDocs = (await db
-    .collection(ratingHistoryCollection)
-    .find(symbolFilter)
-    .sort({ timestamp: 1, date: 1, createdAt: 1 })
-    .limit(365)
-    .toArray()) as RawDoc[];
 
   const ratingHistory: HistoryPoint[] = rawRatingDocs
     .map((doc) => {
@@ -289,13 +330,6 @@ export async function GET(request: Request) {
       (a, b) => Date.parse(a!.date) - Date.parse(b!.date),
     ) as HistoryPoint[];
 
-  // Fetch daily price history — a single doc per symbol holding a `prices`
-  // array (see fetch_price_history.py), unlike the one-doc-per-snapshot shape
-  // of score/rating history above.
-  const priceHistoryDoc = (await db
-    .collection(priceHistoryCollection)
-    .findOne(symbolFilter)) as PriceHistoryDoc | null;
-
   const priceHistory: HistoryPoint[] = (priceHistoryDoc?.prices ?? [])
     .map((p) => {
       const date = typeof p.date === "string" ? p.date : normaliseDate(p.date);
@@ -306,13 +340,6 @@ export async function GET(request: Request) {
     })
     .filter((point): point is HistoryPoint => point !== null)
     .sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
-
-  // Bottoming/toppingChop/momentum/fallingKnife signal (price_trend.py),
-  // computed and stored on the assessment doc — read here only to annotate
-  // the price chart, not recomputed.
-  const assessmentDoc = (await db
-    .collection(aiAssessmentsCollection)
-    .findOne(symbolFilter, { projection: { priceTrend: 1 } })) as AssessmentPriceTrendDoc | null;
 
   const priceTrend: PriceTrendSummary = assessmentDoc?.priceTrend
     ? {
@@ -338,15 +365,6 @@ export async function GET(request: Request) {
         },
       }
     : null;
-
-  // Signal episodes (price_signal_history.py): one doc per time a signal
-  // fired, open (active) until it stops firing.
-  const rawSignalDocs = (await db
-    .collection(signalHistoryCollection)
-    .find(symbolFilter)
-    .sort({ startDate: -1 })
-    .limit(200)
-    .toArray()) as Record<string, unknown>[];
 
   const signalHistory: SignalHistoryEntry[] = rawSignalDocs
     .filter((doc) => typeof doc.signal === "string")

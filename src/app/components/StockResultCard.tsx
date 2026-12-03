@@ -626,12 +626,10 @@ export default function StockResultCard({
         <div
           className="stock-card__signals-slot"
           id={`stock-card-signals-slot-${cardDomId}`}
-          aria-hidden="true"
         />
         <div
           className="stock-card__labels-slot"
           id={`stock-card-labels-slot-${cardDomId}`}
-          aria-hidden="true"
         />
       </div>
 
@@ -647,7 +645,6 @@ export default function StockResultCard({
         <div
           className="stock-card__actions-slot"
           id={`stock-card-actions-slot-${cardDomId}`}
-          aria-hidden="true"
         />
       </div>
 

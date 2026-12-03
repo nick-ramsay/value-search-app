@@ -1131,7 +1131,7 @@ export default async function Home({
                 aria-label="Current Assessments"
               >
                 <div className="card-body monthly-balances-page-heading-body px-3 px-sm-4">
-                  <h2 className="h5 mb-0">Current Assessments</h2>
+                  <h1 className="h5 mb-0">Current Assessments</h1>
                   <p className="home-page__tagline mb-0">
                     AI-powered value investing research — search by ticker or name — not investing advice.
                   </p>

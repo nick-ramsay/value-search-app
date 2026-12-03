@@ -83,12 +83,14 @@ export default function CreateAccountPage() {
           </div>
           <form onSubmit={handleSubmit} className="glass-panel p-4 p-md-5">
             <div className="mb-3">
-              <label className="form-label fw-medium">
+              <label htmlFor="verification-code" className="form-label fw-medium">
                 Verification code
               </label>
               <input
                 type="text"
                 className="form-control"
+                id="verification-code"
+                autoComplete="one-time-code"
                 placeholder="Enter the code from your email"
                 value={verificationCode}
                 onChange={(e) => setVerificationCode(e.target.value)}
@@ -96,10 +98,12 @@ export default function CreateAccountPage() {
               />
             </div>
             <div className="mb-3">
-              <label className="form-label fw-medium">First name</label>
+              <label htmlFor="first-name" className="form-label fw-medium">First name</label>
               <input
                 type="text"
                 className="form-control"
+                id="first-name"
+                autoComplete="given-name"
                 placeholder="First name"
                 value={firstname}
                 onChange={(e) => setFirstname(e.target.value)}
@@ -107,10 +111,12 @@ export default function CreateAccountPage() {
               />
             </div>
             <div className="mb-3">
-              <label className="form-label fw-medium">Last name</label>
+              <label htmlFor="last-name" className="form-label fw-medium">Last name</label>
               <input
                 type="text"
                 className="form-control"
+                id="last-name"
+                autoComplete="family-name"
                 placeholder="Last name"
                 value={lastname}
                 onChange={(e) => setLastname(e.target.value)}
@@ -118,10 +124,12 @@ export default function CreateAccountPage() {
               />
             </div>
             <div className="mb-3">
-              <label className="form-label fw-medium">Email</label>
+              <label htmlFor="email" className="form-label fw-medium">Email</label>
               <input
                 type="email"
                 className="form-control"
+                id="email"
+                autoComplete="email"
                 placeholder="Email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value.toLowerCase())}
@@ -129,10 +137,12 @@ export default function CreateAccountPage() {
               />
             </div>
             <div className="mb-3">
-              <label className="form-label fw-medium">Password</label>
+              <label htmlFor="new-password" className="form-label fw-medium">Password</label>
               <input
                 type="password"
                 className="form-control"
+                id="new-password"
+                autoComplete="new-password"
                 placeholder="At least 6 characters"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -141,12 +151,14 @@ export default function CreateAccountPage() {
               />
             </div>
             <div className="mb-4">
-              <label className="form-label fw-medium">
+              <label htmlFor="confirm-password" className="form-label fw-medium">
                 Confirm password
               </label>
               <input
                 type="password"
                 className="form-control"
+                id="confirm-password"
+                autoComplete="new-password"
                 placeholder="Confirm password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}

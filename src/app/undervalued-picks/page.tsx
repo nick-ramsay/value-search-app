@@ -6,6 +6,8 @@ import clientPromise from "@/lib/mongodb";
 import AppNavbar from "../components/AppNavbar";
 import { LocalTime } from "@/lib/local-time";
 
+export const metadata = { title: "Undervalued Picks" };
+
 const COLLECTION = "stock-undervalued-reports";
 
 // Deliberately uncached — every request re-reads the "current" document
@@ -178,7 +180,7 @@ export default async function UndervaluedPicksPage() {
               aria-label="Undervalued picks"
             >
               <div className="card-body monthly-balances-page-heading-body">
-                <h2 className="h5 mb-0">Undervalued Picks</h2>
+                <h1 className="h5 mb-0">Undervalued Picks</h1>
                 <p className="economy-assessment-lead mb-0">
                   AI-ranked stocks whose price appears to understate their durable earning
                   power, refreshed weekly.
