@@ -23,7 +23,7 @@ export default function NotFound() {
               </div>
             </section>
             <div className="text-center mt-3">
-              <Link href="/" className="btn btn-primary">
+              <Link href="/" className="glass-btn glass-btn-primary">
                 Back to assessments
               </Link>
             </div>
