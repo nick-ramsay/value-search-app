@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchUserStockData } from "@/lib/user-stock-data-client";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -56,8 +57,8 @@ export default function CardStatusSelect({
     if (!symbol) return;
     let cancelled = false;
     setLoading(true);
-    fetch(`/api/user-stock-data?symbol=${encodeURIComponent(symbol)}`)
-      .then((r) => (r.ok ? r.json() : { status: "" }))
+    fetchUserStockData(symbol)
+      .then((data) => data ?? { status: "" })
       .then((data) => {
         if (!cancelled) {
           const s = (data.status ?? "") as StatusValue;

@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchUserStockData } from "@/lib/user-stock-data-client";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useSession } from "next-auth/react";
@@ -95,9 +96,8 @@ export default function CardNotes({
 
   useEffect(() => {
     if (!symbol || sessionStatus !== "authenticated") return;
-    fetch(`/api/user-stock-data?symbol=${encodeURIComponent(symbol)}`)
-      .then((r) => (r.ok ? r.json() : { comments: [] }))
-      .then((data) => setNotes(data.comments ?? []))
+    fetchUserStockData(symbol)
+      .then((data) => setNotes((data?.comments ?? []) as Note[]))
       .catch(() => setNotes([]))
       .finally(() => setLoading(false));
   }, [symbol, sessionStatus]);

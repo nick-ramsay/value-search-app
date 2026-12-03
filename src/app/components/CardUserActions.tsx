@@ -1,5 +1,6 @@
  "use client";
 
+import { fetchUserStockData } from "@/lib/user-stock-data-client";
 import { useEffect, useState, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { useSession } from "next-auth/react";
@@ -107,16 +108,15 @@ export default function CardUserActions({
     if (sessionStatus !== "authenticated" || !symbol) return;
     setStatusLoading(true);
     let cancelled = false;
-    fetch(`/api/user-stock-data?symbol=${encodeURIComponent(symbol)}`)
-      .then((r) =>
-        r.ok
-          ? r.json()
-          : {
-              status: "",
-              comments: [],
-              buyTarget: undefined,
-              sellTarget: undefined,
-            },
+    fetchUserStockData(symbol)
+      .then((loaded) =>
+        loaded ?? {
+          status: "",
+          comments: [],
+          buyTarget: undefined,
+          sellTarget: undefined,
+          labels: [] as string[],
+        },
       )
       .then((data) => {
         if (!cancelled) {
