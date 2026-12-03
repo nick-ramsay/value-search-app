@@ -34,6 +34,7 @@ type PriceTrendSummary = {
   bottoming: PriceTrendPatternSummary;
   toppingChop: PriceTrendPatternSummary;
   momentum: PriceTrendPatternSummary;
+  earlyMomentum: PriceTrendPatternSummary;
   fallingKnife: PriceTrendPatternSummary;
 } | null;
 
@@ -59,6 +60,7 @@ const SIGNAL_META: Record<string, { label: string; pillClass: string; icon: stri
   BOTTOMING: { label: "Bottom", pillClass: "bottoming", icon: "bi-check-lg" },
   TOPPING_CHOP: { label: "Topping", pillClass: "topping", icon: "bi-activity" },
   MOMENTUM: { label: "Momentum", pillClass: "momentum", icon: "bi-rocket-takeoff-fill" },
+  EARLY_MOMENTUM: { label: "Early Momentum", pillClass: "early-momentum", icon: "bi-graph-up-arrow" },
   FALLING_KNIFE: { label: "Falling Knife", pillClass: "falling-knife", icon: "bi-exclamation-triangle-fill" },
 };
 
@@ -778,6 +780,7 @@ const PRICE_TREND_BAND_STYLE = {
   bottoming: { label: "Bottom", fill: "rgba(26, 127, 75, 0.10)", text: "#1a7f4b" },
   topping: { label: "Topping", fill: "rgba(180, 83, 9, 0.10)", text: "#b45309" },
   momentum: { label: "Momentum", fill: "rgba(67, 87, 153, 0.10)", text: "#435799" },
+  earlyMomentum: { label: "Early Momentum", fill: "rgba(109, 63, 181, 0.10)", text: "#6d3fb5" },
   fallingKnife: { label: "Falling Knife", fill: "rgba(180, 51, 35, 0.10)", text: "#b43323" },
 } as const;
 
@@ -968,16 +971,19 @@ function PriceHistoryChart({
   const bottomingFired = priceTrend?.bottoming.fired ?? false;
   const toppingFired = priceTrend?.toppingChop.fired ?? false;
   const momentumFired = priceTrend?.momentum.fired ?? false;
+  const earlyMomentumFired = priceTrend?.earlyMomentum?.fired ?? false;
   const fallingKnifeFired = priceTrend?.fallingKnife.fired ?? false;
   const firedKind = bottomingFired
     ? "bottoming"
     : toppingFired
       ? "topping"
-      : momentumFired
-        ? "momentum"
-        : fallingKnifeFired
-          ? "fallingKnife"
-          : null;
+      : earlyMomentumFired
+        ? "earlyMomentum"
+        : momentumFired
+          ? "momentum"
+          : fallingKnifeFired
+            ? "fallingKnife"
+            : null;
 
   const layout = useMemo(() => {
     if (!visible.length) return null;
@@ -1117,7 +1123,7 @@ function PriceHistoryChart({
         </div>
       </div>
 
-      {(bottomingFired || toppingFired || momentumFired || fallingKnifeFired) && (
+      {(bottomingFired || toppingFired || momentumFired || earlyMomentumFired || fallingKnifeFired) && (
         <div className="d-flex align-items-center flex-wrap gap-2 mb-2 small">
           {bottomingFired && (
             <span className="badge bg-success text-white stock-card__badge">
@@ -1135,6 +1141,12 @@ function PriceHistoryChart({
             <span className="badge stock-card__badge stock-card__price-trend-pill signal-history__pill stock-card__price-trend-pill--momentum">
               Momentum
               <i className="bi bi-rocket-takeoff-fill ms-1" aria-hidden />
+            </span>
+          )}
+          {earlyMomentumFired && (
+            <span className="badge stock-card__badge stock-card__price-trend-pill signal-history__pill stock-card__price-trend-pill--early-momentum">
+              Early Momentum
+              <i className="bi bi-graph-up-arrow ms-1" aria-hidden />
             </span>
           )}
           {fallingKnifeFired && (

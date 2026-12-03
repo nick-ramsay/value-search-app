@@ -38,7 +38,7 @@ export type ValueRecordMetrics = {
 };
 
 /**
- * Bottoming / topping-chop / momentum / falling-knife price-shape signals,
+ * Bottoming / topping-chop / momentum / early-momentum / falling-knife price-shape signals,
  * written by the pyworker's price_trend.py onto stock-ai-assessments as
  * `priceTrend`. Purely a display signal — never affects valueSearchScore.
  * See that module's docstring for how the score/gate/flags are computed.
@@ -58,6 +58,7 @@ export type PriceTrendDisplay = {
   bottoming: PriceTrendPattern & { isBottoming: boolean };
   toppingChop: PriceTrendPattern & { isToppingChop: boolean };
   momentum: PriceTrendPattern & { isMomentum: boolean };
+  earlyMomentum: PriceTrendPattern & { isEarlyMomentum: boolean };
   fallingKnife: PriceTrendPattern & { isFallingKnife: boolean };
 };
 
@@ -250,7 +251,7 @@ function readPriceTrend(v: unknown): PriceTrendDisplay | undefined {
   const bottomingRaw = obj.bottoming as Record<string, unknown>;
   const toppingChopRaw = obj.toppingChop as Record<string, unknown>;
 
-  // momentum/fallingKnife are newer than bottoming/toppingChop — docs the
+  // momentum/earlyMomentum/fallingKnife are newer than bottoming/toppingChop — docs the
   // worker hasn't reprocessed since they shipped won't have them yet. Fall
   // back to an unfired pattern rather than dropping the whole
   // (already-working) priceTrend read.
@@ -258,6 +259,11 @@ function readPriceTrend(v: unknown): PriceTrendDisplay | undefined {
     score: 0, gatePassed: false, flags: [], priorMovePct: null, rsi: null,
   };
   const momentumRaw = (obj.momentum as Record<string, unknown> | undefined) ?? {};
+
+  const earlyMomentumBase = readBasePattern(obj.earlyMomentum) ?? {
+    score: 0, gatePassed: false, flags: [], priorMovePct: null, rsi: null,
+  };
+  const earlyMomentumRaw = (obj.earlyMomentum as Record<string, unknown> | undefined) ?? {};
 
   const fallingKnifeBase = readBasePattern(obj.fallingKnife) ?? {
     score: 0, gatePassed: false, flags: [], priorMovePct: null, rsi: null,
@@ -271,6 +277,7 @@ function readPriceTrend(v: unknown): PriceTrendDisplay | undefined {
     bottoming: { ...bottomingBase, isBottoming: bottomingRaw.isBottoming === true },
     toppingChop: { ...toppingChopBase, isToppingChop: toppingChopRaw.isToppingChop === true },
     momentum: { ...momentumBase, isMomentum: momentumRaw.isMomentum === true },
+    earlyMomentum: { ...earlyMomentumBase, isEarlyMomentum: earlyMomentumRaw.isEarlyMomentum === true },
     fallingKnife: { ...fallingKnifeBase, isFallingKnife: fallingKnifeRaw.isFallingKnife === true },
   };
 }

@@ -21,6 +21,7 @@ type Props = {
   bottomingEnabled: boolean;
   toppingChopEnabled: boolean;
   momentumEnabled: boolean;
+  earlyMomentumEnabled: boolean;
   fallingKnifeEnabled: boolean;
   minPrice?: number;
   minScore?: number;
@@ -40,6 +41,7 @@ export default function FiltersFormClient({
   bottomingEnabled,
   toppingChopEnabled,
   momentumEnabled,
+  earlyMomentumEnabled,
   fallingKnifeEnabled,
   minPrice,
   minScore,
@@ -57,6 +59,7 @@ export default function FiltersFormClient({
     bottoming?: boolean;
     toppingChop?: boolean;
     momentum?: boolean;
+    earlyMomentum?: boolean;
     fallingKnife?: boolean;
     minPrice?: number;
     minScore?: number;
@@ -70,6 +73,7 @@ export default function FiltersFormClient({
     const bot = overrides.bottoming ?? bottomingEnabled;
     const top = overrides.toppingChop ?? toppingChopEnabled;
     const mom = overrides.momentum ?? momentumEnabled;
+    const em = overrides.earlyMomentum ?? earlyMomentumEnabled;
     const fk = overrides.fallingKnife ?? fallingKnifeEnabled;
     // Presence check (not ??) so an explicit {minPrice: undefined} clears it
     // — see the identical pattern (and why) in page.tsx's buildHref.
@@ -84,6 +88,7 @@ export default function FiltersFormClient({
     if (bot) p.set("bottoming", "1");
     if (top) p.set("toppingChop", "1");
     if (mom) p.set("momentum", "1");
+    if (em) p.set("earlyMomentum", "1");
     if (fk) p.set("fallingKnife", "1");
     if (mp !== undefined) p.set("minPrice", mp.toString());
     if (ms !== undefined) p.set("minScore", ms.toString());
@@ -178,6 +183,7 @@ export default function FiltersFormClient({
     bottomingEnabled ||
     toppingChopEnabled ||
     momentumEnabled ||
+    earlyMomentumEnabled ||
     fallingKnifeEnabled ||
     minPrice !== undefined ||
     minScore !== undefined;
@@ -374,6 +380,20 @@ export default function FiltersFormClient({
             <label htmlFor="momentum" className="filter-toggle-label">
               <span className="filter-toggle-slider" aria-hidden />
               <span className="filter-toggle-label__text">Momentum</span>
+            </label>
+          </div>
+          <div className="filter-toggle">
+            <input
+              type="checkbox"
+              id="earlyMomentum"
+              className="filter-toggle-input"
+              checked={earlyMomentumEnabled}
+              onChange={(e) => navigate(buildHref({ earlyMomentum: e.target.checked }))}
+              disabled={isPending}
+            />
+            <label htmlFor="earlyMomentum" className="filter-toggle-label">
+              <span className="filter-toggle-slider" aria-hidden />
+              <span className="filter-toggle-label__text">Early Momentum</span>
             </label>
           </div>
           <div className="filter-toggle">

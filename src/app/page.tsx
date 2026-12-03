@@ -36,6 +36,7 @@ function FiltersSection({
   bottomingEnabled,
   toppingChopEnabled,
   momentumEnabled,
+  earlyMomentumEnabled,
   fallingKnifeEnabled,
   minPrice,
   minScore,
@@ -50,6 +51,7 @@ function FiltersSection({
   bottomingEnabled: boolean;
   toppingChopEnabled: boolean;
   momentumEnabled: boolean;
+  earlyMomentumEnabled: boolean;
   fallingKnifeEnabled: boolean;
   minPrice?: number;
   minScore?: number;
@@ -91,6 +93,7 @@ function FiltersSection({
                 bottomingEnabled={bottomingEnabled}
                 toppingChopEnabled={toppingChopEnabled}
                 momentumEnabled={momentumEnabled}
+                earlyMomentumEnabled={earlyMomentumEnabled}
                 fallingKnifeEnabled={fallingKnifeEnabled}
                 minPrice={minPrice}
                 minScore={minScore}
@@ -161,6 +164,7 @@ type HomeSearchParams = {
   bottoming?: string | string[];
   toppingChop?: string | string[];
   momentum?: string | string[];
+  earlyMomentum?: string | string[];
   fallingKnife?: string | string[];
   minPrice?: string | string[];
   aiRating?: string | string[];
@@ -191,6 +195,7 @@ async function FiltersAsyncWrapper({
   const bottomingEnabled = getSearchParamValue(resolvedSearchParams?.bottoming) === "1";
   const toppingChopEnabled = getSearchParamValue(resolvedSearchParams?.toppingChop) === "1";
   const momentumEnabled = getSearchParamValue(resolvedSearchParams?.momentum) === "1";
+  const earlyMomentumEnabled = getSearchParamValue(resolvedSearchParams?.earlyMomentum) === "1";
   const fallingKnifeEnabled = getSearchParamValue(resolvedSearchParams?.fallingKnife) === "1";
   const minPrice = getMinPrice(resolvedSearchParams?.minPrice);
   const selectedAiRatings = getSelectedValues(resolvedSearchParams?.aiRating);
@@ -207,6 +212,7 @@ async function FiltersAsyncWrapper({
       bottomingEnabled={bottomingEnabled}
       toppingChopEnabled={toppingChopEnabled}
       momentumEnabled={momentumEnabled}
+      earlyMomentumEnabled={earlyMomentumEnabled}
       fallingKnifeEnabled={fallingKnifeEnabled}
       minPrice={minPrice}
       minScore={minScore}
@@ -375,6 +381,7 @@ async function buildValueFilterConditions({
   bottoming,
   toppingChop,
   momentum,
+  earlyMomentum,
   fallingKnife,
   minPrice,
   minScore,
@@ -388,6 +395,7 @@ async function buildValueFilterConditions({
   bottoming?: boolean;
   toppingChop?: boolean;
   momentum?: boolean;
+  earlyMomentum?: boolean;
   fallingKnife?: boolean;
   minPrice?: number;
   minScore?: number;
@@ -448,6 +456,9 @@ async function buildValueFilterConditions({
   if (momentum) {
     priceTrendClauses.push({ "priceTrend.momentum.isMomentum": true });
   }
+  if (earlyMomentum) {
+    priceTrendClauses.push({ "priceTrend.earlyMomentum.isEarlyMomentum": true });
+  }
   if (fallingKnife) {
     priceTrendClauses.push({ "priceTrend.fallingKnife.isFallingKnife": true });
   }
@@ -488,6 +499,7 @@ async function getValues(
     bottoming,
     toppingChop,
     momentum,
+    earlyMomentum,
     fallingKnife,
     minPrice,
     minScore,
@@ -501,6 +513,7 @@ async function getValues(
     bottoming?: boolean;
     toppingChop?: boolean;
     momentum?: boolean;
+    earlyMomentum?: boolean;
     fallingKnife?: boolean;
     minPrice?: number;
     minScore?: number;
@@ -538,6 +551,7 @@ async function getValues(
     bottoming,
     toppingChop,
     momentum,
+    earlyMomentum,
     fallingKnife,
     minPrice,
     minScore,
@@ -606,6 +620,7 @@ async function getValuesCount({
   bottoming,
   toppingChop,
   momentum,
+  earlyMomentum,
   fallingKnife,
   minPrice,
   minScore,
@@ -619,6 +634,7 @@ async function getValuesCount({
   bottoming?: boolean;
   toppingChop?: boolean;
   momentum?: boolean;
+  earlyMomentum?: boolean;
   fallingKnife?: boolean;
   minPrice?: number;
   minScore?: number;
@@ -651,6 +667,7 @@ async function getValuesCount({
     bottoming,
     toppingChop,
     momentum,
+    earlyMomentum,
     fallingKnife,
     minPrice,
     minScore,
@@ -685,6 +702,7 @@ async function ResultsCard({
   const bottomingEnabled = getSearchParamValue(resolvedSearchParams?.bottoming) === "1";
   const toppingChopEnabled = getSearchParamValue(resolvedSearchParams?.toppingChop) === "1";
   const momentumEnabled = getSearchParamValue(resolvedSearchParams?.momentum) === "1";
+  const earlyMomentumEnabled = getSearchParamValue(resolvedSearchParams?.earlyMomentum) === "1";
   const fallingKnifeEnabled = getSearchParamValue(resolvedSearchParams?.fallingKnife) === "1";
   const minPrice = getMinPrice(resolvedSearchParams?.minPrice);
   const selectedAiRatings = getSelectedValues(resolvedSearchParams?.aiRating);
@@ -701,6 +719,7 @@ async function ResultsCard({
     bottoming: bottomingEnabled,
     toppingChop: toppingChopEnabled,
     momentum: momentumEnabled,
+    earlyMomentum: earlyMomentumEnabled,
     fallingKnife: fallingKnifeEnabled,
     minPrice,
     minScore,
@@ -728,6 +747,7 @@ async function ResultsCard({
     bottoming?: boolean;
     toppingChop?: boolean;
     momentum?: boolean;
+    earlyMomentum?: boolean;
     fallingKnife?: boolean;
     minPrice?: number;
     minScore?: number;
@@ -742,6 +762,7 @@ async function ResultsCard({
     const bot = overrides.bottoming ?? bottomingEnabled;
     const top = overrides.toppingChop ?? toppingChopEnabled;
     const mom = overrides.momentum ?? momentumEnabled;
+    const em = overrides.earlyMomentum ?? earlyMomentumEnabled;
     const fk = overrides.fallingKnife ?? fallingKnifeEnabled;
     // Presence check (not ??) so an explicit {minPrice: undefined} clears it,
     // distinct from omitting the key entirely (which keeps the current value)
@@ -760,6 +781,7 @@ async function ResultsCard({
     if (bot) p.set("bottoming", "1");
     if (top) p.set("toppingChop", "1");
     if (mom) p.set("momentum", "1");
+    if (em) p.set("earlyMomentum", "1");
     if (fk) p.set("fallingKnife", "1");
     if (mp !== undefined) p.set("minPrice", mp.toString());
     if (ms !== undefined) p.set("minScore", ms.toString());
@@ -835,6 +857,12 @@ async function ResultsCard({
       removeHref: buildHref({ momentum: false }),
       ariaLabel: "Remove momentum filter",
     }] : []),
+    ...(!isFiltered && earlyMomentumEnabled ? [{
+      id: "earlyMomentum",
+      label: "Early Momentum",
+      removeHref: buildHref({ earlyMomentum: false }),
+      ariaLabel: "Remove early momentum filter",
+    }] : []),
     ...(!isFiltered && fallingKnifeEnabled ? [{
       id: "fallingKnife",
       label: "Falling Knife",
@@ -881,6 +909,7 @@ async function ResultsCard({
             bottomingEnabled={bottomingEnabled}
             toppingChopEnabled={toppingChopEnabled}
             momentumEnabled={momentumEnabled}
+            earlyMomentumEnabled={earlyMomentumEnabled}
             fallingKnifeEnabled={fallingKnifeEnabled}
             minPrice={minPrice}
             minScore={minScore}
@@ -914,6 +943,7 @@ function ResultsLoadingFallback({
   bottomingEnabled = false,
   toppingChopEnabled = false,
   momentumEnabled = false,
+  earlyMomentumEnabled = false,
   fallingKnifeEnabled = false,
   minPrice,
   minScore,
@@ -928,6 +958,7 @@ function ResultsLoadingFallback({
   bottomingEnabled?: boolean;
   toppingChopEnabled?: boolean;
   momentumEnabled?: boolean;
+  earlyMomentumEnabled?: boolean;
   fallingKnifeEnabled?: boolean;
   minPrice?: number;
   minScore?: number;
@@ -994,6 +1025,12 @@ function ResultsLoadingFallback({
                 {momentumEnabled && (
                   <span className="active-filter-chip active-filter-chip--skeleton">
                     Momentum
+                    <i className="bi bi-x" />
+                  </span>
+                )}
+                {earlyMomentumEnabled && (
+                  <span className="active-filter-chip active-filter-chip--skeleton">
+                    Early Momentum
                     <i className="bi bi-x" />
                   </span>
                 )}
@@ -1071,6 +1108,7 @@ export default async function Home({
   const bottomingEnabled = getSearchParamValue(resolvedSearchParams?.bottoming) === "1";
   const toppingChopEnabled = getSearchParamValue(resolvedSearchParams?.toppingChop) === "1";
   const momentumEnabled = getSearchParamValue(resolvedSearchParams?.momentum) === "1";
+  const earlyMomentumEnabled = getSearchParamValue(resolvedSearchParams?.earlyMomentum) === "1";
   const fallingKnifeEnabled = getSearchParamValue(resolvedSearchParams?.fallingKnife) === "1";
   const minPrice = getMinPrice(resolvedSearchParams?.minPrice);
   const selectedAiRatings = getSelectedValues(resolvedSearchParams?.aiRating);
@@ -1122,6 +1160,7 @@ export default async function Home({
                   bottomingEnabled={bottomingEnabled}
                   toppingChopEnabled={toppingChopEnabled}
                   momentumEnabled={momentumEnabled}
+                  earlyMomentumEnabled={earlyMomentumEnabled}
                   fallingKnifeEnabled={fallingKnifeEnabled}
                   minPrice={minPrice}
                   minScore={minScore}

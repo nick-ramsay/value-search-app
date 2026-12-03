@@ -41,6 +41,7 @@ type PriceTrendSummary = {
   bottoming: PriceTrendPatternSummary;
   toppingChop: PriceTrendPatternSummary;
   momentum: PriceTrendPatternSummary;
+  earlyMomentum: PriceTrendPatternSummary;
   fallingKnife: PriceTrendPatternSummary;
 } | null;
 
@@ -76,6 +77,7 @@ type AssessmentPriceTrendDoc = {
     bottoming?: { isBottoming?: unknown; priorMovePct?: unknown };
     toppingChop?: { isToppingChop?: unknown; priorMovePct?: unknown };
     momentum?: { isMomentum?: unknown; priorMovePct?: unknown };
+    earlyMomentum?: { isEarlyMomentum?: unknown; priorMovePct?: unknown };
     fallingKnife?: { isFallingKnife?: unknown; priorMovePct?: unknown };
   };
 };
@@ -325,6 +327,10 @@ export async function GET(request: Request) {
         momentum: {
           fired: assessmentDoc.priceTrend.momentum?.isMomentum === true,
           priorMovePct: toNumber(assessmentDoc.priceTrend.momentum?.priorMovePct),
+        },
+        earlyMomentum: {
+          fired: assessmentDoc.priceTrend.earlyMomentum?.isEarlyMomentum === true,
+          priorMovePct: toNumber(assessmentDoc.priceTrend.earlyMomentum?.priorMovePct),
         },
         fallingKnife: {
           fired: assessmentDoc.priceTrend.fallingKnife?.isFallingKnife === true,

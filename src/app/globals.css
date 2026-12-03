@@ -1447,6 +1447,11 @@ button.accordion-button.ai-accordion-button:focus-visible {
   background: rgba(67, 87, 153, 0.24) !important;
   box-shadow: inset 0 0 0 1px rgba(67, 87, 153, 0.30) !important;
 }
+.stock-card__price-trend-pill--early-momentum {
+  color: #5a2fa3;
+  background: rgba(109, 63, 181, 0.22) !important;
+  box-shadow: inset 0 0 0 1px rgba(109, 63, 181, 0.30) !important;
+}
 .stock-card__price-trend-pill--falling-knife {
   color: #A61E11;
   background: rgba(166, 30, 17, 0.26) !important;
@@ -1457,6 +1462,7 @@ button.accordion-button.ai-accordion-button:focus-visible {
   :root:not([data-theme="light"]) .stock-card__price-trend-pill--bottoming { color: #59cf78; background: rgba(20, 85, 40, 0.30) !important; box-shadow: inset 0 0 0 1px rgba(89, 207, 120, 0.34) !important; }
   :root:not([data-theme="light"]) .stock-card__price-trend-pill--topping { color: #edb947; background: rgba(235, 178, 52, 0.26) !important; box-shadow: inset 0 0 0 1px rgba(235, 178, 52, 0.32) !important; }
   :root:not([data-theme="light"]) .stock-card__price-trend-pill--momentum { color: #a8c9e4; background: rgba(151, 190, 222, 0.28) !important; box-shadow: inset 0 0 0 1px rgba(151, 190, 222, 0.34) !important; }
+  :root:not([data-theme="light"]) .stock-card__price-trend-pill--early-momentum { color: #c3a9f5; background: rgba(150, 110, 230, 0.26) !important; box-shadow: inset 0 0 0 1px rgba(195, 169, 245, 0.34) !important; }
   :root:not([data-theme="light"]) .stock-card__price-trend-pill--falling-knife { color: #f7826e; background: rgba(160, 40, 30, 0.26) !important; box-shadow: inset 0 0 0 1px rgba(247, 130, 110, 0.34) !important; }
 }
 
@@ -8906,4 +8912,19 @@ article.stock-card .stock-card__price-flags .stock-card__price-trend-pill {
   height: 1.25rem;
   min-height: 1.25rem;
   font-size: 0.66rem !important;
+}
+
+/* Early Momentum flag (card price row): violet outline, distinct from the
+   neutral Bottom/Momentum and the amber/red risk flags. */
+article.stock-card .stock-card__price-flags .stock-card__price-trend-pill--early-momentum {
+  color: #5a2fa3 !important;
+  box-shadow: inset 0 0 0 1px currentColor !important;
+}
+[data-theme="dark"] article.stock-card .stock-card__price-flags .stock-card__price-trend-pill--early-momentum {
+  color: #c3a9f5 !important;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) article.stock-card .stock-card__price-flags .stock-card__price-trend-pill--early-momentum {
+    color: #c3a9f5 !important;
+  }
 }

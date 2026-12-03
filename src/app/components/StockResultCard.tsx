@@ -319,7 +319,7 @@ export default function StockResultCard({
     instance?.hide();
   }, []);
 
-  // A price-trend signal pill (bottoming/toppingChop/momentum/fallingKnife) jumps straight
+  // A price-trend signal pill (bottoming/toppingChop/momentum/earlyMomentum/fallingKnife) jumps straight
   // to the price trends view: tell HistoryChartsPanel to switch to it (it
   // listens on the same collapse element — see HistoryCharts.tsx), then open
   // the panel with .show() rather than .toggle() so clicking a pill never
@@ -473,7 +473,7 @@ export default function StockResultCard({
       </div>
 
       {/* Current price – row below name/symbol (from stock-quotes, quote.price) */}
-      {(typeof item.price === "number" && !Number.isNaN(item.price)) || (item.priceTrend?.bottoming?.isBottoming || item.priceTrend?.toppingChop?.isToppingChop || item.priceTrend?.momentum?.isMomentum || item.priceTrend?.fallingKnife?.isFallingKnife) ? (
+      {(typeof item.price === "number" && !Number.isNaN(item.price)) || (item.priceTrend?.bottoming?.isBottoming || item.priceTrend?.toppingChop?.isToppingChop || item.priceTrend?.momentum?.isMomentum || item.priceTrend?.earlyMomentum?.isEarlyMomentum || item.priceTrend?.fallingKnife?.isFallingKnife) ? (
         <div className="stock-card__price-row">
           {typeof item.price === "number" && !Number.isNaN(item.price) ? (
           <div className="stock-card__price-row-inner">
@@ -544,6 +544,18 @@ export default function StockResultCard({
             >
               <span className="stock-card__price-trend-pill__label">Momentum</span>
               <i className="bi bi-rocket-takeoff-fill" aria-hidden />
+            </button>
+          ) : null}
+          {item.priceTrend?.earlyMomentum?.isEarlyMomentum ? (
+            <button
+              type="button"
+              className="badge stock-card__badge stock-card__price-trend-pill stock-card__price-trend-pill--early-momentum"
+              title="In an established uptrend, just turned up and broke out of a base — still well below its 52-week high — early-phase momentum — view price trends"
+              aria-label="In an established uptrend, just turned up and broke out of a base — still well below its 52-week high — early-phase momentum — view price trends"
+              onClick={handleOpenPriceTrend}
+            >
+              <span className="stock-card__price-trend-pill__label">Early Momentum</span>
+              <i className="bi bi-graph-up-arrow" aria-hidden />
             </button>
           ) : null}
           {item.priceTrend?.fallingKnife?.isFallingKnife ? (
