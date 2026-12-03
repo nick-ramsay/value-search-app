@@ -8842,16 +8842,17 @@ article.stock-card .stock-card__signals .stock-card__label-pill {
   }
 }
 
-/* Signals: outline only — neutral for Bottom/Momentum, coloured only for the
-   two that flag risk (Topping amber, Falling Knife red). */
+/* Signals: outline only, one hue each — Bottom green, Momentum blue, Early
+   Momentum violet, Topping amber, Falling Knife red. */
 article.stock-card .stock-card__price-flags .stock-card__price-trend-pill {
   order: 1;
   background: transparent !important;
 }
+/* Bottom = green, Momentum = blue (text colours come from the per-theme
+   pattern rules above); the outline follows the text colour. */
 article.stock-card .stock-card__price-flags .stock-card__price-trend-pill--bottoming,
 article.stock-card .stock-card__price-flags .stock-card__price-trend-pill--momentum {
-  color: var(--text-secondary) !important;
-  box-shadow: inset 0 0 0 1px var(--glass-border) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 55%, transparent) !important;
 }
 article.stock-card .stock-card__price-flags .stock-card__price-trend-pill--topping {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 55%, transparent) !important;
@@ -8915,16 +8916,25 @@ article.stock-card .stock-card__price-flags .stock-card__price-trend-pill {
 }
 
 /* Early Momentum flag (card price row): violet outline, distinct from the
-   neutral Bottom/Momentum and the amber/red risk flags. */
+   green Bottom, blue Momentum and the amber/red risk flags. */
 article.stock-card .stock-card__price-flags .stock-card__price-trend-pill--early-momentum {
-  color: #5a2fa3 !important;
+  color: #7a2fb0 !important;
   box-shadow: inset 0 0 0 1px currentColor !important;
 }
+article.stock-card .stock-card__price-flags .stock-card__price-trend-pill--momentum {
+  color: #1f5fbf !important;
+}
 [data-theme="dark"] article.stock-card .stock-card__price-flags .stock-card__price-trend-pill--early-momentum {
-  color: #c3a9f5 !important;
+  color: #d0a3f5 !important;
+}
+[data-theme="dark"] article.stock-card .stock-card__price-flags .stock-card__price-trend-pill--momentum {
+  color: #6fa8ff !important;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) article.stock-card .stock-card__price-flags .stock-card__price-trend-pill--early-momentum {
-    color: #c3a9f5 !important;
+    color: #d0a3f5 !important;
+  }
+  :root:not([data-theme="light"]) article.stock-card .stock-card__price-flags .stock-card__price-trend-pill--momentum {
+    color: #6fa8ff !important;
   }
 }
