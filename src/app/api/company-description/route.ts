@@ -49,7 +49,6 @@ export async function GET(request: Request) {
     .findOne(filter, {
       projection: {
         investmentDescription: 1,
-        "fundamentals_original.companyDescription": 1,
       },
     });
 
@@ -60,21 +59,13 @@ export async function GET(request: Request) {
     );
   }
 
-  const d = doc as {
-    investmentDescription?: string | null;
-    fundamentals_original?: { companyDescription?: string | null } | null;
-  };
-  const fromFundamentals =
-    d.fundamentals_original?.companyDescription ?? null;
+  // The description is FMP's (profile / etf info), stored on investmentDescription.
+  const d = doc as { investmentDescription?: string | null };
   const investmentDescription =
-    d.investmentDescription ?? null;
-  const companyDescription =
-    (fromFundamentals && String(fromFundamentals).trim()) ||
-    (investmentDescription && String(investmentDescription).trim()) ||
-    null;
+    (d.investmentDescription && String(d.investmentDescription).trim()) || null;
 
   return NextResponse.json({
-    companyDescription: companyDescription || investmentDescription || null,
+    companyDescription: investmentDescription,
     investmentDescription: investmentDescription || null,
   });
 }
