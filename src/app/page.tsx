@@ -335,41 +335,6 @@ const getFilterOptions = unstable_cache(getFilterOptionsUncached, ["filter-optio
   revalidate: 600,
 });
 
-/**
- * Industry/sector/country live in stock-quotes, not the assessment doc, and
- * most assessment docs never got their own `industry` field backfilled (it's
- * null). Filtering "exclude ETFs" against the assessment doc's own field
- * therefore misses most ETFs. Resolve the actual set of ETF symbols from
- * stock-quotes (the source of truth) so the exclusion works regardless of
- * whether the assessment doc's industry field was populated.
- *
- * Cached across requests (not just within one) via unstable_cache — this
- * scans all of stock-quotes (~38.7k docs, measured at ~42ms server-side/
- * ~220ms wall including transferring back ~5k symbols) and the set of ETF
- * symbols changes at most weekly via the pyworker pipeline, so most page
- * loads skip this scan entirely rather than paying it on every request
- * (excludeEtfs defaults to true, so this runs on nearly every default view).
- */
-const getEtfSymbolsUncached = cache(async (): Promise<string[]> => {
-  const client = await clientPromise;
-  const dbName = process.env.MONGODB_DB;
-  if (!dbName) {
-    throw new Error("Missing MONGODB_URI in environment.");
-  }
-  const db = client.db(dbName);
-  const docs = await db
-    .collection(process.env.MONGODB_STOCK_QUOTES_COLLECTION ?? "stock-quotes")
-    .find({ industry: EXCLUDED_ETF_INDUSTRY }, { projection: { symbol: 1 } })
-    .toArray();
-  return docs
-    .map((doc) => (typeof doc.symbol === "string" ? doc.symbol.toUpperCase() : undefined))
-    .filter((s): s is string => Boolean(s));
-});
-
-const getEtfSymbols = unstable_cache(getEtfSymbolsUncached, ["etf-symbols"], {
-  revalidate: 600,
-});
-
 /** Build the $and conditions shared by getValues and getValuesCount. */
 async function buildValueFilterConditions({
   symbols,
@@ -416,14 +381,14 @@ async function buildValueFilterConditions({
   if (industries && industries.length > 0) {
     conditions.push({ industry: { $in: industries } });
   } else if (excludeEtfs) {
-    // Belt-and-suspenders: exclude on the assessment doc's own field when
-    // present, and on the real stock-quotes-derived ETF symbol list, since
-    // the assessment doc's industry field is frequently unpopulated.
+    // The assessment doc's own `industry` is frequently unpopulated, so the
+    // pyworker's daily price sync (sync_assessment_prices.py) also stores an
+    // `isEtf` flag on every assessment (from stock-quotes' industry) — one
+    // indexed-field condition. This replaced `symbol $nin [~6,000 ETF symbols]`,
+    // which roughly doubled the page query (30ms -> 69ms) and needed its own
+    // cached scan of stock-quotes.
     conditions.push({ industry: { $ne: EXCLUDED_ETF_INDUSTRY } });
-    const etfSymbols = await getEtfSymbols();
-    if (etfSymbols.length > 0) {
-      conditions.push({ symbol: { $nin: etfSymbols } });
-    }
+    conditions.push({ isEtf: { $ne: true } });
   }
 
   if (sectors && sectors.length > 0) {
