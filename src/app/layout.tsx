@@ -4,7 +4,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import BootstrapClient from "./bootstrap-client";
 import "./bootstrap-icons-subset.css"; // generated: scripts/subset-icons.py
 import "./globals.css";
-import { DatadogAppRouter } from "@datadog/browser-rum-nextjs";
+import DatadogRum from "./components/DatadogRum";
 import ThemeInitScript from "./components/ThemeInitScript";
 import SessionProvider from "./components/SessionProvider";
 import LoginModal from "./components/LoginModal";
@@ -40,7 +40,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={plexMono.variable}>
-        <DatadogAppRouter />
+        <DatadogRum />
         <ThemeInitScript />
         <SessionProvider>
           <ScrollToTop />
