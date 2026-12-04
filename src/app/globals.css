@@ -299,8 +299,6 @@ body {
   background-color: var(--bg-start);
 }
 
-
-
 /* Prefer the dynamic viewport height so mobile browser chrome (address bar)
    doesn't force the page taller than the screen, leaving blank space at the
    bottom. Overrides Bootstrap's .min-vh-100 (which uses 100vh). */
@@ -316,14 +314,6 @@ body {
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
   transition: background var(--transition-fast), box-shadow var(--transition-smooth);
-}
-
-.glass-strong {
-  background: var(--glass-bg-strong);
-  backdrop-filter: blur(24px) saturate(200%);
-  -webkit-backdrop-filter: blur(24px) saturate(200%);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
 }
 
 /* Page fade-in animation. Opacity-only, deliberately: an animation (or
@@ -819,13 +809,8 @@ button.accordion-button.ai-accordion-button:focus-visible {
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
 }
 
-
 .stock-card--compact {
   font-size: 0.9rem;
-}
-
-.stock-card--compact .stock-card__title-text {
-  font-size: 0.95rem;
 }
 
 .stock-card--compact .stock-card__signals .stock-card__badge {
@@ -881,13 +866,6 @@ button.accordion-button.ai-accordion-button:focus-visible {
   min-width: 0;
 }
 
-.stock-card__head-row > .stock-card__title,
-.stock-card__head-row > .stock-card__title-text {
-  flex: 0 1 auto;
-  min-width: 0;
-  max-width: calc(100% - 2.75rem);
-}
-
 .stock-card__meta-row {
   font-size: 0.75rem;
   color: var(--text-tertiary);
@@ -900,33 +878,17 @@ button.accordion-button.ai-accordion-button:focus-visible {
   margin-right: 0.3rem;
 }
 
-.stock-card__head-row .stock-card__title-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 /* Small screens: allow name/symbol to wrap onto multiple lines; keep icons at top when wrapped */
 @media (max-width: 576px) {
   .stock-card__head-row {
     align-items: flex-start;
   }
 
-  .stock-card__head-row .stock-card__title {
-    align-items: flex-start;
-  }
+  
 
-  .stock-card__head-row .stock-card__title-text {
-    white-space: normal;
-    overflow: visible;
-    text-overflow: unset;
-    word-break: break-word;
-  }
+  
 
-  .stock-card__head-row > .stock-card__title-text {
-    display: block;
-    min-width: 0;
-  }
+  
 }
 
 .stock-card__company-info-btn {
@@ -1118,33 +1080,6 @@ button.accordion-button.ai-accordion-button:focus-visible {
   color: var(--danger-clear);
 }
 
-.stock-card__title {
-  display: inline-flex;
-  align-items: flex-start;
-  gap: 0.3rem;
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: var(--text-primary);
-  text-decoration: none;
-  letter-spacing: 0.01em;
-  min-width: 0;
-  width: auto;
-  max-width: 100%;
-  flex: 0 1 auto;
-  transition: color var(--transition-fast), text-decoration-color var(--transition-fast);
-}
-
-.stock-card__title:hover {
-  color: var(--accent-fg);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
-.stock-card__head-row .stock-card__title .stock-card__title-text {
-  flex: 0 1 auto;
-  min-width: 0;
-}
-
 .stock-card__title-icon {
   flex-shrink: 0;
   display: inline-flex;
@@ -1157,7 +1092,6 @@ button.accordion-button.ai-accordion-button:focus-visible {
   line-height: 1;
   opacity: 0.7;
 }
-
 
 /* ---- Identity block: ticker + company name ---- */
 .stock-card__identity {
@@ -1225,34 +1159,6 @@ button.accordion-button.ai-accordion-button:focus-visible {
 .stock-card__price-row .stock-card__price-row-inner {
   gap: 0.1rem;
   align-items: center;
-}
-
-.stock-card__head-status-slot {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-}
-
-.stock-card__head-status-slot:empty {
-  display: none;
-}
-
-.stock-card__head-status-btn.stock-card__user-pill {
-  padding: 0.2rem 0.45rem;
-  min-height: 0;
-  border-radius: 999px;
-}
-
-.stock-card__head-status-btn .stock-card__status-badge {
-  font-size: 0.625rem !important;
-  padding: 0.1rem 0.35rem !important;
-}
-
-.stock-card__head-status-placeholder {
-  font-size: 0.7rem;
-  font-weight: 500;
-  color: var(--text-tertiary);
-  white-space: nowrap;
 }
 
 .stock-card__time-btn {
@@ -1478,23 +1384,6 @@ button.accordion-button.ai-accordion-button:focus-visible {
 :root[data-theme="dark"] .stock-card__price-trend-pill--falling-knife { color: #f7826e; background: rgba(160, 40, 30, 0.26) !important; box-shadow: inset 0 0 0 1px rgba(247, 130, 110, 0.34) !important; }
 
 /* ---- Value score progress bar (thin accent strip below signals) ---- */
-.stock-card__score-bar-wrap {
-  height: 3px;
-  width: 100%;
-  background: var(--glass-border-subtle);
-  overflow: hidden;
-}
-
-.stock-card__score-bar {
-  height: 100%;
-  border-radius: 0 2px 2px 0;
-  transition: width 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  background: var(--text-tertiary);
-}
-
-.stock-card__score-bar--high { background: var(--success); }
-.stock-card__score-bar--mid  { background: #F4A028; }
-.stock-card__score-bar--low  { background: var(--danger); }
 
 /* ---- Metrics row tone colours ---- */
 .stock-card__metrics-value--positive { color: var(--success); }
@@ -1547,10 +1436,7 @@ button.accordion-button.ai-accordion-button:focus-visible {
     padding-top: 0.65rem;
   }
 
-  .stock-card__head-row > .stock-card__title,
-  .stock-card__head-row > .stock-card__title-text {
-    max-width: calc(100% - 2.5rem);
-  }
+  
 
   .stock-card__title-icon {
     margin-top: 0.15rem;
@@ -1707,9 +1593,7 @@ button.accordion-button.ai-accordion-button:focus-visible {
     gap: 0.75rem;
   }
 
-  .stock-card__status-select {
-    font-size: 16px; /* prevents iOS zoom on focus */
-  }
+  
 }
 
 /* Very narrow phones (≤380px) */
@@ -1783,14 +1667,6 @@ button.accordion-button.ai-accordion-button:focus-visible {
 .stock-card__action--secondary[aria-expanded="true"] {
   background: var(--accent-glass);
   border-color: color-mix(in srgb, var(--accent) 38%, transparent);
-}
-
-.stock-card__action--icon {
-  padding: 0.3rem 0.4rem;
-}
-
-.stock-card__action--icon .bi {
-  font-size: 0.8rem;
 }
 
 /* Row that can hold target pill + status pill */
@@ -1949,7 +1825,6 @@ button.stock-card__user-pill-trigger[aria-expanded="true"] {
   font-size: 0.95em;
   opacity: 0.9;
 }
-
 
 /* Panel header row: title (flexes) + close (X); geometric + optical vertical alignment */
 .stock-card__close-all-inline-wrap {
@@ -2669,13 +2544,6 @@ button.stock-card__user-pill-trigger[aria-expanded="true"] {
   border-radius: 0 0 8px 8px;
 }
 
-.stock-card__description-text {
-  color: var(--text-primary);
-  line-height: 1.5;
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-
 /* About panel — company description text */
 .stock-card__about-text {
   font-size: 0.875rem;
@@ -2824,66 +2692,6 @@ button.stock-card__user-pill-trigger[aria-expanded="true"] {
 [data-theme="light"] .stock-card__user {
   background: rgba(249, 250, 251, 0.96);
   border-top-color: rgba(60, 60, 67, 0.16);
-}
-
-.stock-card__user-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.stock-card__status-badge {
-  font-size: 0.7rem !important;
-  font-weight: 600 !important;
-  padding: 0.2rem 0.45rem !important;
-  border-radius: 999px !important;
-  border: none !important;
-  box-shadow: none !important;
-}
-
-
-.stock-card__status-badge--avoid {
-  background: var(--danger-glass) !important;
-  color: var(--danger) !important;
-}
-
-.stock-card__status-badge--watch {
-  background: rgba(168, 96, 0, 0.12) !important;
-  color: #A86000 !important;
-}
-
-[data-theme="dark"] .stock-card__status-badge--watch,
-:root:not([data-theme="light"]) .stock-card__status-badge--watch {
-  background: rgba(253, 180, 75, 0.18) !important;
-  color: #FDB44B !important;
-}
-
-.stock-card__status-badge--queued {
-  background: rgba(139, 92, 246, 0.15) !important;
-  color: #7c3aed !important;
-}
-
-[data-theme="dark"] .stock-card__status-badge--queued,
-:root:not([data-theme="light"]) .stock-card__status-badge--queued {
-  background: rgba(167, 139, 250, 0.2) !important;
-  color: #c4b5fd !important;
-}
-
-.stock-card__status-badge--own {
-  background: var(--success-glass) !important;
-  color: var(--success) !important;
-}
-
-.stock-card__status-badge--hold {
-  background: rgba(45, 69, 184, 0.12) !important;
-  color: #2D45B8 !important;
-}
-
-[data-theme="dark"] .stock-card__status-badge--hold,
-:root:not([data-theme="light"]) .stock-card__status-badge--hold {
-  background: rgba(123, 144, 255, 0.20) !important;
-  color: #7B90FF !important;
 }
 
 /* Status button: the whole Edit/status trigger is colored to match the
@@ -3126,29 +2934,12 @@ button.stock-card__user-pill-trigger.stock-card__user-pill--hold,
 }
 
 /* Status dropdown – clearly clickable */
-.stock-card__status-select {
-  cursor: pointer;
-  border: 1px solid var(--glass-border-subtle) !important;
-  padding: 0.4rem 1.75rem 0.4rem 0.65rem;
-  transition: background var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
-}
 
 /* Edit accordion: make status, label, and target rows share a common width */
 .stock-card__user-form select,
 .stock-card__user-form .stock-card__target-row {
   width: 100%;
   max-width: 14rem;
-}
-
-.stock-card__status-select:hover:not(:disabled) {
-  background: var(--glass-bg-strong) !important;
-  border-color: var(--glass-border) !important;
-}
-
-.stock-card__status-select:focus {
-  border-color: var(--accent) !important;
-  box-shadow: 0 0 0 3px var(--accent-glass);
-  outline: none;
 }
 
 /* Buy / Sell target inputs – taskboard-style glass, aligned with status and comments */
@@ -3159,7 +2950,6 @@ button.stock-card__user-pill-trigger.stock-card__user-pill--hold,
 .stock-card__user-form--labels {
   width: 100%;
 }
-
 
 .stock-card__target-row {
   display: flex;
@@ -3178,23 +2968,6 @@ button.stock-card__user-pill-trigger.stock-card__user-pill--hold,
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
-.stock-card__labels-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-}
-
-.stock-card__labels-editor {
-  width: 100%;
-  max-width: 14rem;
-  margin-top: 0.35rem;
-}
-
-.stock-card__labels-empty {
-  font-size: 0.75rem;
-  color: var(--text-tertiary);
-}
-
 /* Label pills – distinct from accordion buttons (grey/glass); use an accent tint so they read as tags.
    font-size matches .stock-card__target-pill (the Buy/Sell market-order pill shown in the same
    row) so both read as the same size, not just visually close. */
@@ -3211,24 +2984,6 @@ button.stock-card__user-pill-trigger.stock-card__user-pill--hold,
   font-size: 0.6875rem;
   cursor: default;
   transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), opacity var(--transition-fast);
-}
-
-.stock-card__labels-list .stock-card__label-pill {
-  cursor: pointer;
-}
-
-[data-theme="light"] .stock-card__labels-list .stock-card__label-pill {
-  background: rgba(118, 118, 128, 0.14);
-  border-color: transparent;
-  color: var(--text-secondary);
-  box-shadow: none;
-}
-
-.stock-card__labels-list .stock-card__label-pill:hover:not(:disabled),
-.stock-card__labels-list .stock-card__label-pill:focus-visible:not(:disabled) {
-  background: var(--glass-bg-strong);
-  border-color: var(--glass-border);
-  color: var(--text-primary);
 }
 
 /* Dark theme: neutral too — labels are the user's own tags, not verdicts, so
@@ -3329,7 +3084,6 @@ button.stock-card__user-pill-trigger.stock-card__user-pill--hold,
   cursor: not-allowed;
 }
 
-
 .stock-card__target-input::placeholder {
   color: var(--text-tertiary);
 }
@@ -3342,10 +3096,6 @@ button.stock-card__user-pill-trigger.stock-card__user-pill--hold,
 .stock-card__target-input:disabled {
   opacity: 0.7;
   cursor: not-allowed;
-}
-
-.stock-card__status-select--compact {
-  padding: 0.3rem 1.5rem 0.3rem 0.5rem;
 }
 
 /* Notes trigger count badge */
@@ -3366,81 +3116,6 @@ button.stock-card__user-pill-trigger.stock-card__user-pill--hold,
 }
 
 /* Disclosure (Comments) – same glass aesthetic, stronger contrast */
-.stock-card__disclosure {
-  margin-top: 0.5rem;
-}
-
-.stock-card__disclosure-trigger {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  width: 100%;
-  padding: 0.5rem 0.75rem;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  text-align: left;
-  color: var(--text-primary);
-  background: var(--glass-bg-strong);
-  border: 1px solid var(--glass-border);
-  border-radius: 10px;
-  cursor: pointer;
-  transition: background var(--transition-fast), border-color var(--transition-fast),
-    color var(--transition-fast);
-}
-
-.stock-card__disclosure-trigger:hover {
-  background: var(--glass-bg-strong);
-  color: var(--text-primary);
-  border-color: var(--glass-border);
-}
-
-.stock-card__disclosure-trigger[aria-expanded="true"] {
-  border-radius: 10px 10px 0 0;
-  border-bottom-color: transparent;
-}
-
-.stock-card__disclosure-trigger::after {
-  display: none;
-}
-
-.stock-card__disclosure-icon {
-  font-size: 1em;
-  opacity: 0.85;
-}
-
-.stock-card__disclosure-count {
-  margin-left: auto;
-  padding: 0.1rem 0.35rem;
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-  background: var(--glass-bg-subtle);
-  border: 1px solid var(--glass-border-subtle);
-  border-radius: 999px;
-}
-
-.stock-card__disclosure-chevron {
-  margin-left: 0.25rem;
-  font-size: 0.8em;
-  opacity: 0.8;
-  transition: transform var(--transition-fast);
-}
-
-.stock-card__disclosure-trigger[aria-expanded="true"] .stock-card__disclosure-chevron {
-  transform: rotate(180deg);
-}
-
-.stock-card__disclosure-panel {
-  border: 1px solid var(--glass-border);
-  border-top: none;
-  border-radius: 0 0 10px 10px;
-}
-
-.stock-card__disclosure-body {
-  padding: 0.75rem;
-  background: var(--glass-bg);
-  border-top: 1px solid var(--glass-border-subtle);
-}
 
 .stock-card__muted {
   margin: 0;
@@ -3448,36 +3123,7 @@ button.stock-card__user-pill-trigger.stock-card__user-pill--hold,
   color: var(--text-tertiary);
 }
 
-.stock-card__disclosure-body .stock-card__muted {
-  color: var(--text-secondary);
-}
-
 /* Comments section – better contrast with background (design tokens) */
-[data-theme="light"] .stock-card__disclosure-trigger {
-  background: rgba(255, 255, 255, 0.85) !important;
-  border-color: rgba(60, 60, 67, 0.14) !important;
-  color: var(--text-primary);
-}
-
-[data-theme="light"] .stock-card__disclosure-trigger:hover {
-  background: rgba(255, 255, 255, 0.95) !important;
-  border-color: rgba(60, 60, 67, 0.2) !important;
-}
-
-[data-theme="light"] .stock-card__disclosure-panel {
-  border-color: rgba(60, 60, 67, 0.12);
-}
-
-[data-theme="light"] .stock-card__disclosure-body {
-  background: rgba(255, 255, 255, 0.6) !important;
-  border-top-color: rgba(60, 60, 67, 0.08);
-}
-
-[data-theme="light"] .stock-card__disclosure-count {
-  background: rgba(60, 60, 67, 0.08);
-  border-color: rgba(60, 60, 67, 0.12);
-  color: var(--text-secondary);
-}
 
 /* ---- Notes panel ---- */
 
@@ -3619,10 +3265,6 @@ button.stock-card__user-pill-trigger.stock-card__user-pill--hold,
   border-right-color: rgba(60, 60, 67, 0.12);
 }
 
-[data-theme="light"] .stock-card__disclosure-body .stock-card__muted {
-  color: var(--text-secondary);
-}
-
 /* ============================================================
    Unified text-input focus highlight
    One source of truth (--input-focus-* tokens) for every text
@@ -3658,11 +3300,6 @@ textarea.form-control:focus {
   padding: 12px 16px;
   color: var(--text-primary) !important;
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-.search-input-glass--skeleton {
-  width: 100%;
-  animation: navbarSkeletonPulse 1.4s ease-in-out infinite;
 }
 
 .search-input-glass::placeholder {
@@ -4136,11 +3773,6 @@ textarea.form-control:focus {
   transition: transform var(--transition-fast), background var(--transition-fast);
 }
 
-.filter-toggle-text {
-  font-size: 0.9rem;
-  color: var(--text-secondary);
-}
-
 .filter-toggle-input:checked + .filter-toggle-label .filter-toggle-slider {
   background: var(--accent);
   box-shadow: none;
@@ -4149,14 +3781,6 @@ textarea.form-control:focus {
 .filter-toggle-input:checked + .filter-toggle-label .filter-toggle-slider::before {
   transform: translateX(14px);
   background: #ffffff;
-}
-
-.filter-toggle-input:checked + .filter-toggle-label .filter-toggle-text::before {
-  content: "Enabled";
-}
-
-.filter-toggle-input:not(:checked) + .filter-toggle-label .filter-toggle-text::before {
-  content: "Disabled";
 }
 
 .filter-toggle-input:focus-visible + .filter-toggle-label .filter-toggle-slider {
@@ -4518,12 +4142,6 @@ textarea.form-control:focus {
   margin-top: 0.5rem;
 }
 
-.about-page-divider {
-  margin: 1.25rem 0;
-  border-color: var(--glass-border-subtle);
-  opacity: 1;
-}
-
 /* Light theme: secondary buttons */
 [data-theme="light"] .theme-switcher-btn,
 [data-theme="light"] .glass-btn-secondary,
@@ -4540,42 +4158,8 @@ textarea.form-control:focus {
 }
 
 /* Card edit button – light theme */
-[data-theme="light"] .card-edit-btn {
-  background: rgba(118, 118, 128, 0.12) !important;
-  border-color: transparent !important;
-}
-
-[data-theme="light"] .card-edit-btn:hover,
-[data-theme="light"] .card-edit-btn:focus {
-  background: rgba(118, 118, 128, 0.18) !important;
-  border-color: transparent !important;
-}
 
 /* Status badge next to card edit button – smaller, no border */
-.card-status-badge {
-  font-size: 0.6rem;
-  font-weight: 500;
-  padding: 0.15rem 0.35rem;
-  background: var(--glass-bg-subtle);
-  border: none;
-  color: var(--text-secondary);
-}
-
-.card-status-badge--avoid {
-  background: var(--danger-glass);
-  color: var(--danger);
-}
-
-.card-status-badge--watch {
-  background: var(--accent-glass);
-  color: var(--accent-fg);
-}
-
-.card-status-badge--own,
-.card-status-badge--hold {
-  background: var(--success-glass);
-  color: var(--success);
-}
 
 /* Theme dropdown – taskboard-style glass */
 .theme-dropdown {
@@ -5132,29 +4716,8 @@ nav[aria-busy="true"][aria-label="Results pages"] .pagination-page-label {
 /* (primary/secondary badges follow --accent-glass / --accent-text, which the dark theme redefines.) */
 
 /* Result card: AI Rating and Score labels – smaller, no border */
-.result-card-badge,
-button.result-card-badge {
-  font-size: 0.625rem !important;
-  font-weight: 600 !important;
-  line-height: 1.35 !important;
-  padding: 0.15rem 0.35rem !important;
-  border: none !important;
-  box-shadow: none !important;
-}
 
 /* "View trends" button – taskboard-style accent chip */
-.view-trends-btn {
-  background: var(--accent-glass);
-  color: var(--accent-fg) !important;
-  border-radius: 999px;
-  padding-inline: 0.9rem;
-}
-
-.view-trends-btn:hover,
-.view-trends-btn:focus-visible {
-  background: var(--accent-hover);
-  color: #ffffff !important;
-}
 
 /* Links */
 a {
@@ -5552,79 +5115,10 @@ a:hover {
 }
 
 /* ─── Glass pill (ported from taskboard.work for the /settings theme picker) ─── */
-.glass-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 10px 24px;
-  background: var(--glass-bg);
-  backdrop-filter: blur(16px) saturate(160%);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
-  border: 1px solid var(--glass-border);
-  border-radius: 999px;
-  font-size: 1rem;
-  font-weight: 500;
-  color: var(--text-on-glass);
-  box-shadow: var(--glass-shadow);
-}
-
-.glass-pill-button {
-  border: 1px solid var(--glass-border);
-  cursor: pointer;
-  gap: 8px;
-  text-decoration: none;
-  background: var(--glass-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  color: var(--text-primary);
-  box-shadow: none;
-  transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
-}
-
-.glass-pill-button:hover:not(:disabled) {
-  background: var(--glass-bg-strong);
-  transform: translateY(-1px);
-  box-shadow: none;
-}
 
 /* Settings background option tiles */
-.bg-option-tile {
-  border-radius: 999px;
-  border: 1px solid var(--glass-border);
-  padding: 10px 16px;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  background-size: 140% 140%;
-  background-position: center;
-}
-
-.bg-option-tile-active {
-  box-shadow: 0 0 0 2px var(--accent-glass);
-}
-
-.bg-option-swatch {
-  width: 28px;
-  height: 28px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  flex-shrink: 0;
-}
 
 /* Keep every background option tile the same height (long descriptions used to grow only some pills). */
-.bg-option-tile-body {
-  flex: 1;
-  min-width: 0;
-}
-
-.bg-option-tile-desc {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
-  /* Two lines at ~Bootstrap .small scale (matches glass-subheading + small) */
-  min-height: 2.75em;
-}
 
 /* Non-modal login page: glass-style form inputs to match the panel */
 .glass-panel .form-control {
@@ -5668,12 +5162,6 @@ a:hover {
 }
 
 /* Navbar text buttons (icon + label) */
-.navbar-text-btn {
-  display: inline-flex !important;
-  align-items: center;
-  gap: 0.3rem;
-  white-space: nowrap;
-}
 
 .navbar-btn-label {
   font-size: 0.8125rem;
@@ -5846,9 +5334,6 @@ a:hover {
 }
 
 /* Monthly balances – comfortable card insets, compact numeric columns */
-.monthly-balances-card .monthly-balances-card-body {
-  padding: 1.5rem 1.6rem 1.65rem;
-}
 
 /* Page title: transparent row, just the heading text */
 .monthly-balances-page-heading.card.glass-card {
@@ -5914,7 +5399,6 @@ a:hover {
 .about-page-header .about-page__title {
   margin-bottom: 0;
 }
-
 
 /* Sector assessments page */
 .sector-assessments-page {
@@ -6704,9 +6188,7 @@ a:hover {
 }
 
 @media (min-width: 768px) {
-  .monthly-balances-card .monthly-balances-card-body {
-    padding: 1.65rem 1.85rem 1.85rem;
-  }
+  
 
   .monthly-balances-action-panel .accordion-body {
     padding: 1.35rem 1.55rem 1.55rem;
@@ -7166,27 +6648,6 @@ a:hover {
   border-radius: 4px;
 }
 
-.monthly-balances-meta-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.18rem;
-  max-width: 100%;
-}
-
-.monthly-balances-meta-badge {
-  font-size: 0.58rem !important;
-  font-weight: 600 !important;
-  line-height: 1.15 !important;
-  padding: 0.1rem 0.28rem !important;
-  border-radius: 999px !important;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .monthly-balances-net-cell {
   font-size: 0.74rem;
   line-height: 1.25;
@@ -7275,17 +6736,6 @@ a:hover {
 
 .monthly-balances-cell-input.monthly-balances-cell-input--below-prior {
   color: var(--danger) !important;
-}
-
-.monthly-balances-remove-btn {
-  font-size: 0.72rem;
-  line-height: 1;
-  text-decoration: none !important;
-  opacity: 0.85;
-}
-
-.monthly-balances-remove-btn:hover {
-  opacity: 1;
 }
 
 [data-theme="light"] .monthly-balances-table {
@@ -8694,8 +8144,6 @@ a:hover {
   text-align: left;
 }
 
-
-
 /* White text on the dark theme for selected/tinted accent pills: the portfolio
    status pill, the Buy/Sell price-target pills on stock cards, and the
    Monthly Balances view toggle. Only the text colour changes; the tinted
@@ -8717,13 +8165,11 @@ a:hover {
   }
 }
 
-/* Same rule for the Monthly Balances action tabs and "more" button, the open
-   Edit trigger (when it isn't status-coloured) and the "View trends" chip.
-   !important on the chip because its base colour is !important. */
+/* Same rule for the Monthly Balances action tabs and "more" button and the open
+   Edit trigger (when it isn't status-coloured). */
 [data-theme="dark"] .monthly-balances-action-btn--active,
 [data-theme="dark"] .monthly-balances-action-btn--active:hover,
 [data-theme="dark"] .monthly-balances-data-more-btn[aria-expanded="true"],
-[data-theme="dark"] .view-trends-btn,
 [data-theme="dark"] button.stock-card__user-pill-trigger[aria-expanded="true"]:not([class*="stock-card__user-pill--"]) {
   color: #ffffff !important;
 }
@@ -8732,7 +8178,6 @@ a:hover {
   :root:not([data-theme="light"]) .monthly-balances-action-btn--active,
   :root:not([data-theme="light"]) .monthly-balances-action-btn--active:hover,
   :root:not([data-theme="light"]) .monthly-balances-data-more-btn[aria-expanded="true"],
-  :root:not([data-theme="light"]) .view-trends-btn,
   :root:not([data-theme="light"]) button.stock-card__user-pill-trigger[aria-expanded="true"]:not([class*="stock-card__user-pill--"]) {
     color: #ffffff !important;
   }
@@ -8771,7 +8216,6 @@ input[type="radio"] {
 .stock-card .stock-card__inner-accordion .stock-card__inner-accordion-btn:not(.collapsed) {
   background: transparent !important;
 }
-
 
 /* ==========================================================================
    Card label row (rating, score, price-trend flags, price target, labels)
@@ -8944,7 +8388,6 @@ article.stock-card .stock-card__price-flags .stock-card__price-trend-pill--momen
     color: #6fa8ff !important;
   }
 }
-
 
 /* Keyboard focus for the accordion headers. The Filters header (and the card
    accordions) had `outline: none !important` with no replacement, so tabbing to
