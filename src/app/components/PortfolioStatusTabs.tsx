@@ -148,6 +148,7 @@ export default function PortfolioStatusTabs() {
     // Wait for the hydrated render so the remembered status is the first (and
     // only) one fetched, rather than flashing the default status first.
     if (isClient) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: the loading flag is set before the async request it guards; deriving it from keyed request state is a larger refactor
       setLoading(true);
       fetch(
         `/api/user-stocks-by-status?status=${encodeURIComponent(activeStatus)}&full=1`

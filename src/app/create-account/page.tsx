@@ -20,6 +20,7 @@ export default function CreateAccountPage() {
   useEffect(() => {
     if (typeof window !== "undefined") {
       const stored = localStorage.getItem(STORAGE_KEY);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: initialises state from localStorage, which is unavailable during SSR/hydration
       if (stored) setEmail(stored);
     }
   }, []);

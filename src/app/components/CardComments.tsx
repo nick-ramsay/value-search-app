@@ -1,5 +1,6 @@
 "use client";
 
+import { useIsClient } from "@/lib/local-time";
 import { fetchUserStockData } from "@/lib/user-stock-data-client";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -70,7 +71,7 @@ export default function CardNotes({
   const [newText, setNewText] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [expanded, setExpanded] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useIsClient();
 
   // Delete confirmation modal state
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
@@ -78,8 +79,6 @@ export default function CardNotes({
   const confirmInputRef = useRef<HTMLInputElement>(null);
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-
-  useEffect(() => { setMounted(true); }, []);
 
   useEffect(() => {
     const el = document.getElementById(collapseId);
@@ -105,7 +104,6 @@ export default function CardNotes({
   // Focus the confirm input whenever the modal opens
   useEffect(() => {
     if (pendingDeleteId) {
-      setConfirmText("");
       // Small delay so the portal has rendered
       const t = setTimeout(() => confirmInputRef.current?.focus(), 60);
       return () => clearTimeout(t);
@@ -145,7 +143,10 @@ export default function CardNotes({
     e.target.style.height = `${e.target.scrollHeight}px`;
   };
 
-  const openDeleteModal = (id: string) => setPendingDeleteId(id);
+  const openDeleteModal = (id: string) => {
+    setConfirmText("");
+    setPendingDeleteId(id);
+  };
 
   const closeDeleteModal = () => {
     setPendingDeleteId(null);

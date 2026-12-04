@@ -40,7 +40,6 @@ export default function SearchBar({
   const [isSelectedMatch, setIsSelectedMatch] = useState(false);
   // -1 = nothing highlighted (arrow-key/hover position within the open
   // suggestions dropdown; Enter selects this item when one is highlighted).
-  const [highlightedIndex, setHighlightedIndex] = useState(-1);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const trimmedQuery = query.trim();
@@ -51,14 +50,25 @@ export default function SearchBar({
     [suggestions],
   );
 
-  // Keep the highlight in range (and cleared once the dropdown has nothing
-  // to highlight) whenever the suggestion list itself changes.
-  useEffect(() => {
-    setHighlightedIndex(-1);
-  }, [filteredSuggestions]);
+  // The highlight belongs to a specific suggestion list: when the list changes
+  // it resets to "nothing highlighted" (derived during render, not via an effect).
+  const [highlight, setHighlight] = useState<{ list: unknown; index: number }>({
+    list: null,
+    index: -1,
+  });
+  const highlightedIndex = highlight.list === filteredSuggestions ? highlight.index : -1;
+  const setHighlightedIndex = (next: number | ((current: number) => number)) =>
+    setHighlight((prev) => {
+      const current = prev.list === filteredSuggestions ? prev.index : -1;
+      return {
+        list: filteredSuggestions,
+        index: typeof next === "function" ? next(current) : next,
+      };
+    });
 
   useEffect(() => {
     if (!hasQuery || isSelectedMatch) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: syncs state from an external source (props/DOM/browser) when it changes
       setSuggestions([]);
       setIsOpen(false);
       return;
