@@ -1,5 +1,6 @@
 "use client";
 
+import { countryLabel } from "@/lib/country";
 import { Fragment, useState, useCallback, useRef, useId } from "react";
 import { useSession } from "next-auth/react";
 import { getRatingBadgeClass, toTitleCase } from "@/lib/ai-rating-display";
@@ -146,7 +147,7 @@ function AssessmentDataPanel({
     [
       data.industry && { key: "Industry", raw: data.industry },
       data.sector   && { key: "Sector",   raw: data.sector   },
-      data.country  && { key: "Country",  raw: data.country  },
+      data.country  && { key: "Country",  raw: countryLabel(data.country) },
     ] as (DataRow | false)[]
   ).filter((r): r is DataRow => Boolean(r));
 
@@ -190,7 +191,7 @@ function AssessmentDataPanel({
               {data.country && (
                 <span className="research-context-tag">
                   <i className="bi bi-geo-alt research-context-tag__icon" aria-hidden />
-                  {data.country}
+                  {countryLabel(data.country)}
                 </span>
               )}
             </div>
@@ -421,7 +422,7 @@ export default function StockResultCard({
             [
               item.industry && { icon: "bi-building", label: "Industry", text: item.industry },
               item.sector && { icon: "bi-diagram-3", label: "Sector", text: item.sector },
-              item.country && { icon: "bi-geo-alt", label: "Country", text: item.country },
+              item.country && { icon: "bi-geo-alt", label: "Country", text: countryLabel(item.country) },
             ] as ({ icon: string; label: string; text: string } | false | undefined)[]
           ).filter((m): m is { icon: string; label: string; text: string } => Boolean(m));
 

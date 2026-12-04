@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { countryLabel } from "@/lib/country";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 
@@ -279,7 +280,7 @@ export default async function UndervaluedPicksPage() {
                                       : undefined
                                   }
                                 >
-                                  <i className="bi bi-geo-alt" aria-hidden /> {pick.country}
+                                  <i className="bi bi-geo-alt" aria-hidden /> {countryLabel(pick.country)}
                                 </span>
                               )}
                               {/* Warnings only — a clean pick stays uncluttered. */}

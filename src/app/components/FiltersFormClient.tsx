@@ -7,6 +7,7 @@ import MultiSelectDropdown from "./MultiSelectDropdown";
 import InfoTooltip from "./InfoTooltip";
 import { availableIndustriesForSectors, pruneIndustriesForSectors } from "@/lib/sectorIndustryFilter";
 import { AI_RATING_OPTIONS } from "@/lib/ai-rating-display";
+import { countryLabel } from "@/lib/country";
 
 type Props = {
   industries: string[];
@@ -48,6 +49,8 @@ export default function FiltersFormClient({
   symbols,
 }: Props) {
   const router = useRouter();
+  // FMP stores ISO codes; list them by their display name.
+  const countryOptions = [...countries].sort((a, b) => countryLabel(a).localeCompare(countryLabel(b)));
   const { isPending, startTransition } = useHomeNavigation();
 
   const buildHref = (overrides: {
@@ -236,7 +239,8 @@ export default function FiltersFormClient({
           id="country"
           label="Country"
           placeholderAll="All countries"
-          options={countries}
+          options={countryOptions}
+          optionLabel={countryLabel}
           selected={selectedCountries}
           onCommit={handleCommitCountries}
           disabled={isPending}

@@ -19,6 +19,8 @@ type MultiSelectDropdownProps = {
   disabled?: boolean;
   emptyMessage?: string;
   searchPlaceholder?: string;
+  /** Display text for an option value (default: the value itself). Search matches the label. */
+  optionLabel?: (value: string) => string;
 };
 
 /**
@@ -43,6 +45,7 @@ export default function MultiSelectDropdown({
   disabled = false,
   emptyMessage = "No options available",
   searchPlaceholder = "Search…",
+  optionLabel = (value: string) => value,
 }: MultiSelectDropdownProps) {
   const [draft, setDraft] = useState<string[]>(selected);
   const [query, setQuery] = useState("");
@@ -116,7 +119,8 @@ export default function MultiSelectDropdown({
   const filteredOptions = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return options;
-    return options.filter((option) => option.toLowerCase().includes(q));
+    return options.filter((option) => optionLabel(option).toLowerCase().includes(q) || option.toLowerCase().includes(q));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [options, query]);
 
   // Trigger label reflects the committed selection (what's actually
@@ -125,7 +129,7 @@ export default function MultiSelectDropdown({
     selected.length === 0
       ? placeholderAll
       : selected.length === 1
-        ? selected[0]
+        ? optionLabel(selected[0])
         : `${selected.length} selected`;
 
   return (
@@ -188,7 +192,7 @@ export default function MultiSelectDropdown({
                     onChange={() => toggleDraftValue(option)}
                     disabled={disabled}
                   />
-                  <span className="multi-select-dropdown__option-text">{option}</span>
+                  <span className="multi-select-dropdown__option-text">{optionLabel(option)}</span>
                 </label>
               );
             })}

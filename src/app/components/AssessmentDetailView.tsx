@@ -1,5 +1,6 @@
 "use client";
 
+import { countryLabel } from "@/lib/country";
 import { useState } from "react";
 import {
   ASSESSMENT_GROUP_TITLES,
@@ -40,7 +41,7 @@ function collectGroupedFields(
 
   if (data.industry) add("context", "industry", data.industry);
   if (data.sector) add("context", "sector", data.sector);
-  if (data.country) add("context", "country", data.country);
+  if (data.country) add("context", "country", countryLabel(data.country));
   if (data.investmentDescription) {
     add("context", "investmentDescription", data.investmentDescription);
   }
