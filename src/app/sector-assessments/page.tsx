@@ -18,21 +18,20 @@ type SectorIndustryAssessment = {
   lastUpdated: string | null;
 };
 
+// The pills list the sectors that actually have an assessment. (stock-ai-sectors
+// is the home page's filter list and also holds ETF asset classes, which would
+// render as pills that always show zero results.)
 const getSectors = cache(async (): Promise<string[]> => {
   const client = await clientPromise;
   const dbName = process.env.MONGODB_DB;
   if (!dbName) throw new Error("Missing MONGODB_DB in environment.");
 
   const db = client.db(dbName);
-  const docs = (await db
-    .collection("stock-ai-sectors")
-    .find({})
-    .sort({ value: 1 })
-    .toArray()) as { value?: string }[];
+  const sectors = (await db.collection(COLLECTION).distinct("sector")) as unknown[];
 
-  return docs
-    .map((d) => d.value)
-    .filter((v): v is string => typeof v === "string");
+  return sectors
+    .filter((v): v is string => typeof v === "string" && v.trim().length > 0)
+    .sort((a, b) => a.localeCompare(b));
 });
 
 async function getAssessments(sector?: string): Promise<SectorIndustryAssessment[]> {
