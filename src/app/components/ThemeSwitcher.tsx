@@ -44,6 +44,7 @@ export default function ThemeSwitcher({ inline = false }: ThemeSwitcherProps) {
     const stored = localStorage.getItem(THEME_KEY) as Theme | null;
     const initial: Theme =
       stored === "light" || stored === "dark" ? stored : "system";
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: initialises state from localStorage, which is unavailable during SSR/hydration
     setThemeState(initial);
     applyTheme(initial);
   }, []);

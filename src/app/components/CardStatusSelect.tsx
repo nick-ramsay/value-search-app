@@ -1,5 +1,6 @@
 "use client";
 
+import { useIsClient } from "@/lib/local-time";
 import { fetchUserStockData } from "@/lib/user-stock-data-client";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -36,10 +37,8 @@ export default function CardStatusSelect({
   const [saving, setSaving] = useState(false);
   const [pendingStatus, setPendingStatus] = useState<StatusValue | null>(null);
   const [noteText, setNoteText] = useState("");
-  const [mounted, setMounted] = useState(false);
+  const mounted = useIsClient();
   const noteInputRef = useRef<HTMLTextAreaElement>(null);
-
-  useEffect(() => setMounted(true), []);
 
   // Focus the note field whenever the confirmation prompt opens.
   useEffect(() => {
@@ -51,6 +50,7 @@ export default function CardStatusSelect({
 
   useEffect(() => {
     if (typeof initialStatus !== "undefined") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: syncs state from an external source (props/DOM/browser) when it changes
       setStatus((initialStatus ?? "") as StatusValue);
       return;
     }

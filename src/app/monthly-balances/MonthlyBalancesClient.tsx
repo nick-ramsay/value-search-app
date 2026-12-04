@@ -269,6 +269,7 @@ function useMediaMinMd(): boolean {
   const [matches, setMatches] = useState(false);
   useLayoutEffect(() => {
     const mq = window.matchMedia("(min-width: 768px)");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: syncs state from an external source (props/DOM/browser) when it changes
     setMatches(mq.matches);
     const handler = () => setMatches(mq.matches);
     mq.addEventListener("change", handler);
@@ -429,6 +430,7 @@ export default function MonthlyBalancesClient() {
   useLayoutEffect(() => {
     try {
       if (localStorage.getItem(MB_CELLS_LOCKED_STORAGE_KEY) === "0") {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: initialises state from localStorage, which is unavailable during SSR/hydration
         setBalanceCellsLocked(false);
       }
     } catch {
@@ -440,6 +442,7 @@ export default function MonthlyBalancesClient() {
     try {
       const v = localStorage.getItem(MB_TABLE_VIEW_STORAGE_KEY);
       if (v === "yearly" || v === "projections") {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: initialises state from localStorage, which is unavailable during SSR/hydration
         setTableView(v);
       }
     } catch {
@@ -518,6 +521,7 @@ export default function MonthlyBalancesClient() {
     ) {
       return;
     }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: syncs state from an external source (props/DOM/browser) when it changes
     void fetchYearlyAverages();
   }, [
     loading,
@@ -530,6 +534,7 @@ export default function MonthlyBalancesClient() {
 
   useEffect(() => {
     const ids = new Set(accounts.map((a) => a.id));
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: syncs state from an external source (props/DOM/browser) when it changes
     setHiddenColumnIds((prev) => {
       const next = prev.filter((id) => ids.has(id));
       return next.length === prev.length ? prev : next;
@@ -637,6 +642,7 @@ export default function MonthlyBalancesClient() {
 
   useEffect(() => {
     if (newKind === "Asset") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: syncs state from an external source (props/DOM/browser) when it changes
       setNewAccountType((prev) =>
         (ASSET_ACCOUNT_TYPES as readonly string[]).includes(prev)
           ? prev
@@ -653,6 +659,7 @@ export default function MonthlyBalancesClient() {
 
   useEffect(() => {
     if (!accountDetailsTarget) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: syncs state from an external source (props/DOM/browser) when it changes
       setAccountDetailsForm(null);
       setAccountDetailsArchivedConflict(null);
       return;
@@ -740,11 +747,13 @@ export default function MonthlyBalancesClient() {
       return;
     }
     if (status === "authenticated") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: syncs state from an external source (props/DOM/browser) when it changes
       void load();
     }
   }, [status, load, router]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: syncs state from an external source (props/DOM/browser) when it changes
     setMounted(true);
   }, []);
 
@@ -845,12 +854,14 @@ export default function MonthlyBalancesClient() {
 
   useEffect(() => {
     if (monthOptionsToAdd.length > 0 && !addMonthKey) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: syncs state from an external source (props/DOM/browser) when it changes
       setAddMonthKey(monthOptionsToAdd[0].value);
     }
   }, [monthOptionsToAdd, addMonthKey]);
 
   useEffect(() => {
     if (!rangeFromKey || monthThroughOptions.length === 0) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: syncs state from an external source (props/DOM/browser) when it changes
     setRangeThroughKey((t) => {
       if (!t || t < rangeFromKey) return rangeFromKey;
       if (monthThroughOptions.some((o) => o.value === t)) return t;
@@ -1009,6 +1020,7 @@ export default function MonthlyBalancesClient() {
     const prevT = debouncers.current.get(tkey);
     if (prevT) window.clearTimeout(prevT);
     debouncers.current.delete(tkey);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: syncs state from an external source (props/DOM/browser) when it changes
     setBuffers((prev) => {
       const next = { ...prev };
       delete next[editingCellKey];

@@ -1,5 +1,6 @@
 "use client";
 
+import { useIsClient } from "@/lib/local-time";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -115,15 +116,13 @@ export default function ThesisClient() {
   const [direction, setDirection] = useState<ThesisDirection>("interested");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useIsClient();
   const [togglingId, setTogglingId] = useState<string | null>(null);
 
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [confirmText, setConfirmText] = useState("");
   const confirmInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-
-  useEffect(() => setMounted(true), []);
 
   const load = useCallback(() => {
     fetch("/api/thesis")
@@ -139,7 +138,6 @@ export default function ThesisClient() {
 
   useEffect(() => {
     if (pendingDeleteId) {
-      setConfirmText("");
       const t = setTimeout(() => confirmInputRef.current?.focus(), 60);
       return () => clearTimeout(t);
     }
@@ -194,7 +192,10 @@ export default function ThesisClient() {
       .finally(() => setTogglingId(null));
   };
 
-  const openDeleteModal = (id: string) => setPendingDeleteId(id);
+  const openDeleteModal = (id: string) => {
+    setConfirmText("");
+    setPendingDeleteId(id);
+  };
   const closeDeleteModal = () => {
     setPendingDeleteId(null);
     setConfirmText("");

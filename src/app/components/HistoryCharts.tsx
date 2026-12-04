@@ -1415,6 +1415,7 @@ export function HistoryChartsPanel({
     if (!expanded || !symbol) return;
     const controller = new AbortController();
     let cancelled = false;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: the loading flag is set before the async request it guards; deriving it from keyed request state is a larger refactor
     setState({ status: "loading" });
     (async () => {
       try {

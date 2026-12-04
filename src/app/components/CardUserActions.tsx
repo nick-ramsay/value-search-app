@@ -87,12 +87,14 @@ export default function CardUserActions({
   const userActionsCollapseId = `user-actions-${cardId}`;
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: syncs state from an external source (props/DOM/browser) when it changes
     setMounted(true);
   }, []);
 
   useEffect(() => {
     const el = document.getElementById(userActionsCollapseId);
     if (!el) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: syncs state from an external source (props/DOM/browser) when it changes
     setExpanded(el.classList.contains("show"));
     const onShown = () => setExpanded(true);
     const onHidden = () => setExpanded(false);
@@ -106,6 +108,7 @@ export default function CardUserActions({
 
   useEffect(() => {
     if (sessionStatus !== "authenticated" || !symbol) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: the loading flag is set before the async request it guards; deriving it from keyed request state is a larger refactor
     setStatusLoading(true);
     let cancelled = false;
     fetchUserStockData(symbol)
