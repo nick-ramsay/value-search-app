@@ -1,7 +1,7 @@
 /**
  * The valuesearch.app mark: a magnifying glass over rising bars. Inline SVG
  * drawn in `--logo-mark` so it follows the light/dark theme (a deeper
- * mahogany on light, a lighter tint on dark) with a transparent background.
+ * forest green on light, sand on dark) with a transparent background.
  * Keep the geometry in sync with public/logo.svg and src/app/icon.svg.
  */
 export default function BrandLogo({ size = 28, className }: { size?: number; className?: string }) {

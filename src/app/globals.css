@@ -1,6 +1,6 @@
 /* ============================================
    Design system — two themes: a standard LIGHT and a standard DARK.
-   Warm sand / charcoal surfaces, hairline borders and a single mahogany
+   Warm sand / charcoal surfaces, hairline borders and a single forest-green
    accent: a calm, flat look. No per-user background presets.
    The token names below (--glass-*, --accent, --text-*, --bg-*) are what
    every component reads; change a theme here and the whole app follows.
@@ -12,11 +12,11 @@
      Flat, warm and opaque. These keep the old "glass" token NAMES so every
      component that reads them keeps working, but the values are now solid
      colours with hairline borders and barely-there shadows (no blur). */
-  --glass-bg: #fffdf9;
-  --glass-bg-strong: #fffdf9;
-  --glass-bg-subtle: #efebe2;
-  --glass-border: rgba(54, 44, 30, 0.14);
-  --glass-border-subtle: rgba(54, 44, 30, 0.09);
+  --glass-bg: #fffdf6;
+  --glass-bg-strong: #fffdf6;
+  --glass-bg-subtle: #ece6d3;
+  --glass-border: rgba(41, 51, 24, 0.14);
+  --glass-border-subtle: rgba(41, 51, 24, 0.09);
   --glass-shadow: 0 1px 2px rgba(40, 30, 15, 0.04), 0 2px 10px rgba(40, 30, 15, 0.04);
   --glass-shadow-lg: 0 8px 28px rgba(40, 30, 15, 0.09);
   --glass-shadow-floating: 0 12px 36px rgba(40, 30, 15, 0.12), 0 2px 6px rgba(40, 30, 15, 0.05);
@@ -24,60 +24,60 @@
   --glass-blur-strong: 0px;
   --glass-blur-stronger: 0px;
   --glass-highlight: rgba(255, 255, 255, 0.9);
-  --skeleton-base: rgba(54, 44, 30, 0.07);
+  --skeleton-base: rgba(41, 51, 24, 0.07);
   --skeleton-sheen: rgba(255, 255, 255, 0.85);
 
   /* Typography — the app's own system sans (headings keep their monospace). */
   --font-sans: ui-sans-serif, system-ui, sans-serif, 'Segoe UI', Roboto, sans-serif;
 
-  /* Accent — mahogany. Color-coded labels (BUY/SELL badges, value score,
+  /* Accent — forest green. Color-coded labels (BUY/SELL badges, value score,
      price-trend pills, speculative-risk flags) do NOT use this token — they're
      independently colored (.badge.bg-success/bg-danger/bg-warning etc.). */
-  --accent: #8d3f43;
-  --accent-hover: #793437;
-  --accent-glass: rgba(141, 63, 67, 0.12);
-  --accent-soft: rgba(141, 63, 67, 0.12);
-  /* Accent as TEXT on a light surface (the base clay is too light for small text). */
-  --accent-text: #7d3639;
-  --logo-mark: #8d3f43;
+  --accent: #293318;
+  --accent-hover: #1c2410;
+  --accent-glass: rgba(41, 51, 24, 0.12);
+  --accent-soft: rgba(41, 51, 24, 0.12);
+  /* Accent as TEXT on a light surface (kept dark enough for small text). */
+  --accent-text: #293318;
+  --logo-mark: #293318;
   --accent-fg: var(--accent);
   --accent-fg-hover: var(--accent-hover);
-  /* Text/icon colour ON a solid accent fill: white on both themes' mahogany fills. */
+  /* Text/icon colour ON a solid accent fill: white on both themes' accent fills. */
   --on-accent: #ffffff;
 
   /* Unified text-input focus highlight — soft accent ring. */
   --input-focus-border: var(--accent);
-  --input-focus-ring: 0 0 0 3px var(--accent-glass);
+  --input-focus-ring: 0 0 0 3px rgba(224, 188, 36, 0.5);
   --input-focus-border-danger: var(--danger-clear);
   --input-focus-ring-danger: 0 0 0 3px var(--danger-glass);
 
   /* Inputs are white on the ivory page with a clear hairline border. */
-  --input-bg: #fffdf9;
-  --input-border: rgba(54, 44, 30, 0.24);
+  --input-bg: #fffdf6;
+  --input-border: rgba(41, 51, 24, 0.24);
 
   /* Semantic */
   --danger: #c4202c;
   --danger-glass: rgba(196, 32, 44, 0.11);
   --danger-soft: rgba(196, 32, 44, 0.11);
   --danger-clear: #c4202c;
-  --success: #0d7a42;
-  --success-glass: rgba(13, 122, 66, 0.12);
+  --success: #0b7a5c;
+  --success-glass: rgba(11, 122, 92, 0.12);
 
   /* Text — warm near-black on ivory. */
-  --text-primary: #1f1c17;
-  --text-secondary: #625c51;
-  --text-tertiary: #706a5d;
-  --text-on-glass: #1f1c17;
+  --text-primary: #1c1a16;
+  --text-secondary: #55543f;
+  --text-tertiary: #67664f;
+  --text-on-glass: #1c1a16;
 
   /* Page background — one flat ivory (all three stops equal, so the gradient
      rules below render as a solid colour). */
-  --bg-start: #f5f2ec;
-  --bg-mid: #f5f2ec;
-  --bg-end: #f5f2ec;
+  --bg-start: #f6f3e6;
+  --bg-mid: #f6f3e6;
+  --bg-end: #f6f3e6;
 
   /* Dropdown */
-  --dropdown-bg: #fffdf9;
-  --dropdown-border: rgba(54, 44, 30, 0.14);
+  --dropdown-bg: #fffdf6;
+  --dropdown-border: rgba(41, 51, 24, 0.14);
 
   /* Motion */
   --transition-fast: 0.18s ease;
@@ -91,11 +91,11 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     /* ── Surfaces ── warm charcoal, flat and opaque (see the light theme). */
-    --glass-bg: #2b2824;
-    --glass-bg-strong: #35312c;
-    --glass-bg-subtle: #26231f;
-    --glass-border: rgba(255, 240, 220, 0.11);
-    --glass-border-subtle: rgba(255, 240, 220, 0.07);
+    --glass-bg: #22281a;
+    --glass-bg-strong: #2b3221;
+    --glass-bg-subtle: #1c2115;
+    --glass-border: rgba(234, 223, 206, 0.11);
+    --glass-border-subtle: rgba(234, 223, 206, 0.07);
     --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 10px rgba(0, 0, 0, 0.22);
     --glass-shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.4);
     --glass-shadow-floating: 0 12px 36px rgba(0, 0, 0, 0.5);
@@ -103,54 +103,54 @@
     --skeleton-base: rgba(255, 255, 255, 0.08);
     --skeleton-sheen: rgba(255, 255, 255, 0.2);
 
-    --accent: #a04b4f;
-    --accent-hover: #944246;
-    --accent-glass: rgba(220, 168, 171, 0.2);
-    --accent-soft: rgba(220, 168, 171, 0.2);
-    --accent-text: #dca8ab;
-    --logo-mark: #ece3da;
+    --accent: #56722f;
+    --accent-hover: #4a6428;
+    --accent-glass: rgba(167, 178, 56, 0.16);
+    --accent-soft: rgba(167, 178, 56, 0.16);
+    --accent-text: #bfca5a;
+    --logo-mark: #eadfce;
     --accent-fg: var(--accent-text);
-    --accent-fg-hover: #e8bfc1;
+    --accent-fg-hover: #d6df86;
   --on-accent: #ffffff;
 
-    --input-focus-border: var(--accent);
-    --input-focus-ring: 0 0 0 3px var(--accent-glass);
+    --input-focus-border: var(--accent-text);
+    --input-focus-ring: 0 0 0 3px rgba(224, 188, 36, 0.5);
     --input-focus-border-danger: var(--danger-clear);
     --input-focus-ring-danger: 0 0 0 3px var(--danger-glass);
 
     /* A step lighter than the card surface so a field reads as a field. */
-    --input-bg: #35312c;
-    --input-border: rgba(255, 240, 220, 0.17);
+    --input-bg: #2b3221;
+    --input-border: rgba(234, 223, 206, 0.17);
 
     --danger: #f47e76;
     --danger-glass: rgba(244, 126, 118, 0.2);
     --danger-soft: rgba(244, 126, 118, 0.2);
     --danger-clear: #f47e76;
-    --success: #4ec786;
-    --success-glass: rgba(78, 199, 134, 0.2);
+    --success: #5fd0a6;
+    --success-glass: rgba(95, 208, 166, 0.2);
 
-    --text-primary: #efeae0;
-    --text-secondary: #bdb6a8;
-    --text-tertiary: #9a9386;
-    --text-on-glass: #f6f1e8;
+    --text-primary: #eadfce;
+    --text-secondary: #bdb7a3;
+    --text-tertiary: #a29c88;
+    --text-on-glass: #f3ead9;
 
-    --bg-start: #211f1c;
-    --bg-mid: #211f1c;
-    --bg-end: #211f1c;
+    --bg-start: #181c12;
+    --bg-mid: #181c12;
+    --bg-end: #181c12;
 
-    --dropdown-bg: #2b2824;
-    --dropdown-border: rgba(255, 240, 220, 0.11);
+    --dropdown-bg: #22281a;
+    --dropdown-border: rgba(234, 223, 206, 0.11);
   }
 }
 
 /* Dark: explicitly chosen */
 [data-theme="dark"] {
   /* ── Surfaces ── warm charcoal, flat and opaque (see the light theme). */
-  --glass-bg: #2b2824;
-  --glass-bg-strong: #35312c;
-  --glass-bg-subtle: #26231f;
-  --glass-border: rgba(255, 240, 220, 0.11);
-  --glass-border-subtle: rgba(255, 240, 220, 0.07);
+  --glass-bg: #22281a;
+  --glass-bg-strong: #2b3221;
+  --glass-bg-subtle: #1c2115;
+  --glass-border: rgba(234, 223, 206, 0.11);
+  --glass-border-subtle: rgba(234, 223, 206, 0.07);
   --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 10px rgba(0, 0, 0, 0.22);
   --glass-shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.4);
   --glass-shadow-floating: 0 12px 36px rgba(0, 0, 0, 0.5);
@@ -158,43 +158,43 @@
   --skeleton-base: rgba(255, 255, 255, 0.08);
   --skeleton-sheen: rgba(255, 255, 255, 0.2);
 
-  --accent: #a04b4f;
-  --accent-hover: #944246;
-  --accent-glass: rgba(220, 168, 171, 0.2);
-  --accent-soft: rgba(220, 168, 171, 0.2);
-  --accent-text: #dca8ab;
-  --logo-mark: #ece3da;
+  --accent: #56722f;
+  --accent-hover: #4a6428;
+  --accent-glass: rgba(167, 178, 56, 0.16);
+  --accent-soft: rgba(167, 178, 56, 0.16);
+  --accent-text: #bfca5a;
+  --logo-mark: #eadfce;
   --accent-fg: var(--accent-text);
-  --accent-fg-hover: #e8bfc1;
+  --accent-fg-hover: #d6df86;
   --on-accent: #ffffff;
 
-  --input-focus-border: var(--accent);
-  --input-focus-ring: 0 0 0 3px var(--accent-glass);
+  --input-focus-border: var(--accent-text);
+  --input-focus-ring: 0 0 0 3px rgba(224, 188, 36, 0.5);
   --input-focus-border-danger: var(--danger-clear);
   --input-focus-ring-danger: 0 0 0 3px var(--danger-glass);
 
   /* A step lighter than the card surface so a field reads as a field. */
-  --input-bg: #35312c;
-  --input-border: rgba(255, 240, 220, 0.17);
+  --input-bg: #2b3221;
+  --input-border: rgba(234, 223, 206, 0.17);
 
   --danger: #f47e76;
   --danger-glass: rgba(244, 126, 118, 0.2);
   --danger-soft: rgba(244, 126, 118, 0.2);
   --danger-clear: #f47e76;
-  --success: #4ec786;
-  --success-glass: rgba(78, 199, 134, 0.2);
+  --success: #5fd0a6;
+  --success-glass: rgba(95, 208, 166, 0.2);
 
-  --text-primary: #efeae0;
-  --text-secondary: #bdb6a8;
-  --text-tertiary: #9a9386;
-  --text-on-glass: #f6f1e8;
+  --text-primary: #eadfce;
+  --text-secondary: #bdb7a3;
+  --text-tertiary: #a29c88;
+  --text-on-glass: #f3ead9;
 
-  --bg-start: #211f1c;
-  --bg-mid: #211f1c;
-  --bg-end: #211f1c;
+  --bg-start: #181c12;
+  --bg-mid: #181c12;
+  --bg-end: #181c12;
 
-  --dropdown-bg: #2b2824;
-  --dropdown-border: rgba(255, 240, 220, 0.11);
+  --dropdown-bg: #22281a;
+  --dropdown-border: rgba(234, 223, 206, 0.11);
 }
 
 /* Bootstrap's own variables, so its defaults (links, primary buttons, borders,
@@ -202,31 +202,31 @@
    `:root[data-theme]` outranks Bootstrap's `[data-bs-theme=…]` rules. */
 :root[data-theme="light"],
 :root:not([data-theme]) {
-  --bs-body-bg: #f5f2ec;
-  --bs-body-color: #1f1c17;
-  --bs-secondary-color: #625c51;
-  --bs-border-color: rgba(54, 44, 30, 0.14);
-  --bs-primary: #8d3f43;
-  --bs-primary-rgb: 141, 63, 67;
-  --bs-link-color: #7d3639;
-  --bs-link-color-rgb: 125, 54, 57;
-  --bs-link-hover-color: #6f372d;
-  --bs-link-hover-color-rgb: 111, 55, 45;
-  --bs-focus-ring-color: rgba(141, 63, 67, 0.25);
+  --bs-body-bg: #f6f3e6;
+  --bs-body-color: #1c1a16;
+  --bs-secondary-color: #55543f;
+  --bs-border-color: rgba(41, 51, 24, 0.14);
+  --bs-primary: #293318;
+  --bs-primary-rgb: 41, 51, 24;
+  --bs-link-color: #1d7770;
+  --bs-link-color-rgb: 29, 119, 112;
+  --bs-link-hover-color: #165e58;
+  --bs-link-hover-color-rgb: 22, 94, 88;
+  --bs-focus-ring-color: rgba(224, 188, 36, 0.45);
 }
 
 :root[data-theme="dark"] {
-  --bs-body-bg: #211f1c;
-  --bs-body-color: #efeae0;
-  --bs-secondary-color: #bdb6a8;
-  --bs-border-color: rgba(255, 240, 220, 0.11);
-  --bs-primary: #a04b4f;
-  --bs-primary-rgb: 160, 75, 79;
-  --bs-link-color: #dca8ab;
-  --bs-link-color-rgb: 220, 168, 171;
-  --bs-link-hover-color: #e6bdb5;
-  --bs-link-hover-color-rgb: 230, 189, 181;
-  --bs-focus-ring-color: rgba(160, 75, 79, 0.4);
+  --bs-body-bg: #181c12;
+  --bs-body-color: #eadfce;
+  --bs-secondary-color: #bdb7a3;
+  --bs-border-color: rgba(234, 223, 206, 0.11);
+  --bs-primary: #56722f;
+  --bs-primary-rgb: 86, 114, 47;
+  --bs-link-color: #6fd0c6;
+  --bs-link-color-rgb: 111, 208, 198;
+  --bs-link-hover-color: #94e0d8;
+  --bs-link-hover-color-rgb: 148, 224, 216;
+  --bs-focus-ring-color: rgba(224, 188, 36, 0.4);
 }
 
 /* Navbar toggler icon visibility in dark mode (taskboard) */
