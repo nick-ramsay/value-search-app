@@ -803,12 +803,6 @@ button.accordion-button.ai-accordion-button:focus-visible {
   overflow: hidden;
 }
 
-[data-theme="light"] .stock-card {
-  background: rgba(255, 255, 255, 0.78);
-  border-color: rgba(255, 255, 255, 0.65);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
-}
-
 .stock-card--compact {
   font-size: 0.9rem;
 }
@@ -2407,14 +2401,14 @@ button.stock-card__user-pill-trigger[aria-expanded="true"] {
 
 .stock-card__assessment-section {
   padding: 0.85rem 1rem;
-  background: var(--glass-bg-subtle);
+  /* Same surface as the card itself; the hairline border alone separates blocks. */
+  background: var(--glass-bg);
   border: 1px solid var(--glass-border-subtle);
   border-radius: 14px;
 }
 
 [data-theme="light"] .stock-card__assessment-section {
-  background: rgba(0, 0, 0, 0.025);
-  border-color: rgba(60, 60, 67, 0.14);
+  border-color: rgba(41, 51, 24, 0.14);
 }
 
 .stock-card__assessment-section-title {
