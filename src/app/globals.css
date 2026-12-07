@@ -12,9 +12,9 @@
      Flat, warm and opaque. These keep the old "glass" token NAMES so every
      component that reads them keeps working, but the values are now solid
      colours with hairline borders and barely-there shadows (no blur). */
-  --glass-bg: #fefaf9;
+  --glass-bg: #faf4f2;
   --glass-bg-strong: #fefaf9;
-  --glass-bg-subtle: #ede7e5;
+  --glass-bg-subtle: #e0dad9;
   --glass-border: rgba(41, 36, 42, 0.14);
   --glass-border-subtle: rgba(41, 36, 42, 0.09);
   --glass-shadow: 0 1px 2px rgba(40, 30, 15, 0.04), 0 2px 10px rgba(40, 30, 15, 0.04);
@@ -79,9 +79,9 @@
 
   /* Page background — one flat ivory (all three stops equal, so the gradient
      rules below render as a solid colour). */
-  --bg-start: #faf4f2;
-  --bg-mid: #faf4f2;
-  --bg-end: #faf4f2;
+  --bg-start: #ede7e5;
+  --bg-mid: #ede7e5;
+  --bg-end: #ede7e5;
 
   /* Dropdown */
   --dropdown-bg: #fefaf9;
@@ -224,7 +224,7 @@
    `:root[data-theme]` outranks Bootstrap's `[data-bs-theme=…]` rules. */
 :root[data-theme="light"],
 :root:not([data-theme]) {
-  --bs-body-bg: #faf4f2;
+  --bs-body-bg: #ede7e5;
   --bs-body-color: #29242a;
   --bs-secondary-color: #706b6e;
   --bs-border-color: rgba(41, 36, 42, 0.14);
@@ -524,8 +524,8 @@ main {
 }
 
 [data-theme="light"] .ai-accordion-button {
-  background: rgba(255, 255, 255, 0.96) !important;
-  border-color: rgba(60, 60, 67, 0.12) !important;
+  background: var(--glass-bg) !important;
+  border-color: rgba(41, 36, 42, 0.12) !important;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06) !important;
 }
 
@@ -555,7 +555,7 @@ button.accordion-button.ai-accordion-button:focus-visible {
 [data-theme="light"] button.accordion-button.ai-accordion-button:focus,
 [data-theme="light"] button.accordion-button.ai-accordion-button:focus-visible {
   background: rgba(248, 248, 250, 0.98) !important;
-  border-color: rgba(60, 60, 67, 0.18) !important;
+  border-color: rgba(41, 36, 42, 0.18) !important;
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 10%, transparent) !important;
 }
 
@@ -788,8 +788,8 @@ button.accordion-button.ai-accordion-button:focus-visible {
 }
 
 [data-theme="light"] .accordion-body {
-  background: rgba(255, 255, 255, 0.97);
-  border-color: rgba(60, 60, 67, 0.1);
+  background: var(--glass-bg);
+  border-color: rgba(41, 36, 42, 0.1);
 }
 
 /* Cards – glass panels */
@@ -804,8 +804,8 @@ button.accordion-button.ai-accordion-button:focus-visible {
 }
 
 [data-theme="light"] .card.glass-card {
-  background: rgba(255, 255, 255, 0.72);
-  border-color: rgba(255, 255, 255, 0.6);
+  background: var(--glass-bg);
+  border-color: var(--glass-border);
 }
 
 .card.glass-card .card-body {
@@ -951,14 +951,14 @@ button.accordion-button.ai-accordion-button:focus-visible {
 }
 
 [data-theme="light"] .stock-card__company-info-btn {
-  background: rgba(60, 60, 67, 0.05);
-  border-color: rgba(60, 60, 67, 0.12);
+  background: rgba(41, 36, 42, 0.05);
+  border-color: rgba(41, 36, 42, 0.12);
   color: var(--text-secondary);
 }
 
 [data-theme="light"] .stock-card__company-info-btn:hover,
 [data-theme="light"] .stock-card__company-info-btn:focus-visible {
-  background: rgba(60, 60, 67, 0.08);
+  background: rgba(41, 36, 42, 0.08);
   border-color: var(--accent);
   color: var(--accent-fg);
 }
@@ -996,14 +996,14 @@ button.accordion-button.ai-accordion-button:focus-visible {
 }
 
 [data-theme="light"] .stock-card__news-btn {
-  background: rgba(60, 60, 67, 0.05);
-  border-color: rgba(60, 60, 67, 0.12);
+  background: rgba(41, 36, 42, 0.05);
+  border-color: rgba(41, 36, 42, 0.12);
   color: var(--text-secondary);
 }
 
 [data-theme="light"] .stock-card__news-btn:hover,
 [data-theme="light"] .stock-card__news-btn:focus-visible {
-  background: rgba(60, 60, 67, 0.08);
+  background: rgba(41, 36, 42, 0.08);
   border-color: var(--accent);
   color: var(--accent-fg);
 }
@@ -1940,7 +1940,7 @@ button.stock-card__user-pill-trigger[aria-expanded="true"] {
 }
 
 [data-theme="light"] .stock-card__panel {
-  border-top-color: rgba(60, 60, 67, 0.16);
+  border-top-color: rgba(41, 36, 42, 0.16);
 }
 
 .stock-card__panel-inner {
@@ -2264,7 +2264,7 @@ button.stock-card__user-pill-trigger[aria-expanded="true"] {
 
 [data-theme="light"] .signal-history {
   background: rgba(0, 0, 0, 0.025);
-  border-color: rgba(60, 60, 67, 0.14);
+  border-color: rgba(41, 36, 42, 0.14);
 }
 
 .signal-history__scroll {
@@ -2299,7 +2299,7 @@ button.stock-card__user-pill-trigger[aria-expanded="true"] {
 }
 
 [data-theme="light"] .signal-history__table td {
-  border-bottom-color: rgba(60, 60, 67, 0.08);
+  border-bottom-color: rgba(41, 36, 42, 0.08);
 }
 
 .signal-history__table tbody tr:last-child td {
@@ -2417,7 +2417,7 @@ button.stock-card__user-pill-trigger[aria-expanded="true"] {
 
 [data-theme="light"] .stock-card__assessment-text {
   background: rgba(0, 0, 0, 0.025);
-  border-color: rgba(60, 60, 67, 0.14);
+  border-color: rgba(41, 36, 42, 0.14);
 }
 
 /* Sectioned AI assessment (Financial Health / Valuation & Sector Fit / Investment
@@ -2715,7 +2715,7 @@ button.stock-card__user-pill-trigger[aria-expanded="true"] {
 
 [data-theme="light"] .stock-card__user {
   background: rgba(249, 250, 251, 0.96);
-  border-top-color: rgba(60, 60, 67, 0.16);
+  border-top-color: rgba(41, 36, 42, 0.16);
 }
 
 /* Status button: the whole Edit/status trigger is colored to match the
@@ -3003,7 +3003,7 @@ button.stock-card__user-pill-trigger.stock-card__user-pill--hold,
   line-height: 1.3;
   border-radius: 999px;
   border: 1px solid transparent;
-  background: rgba(118, 118, 128, 0.14);
+  background: rgba(41, 36, 42, 0.14);
   color: var(--text-secondary);
   font-size: 0.6875rem;
   cursor: default;
@@ -3014,7 +3014,7 @@ button.stock-card__user-pill-trigger.stock-card__user-pill--hold,
    they carry no colour (see the label-row block at the end of this file). */
 [data-theme="dark"] .stock-card__label-pill,
 :root:not([data-theme="light"]) .stock-card__label-pill {
-  background: rgba(118, 118, 128, 0.2);
+  background: rgba(41, 36, 42, 0.2);
   border-color: transparent;
   color: var(--text-secondary);
 }
@@ -3052,7 +3052,7 @@ button.stock-card__user-pill-trigger.stock-card__user-pill--hold,
 }
 
 [data-theme="light"] .stock-card__labels-inline .stock-card__label-pill {
-  background: rgba(118, 118, 128, 0.14);
+  background: rgba(41, 36, 42, 0.14);
   border-color: transparent;
   color: var(--text-secondary);
   box-shadow: none;
@@ -3274,19 +3274,19 @@ button.stock-card__user-pill-trigger.stock-card__user-pill--hold,
 }
 
 [data-theme="light"] .stock-card__note-item {
-  background: rgba(255, 255, 255, 0.9);
-  border-color: rgba(60, 60, 67, 0.1);
+  background: var(--input-bg);
+  border-color: rgba(41, 36, 42, 0.1);
   border-left-color: var(--accent);
 }
 
 [data-theme="light"] .stock-card__note-input {
-  background: rgba(255, 255, 255, 0.95);
-  border-color: rgba(60, 60, 67, 0.18);
+  background: var(--input-bg);
+  border-color: rgba(41, 36, 42, 0.18);
 }
 
 [data-theme="light"] .stock-card__target-input-prefix {
   background: rgba(248, 250, 252, 0.95);
-  border-right-color: rgba(60, 60, 67, 0.12);
+  border-right-color: rgba(41, 36, 42, 0.12);
 }
 
 /* ============================================================
@@ -4044,14 +4044,14 @@ textarea.form-control:focus {
 }
 
 [data-theme="light"] .about-page-header__back {
-  background: rgba(118, 118, 128, 0.12) !important;
+  background: rgba(41, 36, 42, 0.12) !important;
   border-color: transparent !important;
   box-shadow: none;
 }
 
 [data-theme="light"] .about-page-header__back:hover,
 [data-theme="light"] .about-page-header__back:focus {
-  background: rgba(118, 118, 128, 0.18) !important;
+  background: rgba(41, 36, 42, 0.18) !important;
   border-color: transparent !important;
 }
 
@@ -4093,7 +4093,7 @@ textarea.form-control:focus {
 }
 
 [data-theme="light"] .about-page-section {
-  border-bottom-color: rgba(60, 60, 67, 0.12);
+  border-bottom-color: rgba(41, 36, 42, 0.12);
 }
 
 .about-page-section-title {
@@ -4172,13 +4172,13 @@ textarea.form-control:focus {
 [data-theme="light"] .stock-card__action--secondary,
 [data-theme="light"] .stock-card__user-pill,
 [data-theme="light"] .theme-toggle-group {
-  background: rgba(118, 118, 128, 0.12) !important;
+  background: rgba(41, 36, 42, 0.12) !important;
   border-color: transparent !important;
   box-shadow: none;
 }
 
 [data-theme="light"] .theme-toggle-btn:hover:not(.active) {
-  background: rgba(118, 118, 128, 0.16) !important;
+  background: rgba(41, 36, 42, 0.16) !important;
 }
 
 /* Card edit button – light theme */
@@ -4403,13 +4403,13 @@ textarea.form-control:focus {
    active colours/borders defined above. */
 [data-theme="light"] .status-btn:not(.status-btn--active) {
   background: rgba(0, 0, 0, 0.04);
-  border-color: rgba(60, 60, 67, 0.22);
+  border-color: rgba(41, 36, 42, 0.22);
   color: var(--text-secondary);
 }
 
 [data-theme="light"] .status-btn:not(.status-btn--active):hover:not(:disabled) {
   background: rgba(0, 0, 0, 0.08);
-  border-color: rgba(60, 60, 67, 0.32);
+  border-color: rgba(41, 36, 42, 0.32);
   color: var(--text-primary);
 }
 
@@ -4417,13 +4417,13 @@ textarea.form-control:focus {
 /* Light theme: label toggle chips — visible base + active state */
 [data-theme="light"] .label-toggle-btn {
   background: rgba(0, 0, 0, 0.04);
-  border-color: rgba(60, 60, 67, 0.22);
+  border-color: rgba(41, 36, 42, 0.22);
   color: var(--text-secondary);
 }
 
 [data-theme="light"] .label-toggle-btn:hover:not(:disabled) {
   background: rgba(0, 0, 0, 0.08);
-  border-color: rgba(60, 60, 67, 0.32);
+  border-color: rgba(41, 36, 42, 0.32);
 }
 
 [data-theme="light"] .label-toggle-btn--active {
@@ -4443,8 +4443,8 @@ textarea.form-control:focus {
 /* Light theme: stronger outlining for accordion inputs */
 [data-theme="light"] .stock-card__user-form select,
 [data-theme="light"] .stock-card__user-form .stock-card__target-input-wrap {
-  border-color: rgba(60, 60, 67, 0.32) !important;
-  box-shadow: 0 0 0 1px rgba(60, 60, 67, 0.06);
+  border-color: rgba(41, 36, 42, 0.32) !important;
+  box-shadow: 0 0 0 1px rgba(41, 36, 42, 0.06);
 }
 
 .form-label {
@@ -4804,8 +4804,8 @@ a:hover {
 }
 
 [data-theme="light"] .filters-accordion-glass .accordion-item::before {
-  background: rgba(255, 255, 255, 0.78);
-  border-color: rgba(255, 255, 255, 0.65);
+  background: var(--glass-bg);
+  border-color: var(--glass-border);
 }
 
 .filters-accordion-glass .accordion-button {
@@ -4839,7 +4839,7 @@ a:hover {
 }
 
 [data-theme="light"] .filters-accordion-glass .accordion-body {
-  border-top-color: rgba(60, 60, 67, 0.14);
+  border-top-color: rgba(41, 36, 42, 0.14);
 }
 
 /* Ensure Filters header has no border/shadow in any state (overrides ai-accordion-button); match accordion-item background */
@@ -4922,14 +4922,14 @@ a:hover {
 
 [data-theme="light"] .stock-card__assessment-data-trigger.accordion-button {
   background: #f3f4f6 !important;
-  border-color: rgba(60, 60, 67, 0.08) !important;
+  border-color: rgba(41, 36, 42, 0.08) !important;
   color: var(--text-primary);
 }
 
 [data-theme="light"] .stock-card__assessment-data-trigger:hover:not(:disabled),
 [data-theme="light"] .stock-card__assessment-data-trigger:focus-visible {
   background: #e5e7eb !important;
-  border-color: rgba(60, 60, 67, 0.12) !important;
+  border-color: rgba(41, 36, 42, 0.12) !important;
 }
 
 /* Portfolio status tabs – glass panel + pill-shaped tab row */
@@ -4977,7 +4977,7 @@ a:hover {
 }
 
 [data-theme="light"] .portfolio-tabs-glass .portfolio-tab-btn:not(.active) {
-  background: rgba(118, 118, 128, 0.1) !important;
+  background: rgba(41, 36, 42, 0.1) !important;
   border-color: transparent;
   box-shadow: none;
 }
@@ -5292,12 +5292,12 @@ a:hover {
 [data-theme="light"] .login-modal .modal-content,
 [data-theme="light"] .login-modal .modal-header,
 [data-theme="light"] .login-modal .modal-body {
-  background: rgba(255, 255, 255, 0.96);
-  border-color: rgba(60, 60, 67, 0.1);
+  background: var(--glass-bg);
+  border-color: rgba(41, 36, 42, 0.1);
 }
 
 [data-theme="light"] .login-modal .form-control::placeholder {
-  color: rgba(60, 60, 67, 0.45);
+  color: rgba(41, 36, 42, 0.45);
 }
 
 /* User dropdown in navbar */
@@ -5598,8 +5598,8 @@ a:hover {
 }
 
 [data-theme="light"] .sector-assessments-loading {
-  background: rgba(255, 255, 255, 0.45);
-  border-color: rgba(255, 255, 255, 0.4);
+  background: color-mix(in srgb, var(--glass-bg) 60%, transparent);
+  border-color: var(--glass-border);
 }
 
 /* Economy assessment page */
@@ -5717,8 +5717,8 @@ a:hover {
 }
 
 [data-theme="light"] .economy-assessment-loading {
-  background: rgba(255, 255, 255, 0.45);
-  border-color: rgba(255, 255, 255, 0.4);
+  background: color-mix(in srgb, var(--glass-bg) 60%, transparent);
+  border-color: var(--glass-border);
 }
 
 /* ── Undervalued picks ──────────────────────────────────────────────────────
@@ -6020,8 +6020,8 @@ a:hover {
 }
 
 [data-theme="light"] .monthly-balances-toolbar {
-  background: rgba(255, 255, 255, 0.72);
-  border-color: rgba(255, 255, 255, 0.6);
+  background: var(--glass-bg);
+  border-color: var(--glass-border);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
 }
 
@@ -6074,14 +6074,14 @@ a:hover {
   border-radius: 999px !important;
   font-size: 0.8125rem !important;
   font-weight: 500 !important;
-  background: rgba(118, 118, 128, 0.1) !important;
+  background: rgba(41, 36, 42, 0.1) !important;
   border-color: transparent !important;
   color: var(--text-secondary) !important;
   box-shadow: none !important;
 }
 
 .monthly-balances-toolbar .btn-outline-secondary:hover {
-  background: rgba(118, 118, 128, 0.18) !important;
+  background: rgba(41, 36, 42, 0.18) !important;
   border-color: transparent !important;
   color: var(--text-primary) !important;
 }
@@ -6187,14 +6187,14 @@ a:hover {
 }
 
 [data-theme="light"] .monthly-balances-action-btn {
-  background: rgba(118, 118, 128, 0.1);
+  background: rgba(41, 36, 42, 0.1);
   border-color: transparent;
   color: var(--text-secondary);
   box-shadow: none;
 }
 
 [data-theme="light"] .monthly-balances-action-btn:hover {
-  background: rgba(118, 118, 128, 0.16);
+  background: rgba(41, 36, 42, 0.16);
   border-color: transparent;
   color: var(--text-primary);
 }
@@ -6412,12 +6412,12 @@ a:hover {
 }
 
 [data-theme="light"] .monthly-balances-month-card {
-  background: rgba(255, 255, 255, 0.62);
-  border-color: rgba(255, 255, 255, 0.5);
+  background: var(--glass-bg);
+  border-color: var(--glass-border);
 }
 
 [data-theme="light"] .monthly-balances-month-card__header {
-  background: rgba(255, 255, 255, 0.85);
+  background: var(--glass-bg);
 }
 
 /*
@@ -6767,27 +6767,27 @@ a:hover {
 }
 
 [data-theme="light"] .monthly-balances-sheet-loading {
-  background: rgba(255, 255, 255, 0.45);
-  border-color: rgba(255, 255, 255, 0.4);
+  background: color-mix(in srgb, var(--glass-bg) 60%, transparent);
+  border-color: var(--glass-border);
 }
 
 [data-theme="light"] .monthly-balances-cell-input {
-  background: #ffffff !important;
-  border-color: rgba(60, 60, 67, 0.18) !important;
+  background: var(--input-bg) !important;
+  border-color: rgba(41, 36, 42, 0.18) !important;
 }
 
 [data-theme="light"] .monthly-balances-cell-display {
-  background: #ffffff;
+  background: var(--input-bg);
   border-color: transparent;
 }
 
 [data-theme="light"] .monthly-balances-cell-display:hover {
-  border-color: rgba(60, 60, 67, 0.22);
+  border-color: rgba(41, 36, 42, 0.22);
   background: #f8fafc;
 }
 
 [data-theme="light"] .monthly-balances-cell-display--locked:hover {
-  background: #ffffff;
+  background: var(--input-bg);
   border-color: transparent;
 }
 
@@ -6812,7 +6812,7 @@ a:hover {
   display: inline-flex !important;
   flex-wrap: nowrap !important;
   gap: 0 !important;
-  background: rgba(118, 118, 128, 0.12);
+  background: rgba(41, 36, 42, 0.12);
   border-radius: 999px;
   padding: 3px;
   margin-bottom: 0.5rem;
@@ -6836,7 +6836,7 @@ a:hover {
 }
 
 .monthly-balances-view-toggle .btn:hover {
-  background: rgba(118, 118, 128, 0.1) !important;
+  background: rgba(41, 36, 42, 0.1) !important;
   color: var(--text-primary) !important;
 }
 
@@ -6848,7 +6848,7 @@ a:hover {
 }
 
 [data-theme="light"] .monthly-balances-view-toggle.btn-group {
-  background: rgba(118, 118, 128, 0.1);
+  background: rgba(41, 36, 42, 0.1);
 }
 
 [data-theme="light"] .monthly-balances-view-toggle .btn.active {
@@ -6999,8 +6999,8 @@ a:hover {
 .monthly-balances-net-chart-point--neg { fill: var(--danger); }
 
 [data-theme="light"] .monthly-balances-net-chart-section {
-  background: rgba(255, 255, 255, 0.72);
-  border-color: rgba(255, 255, 255, 0.6);
+  background: var(--glass-bg);
+  border-color: var(--glass-border);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
 }
 
@@ -7010,7 +7010,7 @@ a:hover {
 }
 
 [data-theme="light"] .monthly-balances-net-chart-area {
-  filter: drop-shadow(0 1px 2px rgba(60, 60, 67, 0.12));
+  filter: drop-shadow(0 1px 2px rgba(41, 36, 42, 0.12));
 }
 
 /* Projections – year table (accordion under bar chart) */
@@ -7121,11 +7121,11 @@ a:hover {
 }
 
 [data-theme="light"] .mb-projection-values-table-wrap {
-  background: rgba(255, 255, 255, 0.55);
+  background: var(--glass-bg);
 }
 
 [data-theme="light"] .mb-projection-values-table thead th {
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--glass-bg);
 }
 
 .monthly-balances-footnote {
@@ -7327,8 +7327,8 @@ a:hover {
 }
 
 [data-theme="light"] .note-delete-dialog {
-  background: rgba(255, 255, 255, 0.97);
-  border-color: rgba(255, 255, 255, 0.65);
+  background: var(--glass-bg);
+  border-color: var(--glass-border);
 }
 
 /* ── Status-change confirmation prompt ───────────────────────────────────
@@ -7365,8 +7365,8 @@ a:hover {
 }
 
 [data-theme="light"] .status-confirm-dialog {
-  background: rgba(255, 255, 255, 0.97);
-  border-color: rgba(255, 255, 255, 0.65);
+  background: var(--glass-bg);
+  border-color: var(--glass-border);
 }
 
 .status-confirm-dialog__header {
@@ -7964,8 +7964,8 @@ a:hover {
 }
 
 [data-theme="light"] .thesis-page__textarea {
-  background: rgba(255, 255, 255, 0.9);
-  border-color: rgba(60, 60, 67, 0.18);
+  background: var(--input-bg);
+  border-color: rgba(41, 36, 42, 0.18);
 }
 
 .thesis-page__form-footer {
@@ -8059,8 +8059,8 @@ a:hover {
 }
 
 [data-theme="light"] .thesis-point-card {
-  background: rgba(255, 255, 255, 0.9);
-  border-color: rgba(60, 60, 67, 0.1);
+  background: var(--input-bg);
+  border-color: rgba(41, 36, 42, 0.1);
 }
 
 .thesis-point-card__top {
