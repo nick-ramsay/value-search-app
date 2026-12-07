@@ -35,6 +35,14 @@ function focusNextInContainer(containerId: string) {
   }
 }
 
+type ClearKind = "buyTarget" | "sellTarget" | "purchasePrice";
+
+const CLEAR_COPY: Record<ClearKind, { title: string; noun: string }> = {
+  buyTarget: { title: "Delete buy target?", noun: "buy target" },
+  sellTarget: { title: "Delete sell target?", noun: "sell target" },
+  purchasePrice: { title: "Delete purchase price?", noun: "purchase price" },
+};
+
 type CardUserActionsProps = {
   symbol: string | undefined;
   cardId: string;
@@ -84,6 +92,17 @@ export default function CardUserActions({
   const [labels, setLabels] = useState<string[]>([]);
   const [labelSaving, setLabelSaving] = useState(false);
   const [mounted, setMounted] = useState(false);
+  // Which saved number the "x" button is asking to delete (confirmation dialog open when set).
+  const [pendingClear, setPendingClear] = useState<ClearKind | null>(null);
+
+  useEffect(() => {
+    if (!pendingClear) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPendingClear(null);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [pendingClear]);
   const [expanded, setExpanded] = useState(false);
   const userActionsCollapseId = `user-actions-${cardId}`;
 
@@ -343,6 +362,86 @@ export default function CardUserActions({
 
   const position = buildPositionLine(currentPrice, status, purchasePrice);
 
+  const clearSaved = (kind: ClearKind) => {
+    if (kind === "buyTarget") setBuyTarget(undefined);
+    else if (kind === "sellTarget") setSellTarget(undefined);
+    else setPurchasePrice(undefined);
+    saveTarget(kind, null);
+  };
+
+  const savedValueFor = (kind: ClearKind) =>
+    kind === "buyTarget" ? buyTarget : kind === "sellTarget" ? sellTarget : purchasePrice;
+
+  // The "x" asks first when there is a saved number to lose; with nothing saved it just clears.
+  const requestClear = (kind: ClearKind) => {
+    if (targetSaving) return;
+    const saved = savedValueFor(kind);
+    if (saved != null && saved > 0) setPendingClear(kind);
+    else clearSaved(kind);
+  };
+
+  const confirmClear = () => {
+    if (!pendingClear) return;
+    clearSaved(pendingClear);
+    setPendingClear(null);
+  };
+
+  const clearConfirmDialog =
+    pendingClear && mounted && typeof document !== "undefined"
+      ? createPortal(
+          <>
+            <div
+              className="status-confirm-backdrop"
+              onClick={() => setPendingClear(null)}
+              aria-hidden="true"
+            />
+            <div
+              className="status-confirm-dialog"
+              role="alertdialog"
+              aria-modal="true"
+              aria-labelledby={`clear-confirm-title-${cardId}`}
+            >
+              <div className="status-confirm-dialog__header">
+                <h5 className="status-confirm-dialog__title" id={`clear-confirm-title-${cardId}`}>
+                  {CLEAR_COPY[pendingClear].title}
+                </h5>
+                <button
+                  type="button"
+                  className="status-confirm-dialog__close"
+                  onClick={() => setPendingClear(null)}
+                  aria-label="Cancel"
+                >
+                  <i className="bi bi-x" aria-hidden />
+                </button>
+              </div>
+              <p className="status-confirm-dialog__hint">
+                This removes the saved {CLEAR_COPY[pendingClear].noun} of $
+                {formatTarget(savedValueFor(pendingClear) ?? 0)}
+                {symbol ? ` for ${symbol}` : ""}.
+              </p>
+              <div className="status-confirm-dialog__footer">
+                <button
+                  type="button"
+                  className="status-confirm-dialog__cancel"
+                  onClick={() => setPendingClear(null)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="status-confirm-dialog__confirm"
+                  onClick={confirmClear}
+                  autoFocus
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          </>,
+          document.body,
+        )
+      : null;
+
   // Own/Hold only: the second row of the price "ledger" (Price / Bought). The purchase price
   // sits in the same value column as the current price, then the % change as a small tinted
   // pill (the same pill language as the rating and trend labels).
@@ -504,11 +603,7 @@ export default function CardUserActions({
               <button
                 type="button"
                 className="stock-card__target-clear-btn"
-                onClick={() => {
-                  if (targetSaving) return;
-                  setBuyTarget(undefined);
-                  saveTarget("buyTarget", null);
-                }}
+                onClick={() => requestClear("buyTarget")}
                 disabled={targetSaving}
                 aria-label="Clear buy target"
                 title="Clear buy target"
@@ -553,11 +648,7 @@ export default function CardUserActions({
               <button
                 type="button"
                 className="stock-card__target-clear-btn"
-                onClick={() => {
-                  if (targetSaving) return;
-                  setPurchasePrice(undefined);
-                  saveTarget("purchasePrice", null);
-                }}
+                onClick={() => requestClear("purchasePrice")}
                 disabled={targetSaving}
                 aria-label="Clear purchase price"
                 title="Clear purchase price"
@@ -619,11 +710,7 @@ export default function CardUserActions({
               <button
                 type="button"
                 className="stock-card__target-clear-btn"
-                onClick={() => {
-                  if (targetSaving) return;
-                  setSellTarget(undefined);
-                  saveTarget("sellTarget", null);
-                }}
+                onClick={() => requestClear("sellTarget")}
                 disabled={targetSaving}
                 aria-label="Clear sell target"
                 title="Clear sell target"
@@ -680,6 +767,7 @@ export default function CardUserActions({
           createPortal(labelsInlineContent ?? labelsPlaceholderContent, labelsSlotEl)}
         {actionBarContent}
         {collapseContent}
+        {clearConfirmDialog}
       </div>
     );
   }
@@ -699,6 +787,7 @@ export default function CardUserActions({
         createPortal(labelsInlineContent ?? labelsPlaceholderContent, labelsSlotEl)}
       {slotEl && createPortal(actionBarContent, slotEl)}
       {collapseContent}
+      {clearConfirmDialog}
     </>
   );
 }
