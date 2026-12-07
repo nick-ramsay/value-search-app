@@ -896,6 +896,7 @@ button.accordion-button.ai-accordion-button:focus-visible {
 }
 
 .stock-card__meta-row {
+  font-family: var(--font-heading);
   font-size: 0.75rem;
   color: var(--text-tertiary);
   margin-top: 0.1rem;
