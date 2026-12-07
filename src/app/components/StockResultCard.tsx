@@ -5,6 +5,7 @@ import { Fragment, useState, useCallback, useRef, useId } from "react";
 import { useSession } from "next-auth/react";
 import { getRatingBadgeClass, toTitleCase } from "@/lib/ai-rating-display";
 import type { ValueRecord, ValueSearchScoreDisplay } from "@/lib/value-search";
+import AiRatingPill from "./AiRatingPill";
 import ScoreModalTrigger from "./ScoreModalTrigger";
 import { HistoryChartsPanel, HistoryChartsTrigger } from "./HistoryCharts";
 import AssessmentPillButton from "./AssessmentPillButton";
@@ -250,7 +251,6 @@ export default function StockResultCard({
 
   const cardRef = useRef<HTMLElement>(null);
   const [showPriceLastUpdated, setShowPriceLastUpdated] = useState(false);
-  const [showAssessmentLastUpdated, setShowAssessmentLastUpdated] = useState(false);
 
   const [companyDesc, setCompanyDesc] = useState<{
     status: "idle" | "loading" | "loaded" | "error";
@@ -577,35 +577,11 @@ export default function StockResultCard({
       {/* At-a-glance signals: AI rating, score, labels, buy/sell target (when logged in). Price-trend flags live in the price row. */}
       <div className="stock-card__signals">
         {item.aiRating ? (
-          <span
+          <AiRatingPill
+            collapseId={collapseId}
+            label={toTitleCase(item.aiRating)}
             className={`${getRatingBadgeClass(item.aiRating)} stock-card__badge`}
-          >
-            <span>{toTitleCase(item.aiRating)}</span>
-            <button
-              type="button"
-              className="stock-card__time-btn ms-1"
-              onClick={() =>
-                setShowAssessmentLastUpdated((prev) => !prev)
-              }
-              aria-label={
-                showAssessmentLastUpdated
-                  ? "Hide last generated time for this AI assessment"
-                  : "Show last generated time for this AI assessment"
-              }
-            >
-              <i
-                className="bi bi-clock-history stock-card__time-icon"
-                aria-hidden
-              />
-            </button>
-            {showAssessmentLastUpdated ? (
-              <span className="stock-card__time-text ms-1">
-                {item.aiAssessmentLastUpdated
-                  ? assessmentUpdatedText
-                  : "Last generated time not available"}
-              </span>
-            ) : null}
-          </span>
+          />
         ) : null}
         {item.valueSearchScore != null &&
           item.valueSearchScore.totalPossiblePoints > 0 &&
