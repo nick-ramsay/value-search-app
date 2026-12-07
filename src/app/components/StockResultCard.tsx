@@ -433,7 +433,7 @@ export default function StockResultCard({
               {metaItems.map((m, i) => (
                 <Fragment key={m.text}>
                   {i > 0 && " • "}
-                  <span title={m.label}>
+                  <span title={m.label} className="stock-card__meta-item">
                     <i className={`bi ${m.icon} stock-card__meta-icon`} aria-hidden />
                     {m.text}
                   </span>

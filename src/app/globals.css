@@ -901,6 +901,13 @@ button.accordion-button.ai-accordion-button:focus-visible {
   margin-top: 0.1rem;
 }
 
+/* Icon + text are one unit: when the row wraps, whole items move to the next line. */
+.stock-card__meta-item {
+  display: inline-block;
+  max-width: 100%;
+  white-space: nowrap;
+}
+
 .stock-card__meta-icon {
   font-size: 0.7rem;
   opacity: 0.65;
