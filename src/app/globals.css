@@ -899,6 +899,7 @@ button.accordion-button.ai-accordion-button:focus-visible {
   font-size: 0.75rem;
   color: var(--text-tertiary);
   margin-top: 0.1rem;
+  padding-bottom: 0.4rem; /* space above the price row (padding: the price row pulls up with a negative margin) */
 }
 
 /* Icon + text are one unit: when the row wraps, whole items move to the next line. */
