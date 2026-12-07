@@ -683,7 +683,7 @@ export default function ResearchClient() {
       // while the modal is still visually open.
     >
       <div className="modal-dialog modal-dialog-centered">
-        <div className="modal-content">
+        <div className="modal-content score-breakdown-modal">
           <div className="modal-header">
             <h5 className="modal-title" id={`${DANGER_MODAL_ID}-label`}>
               {isStop ? "Stop this research request?" : "Delete this research query?"}
