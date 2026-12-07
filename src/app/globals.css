@@ -27,10 +27,10 @@
   --skeleton-base: rgba(41, 36, 42, 0.07);
   --skeleton-sheen: rgba(255, 255, 255, 0.85);
 
-  /* Typography — the app's own system sans for text and headings; monospace stays for
-     numbers and data (prices, balances, inputs). */
+  /* Typography — system sans for text, Space Grotesk for headings (page titles, wordmark,
+     card ticker); monospace stays for numbers and data (prices, balances, inputs). */
   --font-sans: ui-sans-serif, system-ui, sans-serif, 'Segoe UI', Roboto, sans-serif;
-  --font-heading: var(--font-sans);
+  --font-heading: var(--font-space-grotesk), var(--font-sans);
 
   /* Accent — forest green. Color-coded labels (BUY/SELL badges, value score,
      price-trend pills, speculative-risk flags) do NOT use this token — they're
