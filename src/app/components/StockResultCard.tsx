@@ -377,9 +377,8 @@ export default function StockResultCard({
             {item.symbol ? (
               <a
                 href={
-                  "https://finviz.com/quote.ashx?t=" +
-                  item.symbol.replace(".", "-") +
-                  "&ty=l&ta=0&p=w"
+                  "https://finance.yahoo.com/quote/" +
+                  encodeURIComponent(item.symbol.replace(".", "-"))
                 }
                 target="_blank"
                 rel="noreferrer"
