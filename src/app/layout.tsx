@@ -6,6 +6,8 @@ import "./bootstrap-icons-subset.css"; // generated: scripts/subset-icons.py
 import "./globals.css";
 import DatadogRum from "./components/DatadogRum";
 import ThemeInitScript from "./components/ThemeInitScript";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 import SessionProvider from "./components/SessionProvider";
 import LoginModal from "./components/LoginModal";
 import ScrollToTop from "./components/ScrollToTop";
@@ -32,17 +34,18 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const session = await getServerSession(authOptions);
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={plexMono.variable}>
         <DatadogRum />
         <ThemeInitScript />
-        <SessionProvider>
+        <SessionProvider session={session}>
           <ScrollToTop />
           <BootstrapClient />
           {children}

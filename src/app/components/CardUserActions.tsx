@@ -203,7 +203,26 @@ export default function CardUserActions({
     [symbol],
   );
 
-  if (sessionStatus !== "authenticated" || !symbol) return null;
+  // Skeleton for the position line (Own/Hold purchase price + % change), holding its space
+  // while we don't yet know whether the card has one.
+  const positionPlaceholder = (
+    <div className="stock-card__position-line stock-card__position-line--loading" aria-hidden>
+      <span className="skel skel--position-text" />
+      <span className="skel skel--position-pill" />
+    </div>
+  );
+
+  if (!symbol || sessionStatus === "unauthenticated") return null;
+
+  // The session is still being resolved (first paint on any page): keep the line's space
+  // reserved right away, instead of waiting for the saved-status request to start.
+  if (sessionStatus !== "authenticated") {
+    const loadingSlotEl =
+      mounted && priceContextSlotId && typeof document !== "undefined"
+        ? document.getElementById(priceContextSlotId)
+        : null;
+    return loadingSlotEl ? createPortal(positionPlaceholder, loadingSlotEl) : null;
+  }
 
   const statusLabel = (STATUS_LABELS[status] ?? status) || "No status";
 
@@ -349,12 +368,7 @@ export default function CardUserActions({
   // Holds the position line's space while the saved status is still loading, so cards don't
   // jump when an Own/Hold card's line arrives. (Same convention as the labels placeholder:
   // it goes away as soon as the load resolves, whether or not there is a line to show.)
-  const priceContextPlaceholder = statusLoading ? (
-    <div className="stock-card__position-line stock-card__position-line--loading" aria-hidden>
-      <span className="skel skel--position-text" />
-      <span className="skel skel--position-pill" />
-    </div>
-  ) : null;
+  const priceContextPlaceholder = statusLoading ? positionPlaceholder : null;
 
   const actionBarContent = (
     <div className="stock-card__user-actions-row">
@@ -672,7 +686,7 @@ export default function CardUserActions({
   return (
     <>
       {priceContextSlotEl &&
-        priceContextContent &&
+        (priceContextContent ?? priceContextPlaceholder) &&
         createPortal(priceContextContent ?? priceContextPlaceholder, priceContextSlotEl)}
       {targetPillSlotEl &&
         targetPillContent &&
