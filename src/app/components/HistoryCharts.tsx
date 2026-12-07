@@ -686,12 +686,12 @@ function AiRatingHistoryChart({
               height={Math.max(0.5, b.y2 - b.y1)}
               fill={
                 b.tone === "bull"
-                  ? "rgba(34, 197, 94, 0.14)"
+                  ? "color-mix(in srgb, var(--status-green) 14%, transparent)"
                   : b.tone === "weakBull"
-                    ? "rgba(34, 197, 94, 0.06)"
+                    ? "color-mix(in srgb, var(--status-green) 6%, transparent)"
                     : b.tone === "weakBear"
-                      ? "rgba(239, 68, 68, 0.06)"
-                      : "rgba(239, 68, 68, 0.12)"
+                      ? "color-mix(in srgb, var(--status-red) 6%, transparent)"
+                      : "color-mix(in srgb, var(--status-red) 12%, transparent)"
               }
               className="stock-card__ai-rating-band"
             />
@@ -777,11 +777,11 @@ function AiRatingHistoryChart({
  * price_trend.py pattern fired (bottoming/toppingChop/momentum/fallingKnife
  * are mutually exclusive by construction — see that module's gates). */
 const PRICE_TREND_BAND_STYLE = {
-  bottoming: { label: "Bottom", fill: "rgba(26, 127, 75, 0.10)", text: "#1a7f4b" },
-  topping: { label: "Topping", fill: "rgba(180, 83, 9, 0.10)", text: "#b45309" },
-  momentum: { label: "Momentum", fill: "rgba(67, 87, 153, 0.10)", text: "#435799" },
-  earlyMomentum: { label: "Early Momentum", fill: "rgba(109, 63, 181, 0.10)", text: "#6d3fb5" },
-  fallingKnife: { label: "Falling Knife", fill: "rgba(180, 51, 35, 0.10)", text: "#b43323" },
+  bottoming: { label: "Bottom", fill: "color-mix(in srgb, var(--status-green) 12%, transparent)", text: "var(--status-green-ink)" },
+  topping: { label: "Topping", fill: "color-mix(in srgb, var(--status-yellow) 12%, transparent)", text: "var(--status-yellow-ink)" },
+  momentum: { label: "Momentum", fill: "color-mix(in srgb, var(--status-blue) 12%, transparent)", text: "var(--status-blue-ink)" },
+  earlyMomentum: { label: "Early Momentum", fill: "color-mix(in srgb, var(--status-purple) 12%, transparent)", text: "var(--status-purple-ink)" },
+  fallingKnife: { label: "Falling Knife", fill: "color-mix(in srgb, var(--status-red) 12%, transparent)", text: "var(--status-red-ink)" },
 } as const;
 
 /** Every time a price-trend signal fired for this symbol, newest first —

@@ -12,11 +12,11 @@
      Flat, warm and opaque. These keep the old "glass" token NAMES so every
      component that reads them keeps working, but the values are now solid
      colours with hairline borders and barely-there shadows (no blur). */
-  --glass-bg: #fffdf6;
-  --glass-bg-strong: #fffdf6;
-  --glass-bg-subtle: #ece6d3;
-  --glass-border: rgba(41, 51, 24, 0.14);
-  --glass-border-subtle: rgba(41, 51, 24, 0.09);
+  --glass-bg: #fefaf9;
+  --glass-bg-strong: #fefaf9;
+  --glass-bg-subtle: #ede7e5;
+  --glass-border: rgba(41, 36, 42, 0.14);
+  --glass-border-subtle: rgba(41, 36, 42, 0.09);
   --glass-shadow: 0 1px 2px rgba(40, 30, 15, 0.04), 0 2px 10px rgba(40, 30, 15, 0.04);
   --glass-shadow-lg: 0 8px 28px rgba(40, 30, 15, 0.09);
   --glass-shadow-floating: 0 12px 36px rgba(40, 30, 15, 0.12), 0 2px 6px rgba(40, 30, 15, 0.05);
@@ -24,7 +24,7 @@
   --glass-blur-strong: 0px;
   --glass-blur-stronger: 0px;
   --glass-highlight: rgba(255, 255, 255, 0.9);
-  --skeleton-base: rgba(41, 51, 24, 0.07);
+  --skeleton-base: rgba(41, 36, 42, 0.07);
   --skeleton-sheen: rgba(255, 255, 255, 0.85);
 
   /* Typography — the app's own system sans (headings keep their monospace). */
@@ -33,13 +33,21 @@
   /* Accent — forest green. Color-coded labels (BUY/SELL badges, value score,
      price-trend pills, speculative-risk flags) do NOT use this token — they're
      independently colored (.badge.bg-success/bg-danger/bg-warning etc.). */
-  --accent: #293318;
-  --accent-hover: #1c2410;
-  --accent-glass: rgba(41, 51, 24, 0.12);
-  --accent-soft: rgba(41, 51, 24, 0.12);
+
+  /* Status hues (fills) and ink (text on a tint): rating labels, trend pills, flags, price deltas. */
+  --status-red: #e14775;    --status-red-ink: #9c3251;
+  --status-orange: #e16032; --status-orange-ink: #9c4222;
+  --status-yellow: #cc7a0a; --status-yellow-ink: #87510a;
+  --status-green: #269d69;  --status-green-ink: #1c6c49;
+  --status-blue: #1c8ca8;   --status-blue-ink: #14657a;
+  --status-purple: #7058be; --status-purple-ink: #604ba1;
+  --accent: #7058be;
+  --accent-hover: #5c49a3;
+  --accent-glass: rgba(112, 88, 190, 0.12);
+  --accent-soft: rgba(112, 88, 190, 0.12);
   /* Accent as TEXT on a light surface (kept dark enough for small text). */
-  --accent-text: #293318;
-  --logo-mark: #293318;
+  --accent-text: #604ba1;
+  --logo-mark: #7058be;
   --accent-fg: var(--accent);
   --accent-fg-hover: var(--accent-hover);
   /* Text/icon colour ON a solid accent fill: white on both themes' accent fills. */
@@ -47,37 +55,37 @@
 
   /* Unified text-input focus highlight — soft accent ring. */
   --input-focus-border: var(--accent);
-  --input-focus-ring: 0 0 0 3px rgba(224, 188, 36, 0.5);
+  --input-focus-ring: 0 0 0 3px rgba(112, 88, 190, 0.35);
   --input-focus-border-danger: var(--danger-clear);
   --input-focus-ring-danger: 0 0 0 3px var(--danger-glass);
 
   /* Inputs are white on the ivory page with a clear hairline border. */
-  --input-bg: #fffdf6;
-  --input-border: rgba(41, 51, 24, 0.24);
+  --input-bg: #fefaf9;
+  --input-border: rgba(41, 36, 42, 0.24);
 
   /* Semantic */
-  --danger: #c4202c;
-  --danger-glass: rgba(196, 32, 44, 0.11);
-  --danger-soft: rgba(196, 32, 44, 0.11);
-  --danger-clear: #c4202c;
-  --success: #0b7a5c;
-  --success-glass: rgba(11, 122, 92, 0.12);
+  --danger: var(--status-red-ink);
+  --danger-glass: color-mix(in srgb, var(--status-red) 12%, transparent);
+  --danger-soft: color-mix(in srgb, var(--status-red) 12%, transparent);
+  --danger-clear: var(--status-red-ink);
+  --success: var(--status-green-ink);
+  --success-glass: color-mix(in srgb, var(--status-green) 14%, transparent);
 
   /* Text — warm near-black on ivory. */
-  --text-primary: #1c1a16;
-  --text-secondary: #55543f;
-  --text-tertiary: #67664f;
-  --text-on-glass: #1c1a16;
+  --text-primary: #29242a;
+  --text-secondary: #706b6e;
+  --text-tertiary: #7a7578;
+  --text-on-glass: #29242a;
 
   /* Page background — one flat ivory (all three stops equal, so the gradient
      rules below render as a solid colour). */
-  --bg-start: #f6f3e6;
-  --bg-mid: #f6f3e6;
-  --bg-end: #f6f3e6;
+  --bg-start: #faf4f2;
+  --bg-mid: #faf4f2;
+  --bg-end: #faf4f2;
 
   /* Dropdown */
-  --dropdown-bg: #fffdf6;
-  --dropdown-border: rgba(41, 51, 24, 0.14);
+  --dropdown-bg: #fefaf9;
+  --dropdown-border: rgba(41, 36, 42, 0.14);
 
   /* Motion */
   --transition-fast: 0.18s ease;
@@ -91,11 +99,11 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     /* ── Surfaces ── warm charcoal, flat and opaque (see the light theme). */
-    --glass-bg: #22281a;
-    --glass-bg-strong: #2b3221;
-    --glass-bg-subtle: #1c2115;
-    --glass-border: rgba(234, 223, 206, 0.11);
-    --glass-border-subtle: rgba(234, 223, 206, 0.07);
+    --glass-bg: #2d2a2e;
+    --glass-bg-strong: #403e41;
+    --glass-bg-subtle: #221f22;
+    --glass-border: rgba(252, 252, 250, 0.11);
+    --glass-border-subtle: rgba(252, 252, 250, 0.07);
     --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 10px rgba(0, 0, 0, 0.22);
     --glass-shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.4);
     --glass-shadow-floating: 0 12px 36px rgba(0, 0, 0, 0.5);
@@ -103,54 +111,61 @@
     --skeleton-base: rgba(255, 255, 255, 0.08);
     --skeleton-sheen: rgba(255, 255, 255, 0.2);
 
-    --accent: #56722f;
-    --accent-hover: #4a6428;
-    --accent-glass: rgba(167, 178, 56, 0.16);
-    --accent-soft: rgba(167, 178, 56, 0.16);
-    --accent-text: #bfca5a;
-    --logo-mark: #eadfce;
+
+    --status-red: #ff6188;    --status-red-ink: #ff7e9d;
+    --status-orange: #fc9867; --status-orange-ink: #fc9867;
+    --status-yellow: #ffd866; --status-yellow-ink: #ffd866;
+    --status-green: #a9dc76;  --status-green-ink: #a9dc76;
+    --status-blue: #78dce8;   --status-blue-ink: #78dce8;
+    --status-purple: #ab9df2; --status-purple-ink: #bfb5f6;
+    --accent: #ab9df2;
+    --accent-hover: #beb3f5;
+    --accent-glass: rgba(171, 157, 242, 0.18);
+    --accent-soft: rgba(171, 157, 242, 0.18);
+    --accent-text: #ab9df2;
+    --logo-mark: #fcfcfa;
     --accent-fg: var(--accent-text);
-    --accent-fg-hover: #d6df86;
-  --on-accent: #ffffff;
+    --accent-fg-hover: #c5bcf6;
+  --on-accent: #19181a;
 
     --input-focus-border: var(--accent-text);
-    --input-focus-ring: 0 0 0 3px rgba(224, 188, 36, 0.5);
+    --input-focus-ring: 0 0 0 3px rgba(255, 216, 102, 0.45);
     --input-focus-border-danger: var(--danger-clear);
     --input-focus-ring-danger: 0 0 0 3px var(--danger-glass);
 
     /* A step lighter than the card surface so a field reads as a field. */
-    --input-bg: #2b3221;
-    --input-border: rgba(234, 223, 206, 0.17);
+    --input-bg: #221f22;
+    --input-border: rgba(252, 252, 250, 0.17);
 
-    --danger: #f47e76;
-    --danger-glass: rgba(244, 126, 118, 0.2);
-    --danger-soft: rgba(244, 126, 118, 0.2);
-    --danger-clear: #f47e76;
-    --success: #5fd0a6;
-    --success-glass: rgba(95, 208, 166, 0.2);
+    --danger: var(--status-red-ink);
+    --danger-glass: color-mix(in srgb, var(--status-red) 20%, transparent);
+    --danger-soft: color-mix(in srgb, var(--status-red) 20%, transparent);
+    --danger-clear: var(--status-red-ink);
+    --success: var(--status-green-ink);
+    --success-glass: color-mix(in srgb, var(--status-green) 20%, transparent);
 
-    --text-primary: #eadfce;
-    --text-secondary: #bdb7a3;
-    --text-tertiary: #a29c88;
-    --text-on-glass: #f3ead9;
+    --text-primary: #fcfcfa;
+    --text-secondary: #c1c0c0;
+    --text-tertiary: #939293;
+    --text-on-glass: #fcfcfa;
 
-    --bg-start: #181c12;
-    --bg-mid: #181c12;
-    --bg-end: #181c12;
+    --bg-start: #221f22;
+    --bg-mid: #221f22;
+    --bg-end: #221f22;
 
-    --dropdown-bg: #22281a;
-    --dropdown-border: rgba(234, 223, 206, 0.11);
+    --dropdown-bg: #2d2a2e;
+    --dropdown-border: rgba(252, 252, 250, 0.11);
   }
 }
 
 /* Dark: explicitly chosen */
 [data-theme="dark"] {
   /* ── Surfaces ── warm charcoal, flat and opaque (see the light theme). */
-  --glass-bg: #22281a;
-  --glass-bg-strong: #2b3221;
-  --glass-bg-subtle: #1c2115;
-  --glass-border: rgba(234, 223, 206, 0.11);
-  --glass-border-subtle: rgba(234, 223, 206, 0.07);
+  --glass-bg: #2d2a2e;
+  --glass-bg-strong: #403e41;
+  --glass-bg-subtle: #221f22;
+  --glass-border: rgba(252, 252, 250, 0.11);
+  --glass-border-subtle: rgba(252, 252, 250, 0.07);
   --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 10px rgba(0, 0, 0, 0.22);
   --glass-shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.4);
   --glass-shadow-floating: 0 12px 36px rgba(0, 0, 0, 0.5);
@@ -158,43 +173,50 @@
   --skeleton-base: rgba(255, 255, 255, 0.08);
   --skeleton-sheen: rgba(255, 255, 255, 0.2);
 
-  --accent: #56722f;
-  --accent-hover: #4a6428;
-  --accent-glass: rgba(167, 178, 56, 0.16);
-  --accent-soft: rgba(167, 178, 56, 0.16);
-  --accent-text: #bfca5a;
-  --logo-mark: #eadfce;
+
+  --status-red: #ff6188;    --status-red-ink: #ff7e9d;
+  --status-orange: #fc9867; --status-orange-ink: #fc9867;
+  --status-yellow: #ffd866; --status-yellow-ink: #ffd866;
+  --status-green: #a9dc76;  --status-green-ink: #a9dc76;
+  --status-blue: #78dce8;   --status-blue-ink: #78dce8;
+  --status-purple: #ab9df2; --status-purple-ink: #bfb5f6;
+  --accent: #ab9df2;
+  --accent-hover: #beb3f5;
+  --accent-glass: rgba(171, 157, 242, 0.18);
+  --accent-soft: rgba(171, 157, 242, 0.18);
+  --accent-text: #ab9df2;
+  --logo-mark: #fcfcfa;
   --accent-fg: var(--accent-text);
-  --accent-fg-hover: #d6df86;
-  --on-accent: #ffffff;
+  --accent-fg-hover: #c5bcf6;
+  --on-accent: #19181a;
 
   --input-focus-border: var(--accent-text);
-  --input-focus-ring: 0 0 0 3px rgba(224, 188, 36, 0.5);
+  --input-focus-ring: 0 0 0 3px rgba(255, 216, 102, 0.45);
   --input-focus-border-danger: var(--danger-clear);
   --input-focus-ring-danger: 0 0 0 3px var(--danger-glass);
 
   /* A step lighter than the card surface so a field reads as a field. */
-  --input-bg: #2b3221;
-  --input-border: rgba(234, 223, 206, 0.17);
+  --input-bg: #221f22;
+  --input-border: rgba(252, 252, 250, 0.17);
 
-  --danger: #f47e76;
-  --danger-glass: rgba(244, 126, 118, 0.2);
-  --danger-soft: rgba(244, 126, 118, 0.2);
-  --danger-clear: #f47e76;
-  --success: #5fd0a6;
-  --success-glass: rgba(95, 208, 166, 0.2);
+  --danger: var(--status-red-ink);
+  --danger-glass: color-mix(in srgb, var(--status-red) 20%, transparent);
+  --danger-soft: color-mix(in srgb, var(--status-red) 20%, transparent);
+  --danger-clear: var(--status-red-ink);
+  --success: var(--status-green-ink);
+  --success-glass: color-mix(in srgb, var(--status-green) 20%, transparent);
 
-  --text-primary: #eadfce;
-  --text-secondary: #bdb7a3;
-  --text-tertiary: #a29c88;
-  --text-on-glass: #f3ead9;
+  --text-primary: #fcfcfa;
+  --text-secondary: #c1c0c0;
+  --text-tertiary: #939293;
+  --text-on-glass: #fcfcfa;
 
-  --bg-start: #181c12;
-  --bg-mid: #181c12;
-  --bg-end: #181c12;
+  --bg-start: #221f22;
+  --bg-mid: #221f22;
+  --bg-end: #221f22;
 
-  --dropdown-bg: #22281a;
-  --dropdown-border: rgba(234, 223, 206, 0.11);
+  --dropdown-bg: #2d2a2e;
+  --dropdown-border: rgba(252, 252, 250, 0.11);
 }
 
 /* Bootstrap's own variables, so its defaults (links, primary buttons, borders,
@@ -202,31 +224,39 @@
    `:root[data-theme]` outranks Bootstrap's `[data-bs-theme=…]` rules. */
 :root[data-theme="light"],
 :root:not([data-theme]) {
-  --bs-body-bg: #f6f3e6;
-  --bs-body-color: #1c1a16;
-  --bs-secondary-color: #55543f;
-  --bs-border-color: rgba(41, 51, 24, 0.14);
-  --bs-primary: #293318;
-  --bs-primary-rgb: 41, 51, 24;
-  --bs-link-color: #1d7770;
-  --bs-link-color-rgb: 29, 119, 112;
-  --bs-link-hover-color: #165e58;
-  --bs-link-hover-color-rgb: 22, 94, 88;
-  --bs-focus-ring-color: rgba(224, 188, 36, 0.45);
+  --bs-body-bg: #faf4f2;
+  --bs-body-color: #29242a;
+  --bs-secondary-color: #706b6e;
+  --bs-border-color: rgba(41, 36, 42, 0.14);
+  --bs-primary: #7058be;
+  --bs-primary-rgb: 112, 88, 190;
+  --bs-link-color: #13748a;
+  --bs-link-color-rgb: 19, 116, 138;
+  --bs-link-hover-color: #0f5f72;
+  --bs-link-hover-color-rgb: 15, 95, 114;
+  --bs-focus-ring-color: rgba(112, 88, 190, 0.35);
+  --bs-success: #1c6c49; --bs-success-rgb: 28, 108, 73;
+  --bs-danger: #9c3251; --bs-danger-rgb: 156, 50, 81;
+  --bs-warning: #87510a; --bs-warning-rgb: 135, 81, 10;
+  --bs-info: #14657a; --bs-info-rgb: 20, 101, 122;
 }
 
 :root[data-theme="dark"] {
-  --bs-body-bg: #181c12;
-  --bs-body-color: #eadfce;
-  --bs-secondary-color: #bdb7a3;
-  --bs-border-color: rgba(234, 223, 206, 0.11);
-  --bs-primary: #56722f;
-  --bs-primary-rgb: 86, 114, 47;
-  --bs-link-color: #6fd0c6;
-  --bs-link-color-rgb: 111, 208, 198;
-  --bs-link-hover-color: #94e0d8;
-  --bs-link-hover-color-rgb: 148, 224, 216;
-  --bs-focus-ring-color: rgba(224, 188, 36, 0.4);
+  --bs-body-bg: #221f22;
+  --bs-body-color: #fcfcfa;
+  --bs-secondary-color: #c1c0c0;
+  --bs-border-color: rgba(252, 252, 250, 0.11);
+  --bs-primary: #ab9df2;
+  --bs-primary-rgb: 171, 157, 242;
+  --bs-link-color: #78dce8;
+  --bs-link-color-rgb: 120, 220, 232;
+  --bs-link-hover-color: #a3ecf4;
+  --bs-link-hover-color-rgb: 163, 236, 244;
+  --bs-focus-ring-color: rgba(255, 216, 102, 0.4);
+  --bs-success: #a9dc76; --bs-success-rgb: 169, 220, 118;
+  --bs-danger: #ff7e9d; --bs-danger-rgb: 255, 126, 157;
+  --bs-warning: #ffd866; --bs-warning-rgb: 255, 216, 102;
+  --bs-info: #78dce8; --bs-info-rgb: 120, 220, 232;
 }
 
 /* Navbar toggler icon visibility in dark mode (taskboard) */
@@ -1049,27 +1079,27 @@ button.accordion-button.ai-accordion-button:focus-visible {
 }
 
 .stock-card__refresh-btn--error {
-  border-color: rgba(196, 32, 44, 0.45);
+  border-color: color-mix(in srgb, var(--status-red) 45%, transparent);
   background: var(--danger-glass);
   color: var(--danger-clear);
 }
 
 [data-theme="dark"] .stock-card__refresh-btn,
 :root:not([data-theme="light"]) .stock-card__refresh-btn {
-  border-color: rgba(61, 158, 255, 0.4);
-  background: rgba(61, 158, 255, 0.18);
+  border-color: color-mix(in srgb, var(--status-blue) 40%, transparent);
+  background: color-mix(in srgb, var(--status-blue) 18%, transparent);
   color: #e3f2fd;
 }
 
 [data-theme="dark"] .stock-card__refresh-btn:hover:not(:disabled),
 :root:not([data-theme="light"]) .stock-card__refresh-btn:hover:not(:disabled) {
-  background: rgba(61, 158, 255, 0.28);
-  border-color: rgba(61, 158, 255, 0.6);
+  background: color-mix(in srgb, var(--status-blue) 28%, transparent);
+  border-color: color-mix(in srgb, var(--status-blue) 60%, transparent);
 }
 
 [data-theme="dark"] .stock-card__refresh-btn--error,
 :root:not([data-theme="light"]) .stock-card__refresh-btn--error {
-  border-color: rgba(255, 77, 85, 0.5);
+  border-color: color-mix(in srgb, var(--status-red) 50%, transparent);
   background: var(--danger-glass);
   color: var(--danger-clear);
 }
@@ -1339,43 +1369,43 @@ button.accordion-button.ai-accordion-button:focus-visible {
    danger red (exactly bg-success / bg-danger), topping = amber, momentum =
    blue. */
 .stock-card__price-trend-pill--bottoming {
-  color: #085d1e;
-  background: rgba(8, 99, 32, 0.30) !important;
-  box-shadow: inset 0 0 0 1px rgba(8, 99, 32, 0.28) !important;
+  color: var(--status-green-ink);
+  background: color-mix(in srgb, var(--status-green) 30%, transparent) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-green) 28%, transparent) !important;
 }
 .stock-card__price-trend-pill--topping {
-  color: #8f3f06;
-  background: rgba(180, 83, 9, 0.26) !important;
-  box-shadow: inset 0 0 0 1px rgba(180, 83, 9, 0.30) !important;
+  color: var(--status-yellow-ink);
+  background: color-mix(in srgb, var(--status-yellow) 26%, transparent) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-yellow) 30%, transparent) !important;
 }
 .stock-card__price-trend-pill--momentum {
-  color: #435799;
-  background: rgba(67, 87, 153, 0.24) !important;
-  box-shadow: inset 0 0 0 1px rgba(67, 87, 153, 0.30) !important;
+  color: var(--status-blue-ink);
+  background: color-mix(in srgb, var(--status-blue) 24%, transparent) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-blue) 30%, transparent) !important;
 }
 .stock-card__price-trend-pill--early-momentum {
-  color: #5a2fa3;
-  background: rgba(109, 63, 181, 0.22) !important;
-  box-shadow: inset 0 0 0 1px rgba(109, 63, 181, 0.30) !important;
+  color: var(--status-purple-ink);
+  background: color-mix(in srgb, var(--status-purple) 22%, transparent) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-purple) 30%, transparent) !important;
 }
 .stock-card__price-trend-pill--falling-knife {
-  color: #A61E11;
-  background: rgba(166, 30, 17, 0.26) !important;
-  box-shadow: inset 0 0 0 1px rgba(166, 30, 17, 0.30) !important;
+  color: var(--status-red-ink);
+  background: color-mix(in srgb, var(--status-red) 26%, transparent) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-red) 30%, transparent) !important;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .stock-card__price-trend-pill--bottoming { color: #59cf78; background: rgba(20, 85, 40, 0.30) !important; box-shadow: inset 0 0 0 1px rgba(89, 207, 120, 0.34) !important; }
-  :root:not([data-theme="light"]) .stock-card__price-trend-pill--topping { color: #edb947; background: rgba(235, 178, 52, 0.26) !important; box-shadow: inset 0 0 0 1px rgba(235, 178, 52, 0.32) !important; }
-  :root:not([data-theme="light"]) .stock-card__price-trend-pill--momentum { color: #a8c9e4; background: rgba(151, 190, 222, 0.28) !important; box-shadow: inset 0 0 0 1px rgba(151, 190, 222, 0.34) !important; }
-  :root:not([data-theme="light"]) .stock-card__price-trend-pill--early-momentum { color: #c3a9f5; background: rgba(150, 110, 230, 0.26) !important; box-shadow: inset 0 0 0 1px rgba(195, 169, 245, 0.34) !important; }
-  :root:not([data-theme="light"]) .stock-card__price-trend-pill--falling-knife { color: #f7826e; background: rgba(160, 40, 30, 0.26) !important; box-shadow: inset 0 0 0 1px rgba(247, 130, 110, 0.34) !important; }
+  :root:not([data-theme="light"]) .stock-card__price-trend-pill--bottoming { color: var(--status-green-ink); background: color-mix(in srgb, var(--status-green) 30%, transparent) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-green) 34%, transparent) !important; }
+  :root:not([data-theme="light"]) .stock-card__price-trend-pill--topping { color: var(--status-yellow-ink); background: color-mix(in srgb, var(--status-yellow) 26%, transparent) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-yellow) 32%, transparent) !important; }
+  :root:not([data-theme="light"]) .stock-card__price-trend-pill--momentum { color: var(--status-blue-ink); background: color-mix(in srgb, var(--status-blue) 28%, transparent) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-blue) 34%, transparent) !important; }
+  :root:not([data-theme="light"]) .stock-card__price-trend-pill--early-momentum { color: var(--status-purple-ink); background: color-mix(in srgb, var(--status-purple) 26%, transparent) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-purple) 34%, transparent) !important; }
+  :root:not([data-theme="light"]) .stock-card__price-trend-pill--falling-knife { color: var(--status-red-ink); background: color-mix(in srgb, var(--status-red) 26%, transparent) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-red) 34%, transparent) !important; }
 }
 
-:root[data-theme="dark"] .stock-card__price-trend-pill--bottoming { color: #59cf78; background: rgba(20, 85, 40, 0.30) !important; box-shadow: inset 0 0 0 1px rgba(89, 207, 120, 0.34) !important; }
-:root[data-theme="dark"] .stock-card__price-trend-pill--topping { color: #edb947; background: rgba(235, 178, 52, 0.26) !important; box-shadow: inset 0 0 0 1px rgba(235, 178, 52, 0.32) !important; }
-:root[data-theme="dark"] .stock-card__price-trend-pill--momentum { color: #a8c9e4; background: rgba(151, 190, 222, 0.28) !important; box-shadow: inset 0 0 0 1px rgba(151, 190, 222, 0.34) !important; }
-:root[data-theme="dark"] .stock-card__price-trend-pill--falling-knife { color: #f7826e; background: rgba(160, 40, 30, 0.26) !important; box-shadow: inset 0 0 0 1px rgba(247, 130, 110, 0.34) !important; }
+:root[data-theme="dark"] .stock-card__price-trend-pill--bottoming { color: var(--status-green-ink); background: color-mix(in srgb, var(--status-green) 30%, transparent) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-green) 34%, transparent) !important; }
+:root[data-theme="dark"] .stock-card__price-trend-pill--topping { color: var(--status-yellow-ink); background: color-mix(in srgb, var(--status-yellow) 26%, transparent) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-yellow) 32%, transparent) !important; }
+:root[data-theme="dark"] .stock-card__price-trend-pill--momentum { color: var(--status-blue-ink); background: color-mix(in srgb, var(--status-blue) 28%, transparent) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-blue) 34%, transparent) !important; }
+:root[data-theme="dark"] .stock-card__price-trend-pill--falling-knife { color: var(--status-red-ink); background: color-mix(in srgb, var(--status-red) 26%, transparent) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-red) 34%, transparent) !important; }
 
 /* ---- Value score progress bar (thin accent strip below signals) ---- */
 
@@ -2104,20 +2134,20 @@ button.stock-card__user-pill-trigger[aria-expanded="true"] {
 
 /* ---- Price history chart: finance-app style (range selector, headline) ---- */
 .history-price-chart {
-  --pc-up: #0D7A42;
-  --pc-down: #C4202C;
+  --pc-up: var(--status-green-ink);
+  --pc-down: var(--status-red-ink);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .history-price-chart {
-    --pc-up: #3bba58;
-    --pc-down: #e15c47;
+    --pc-up: var(--status-green-ink);
+    --pc-down: var(--status-red-ink);
   }
 }
 
 :root[data-theme="dark"] .history-price-chart {
-  --pc-up: #3bba58;
-  --pc-down: #e15c47;
+  --pc-up: var(--status-green-ink);
+  --pc-down: var(--status-red-ink);
 }
 
 /* Up/down accent for the line, area, latest-price tag and change readout. */
@@ -2317,7 +2347,7 @@ button.stock-card__user-pill-trigger[aria-expanded="true"] {
 
 [data-theme="dark"] .signal-history__status,
 :root:not([data-theme="light"]) .signal-history__status {
-  color: #3bba58;
+  color: var(--status-green-ink);
 }
 
 .signal-history__dot {
@@ -2353,25 +2383,25 @@ button.stock-card__user-pill-trigger[aria-expanded="true"] {
 }
 
 .signal-history__move--up {
-  color: #085d1e;
-  background: rgba(8, 99, 32, 0.14);
+  color: var(--status-green-ink);
+  background: color-mix(in srgb, var(--status-green) 14%, transparent);
 }
 
 .signal-history__move--down {
-  color: #A61E11;
-  background: rgba(166, 30, 17, 0.14);
+  color: var(--status-red-ink);
+  background: color-mix(in srgb, var(--status-red) 14%, transparent);
 }
 
 [data-theme="dark"] .signal-history__move--up,
 :root:not([data-theme="light"]) .signal-history__move--up {
-  color: #59cf78;
-  background: rgba(20, 85, 40, 0.30);
+  color: var(--status-green-ink);
+  background: color-mix(in srgb, var(--status-green) 30%, transparent);
 }
 
 [data-theme="dark"] .signal-history__move--down,
 :root:not([data-theme="light"]) .signal-history__move--down {
-  color: #f7826e;
-  background: rgba(160, 40, 30, 0.26);
+  color: var(--status-red-ink);
+  background: color-mix(in srgb, var(--status-red) 26%, transparent);
 }
 
 .stock-card__assessment-text {
@@ -2408,7 +2438,7 @@ button.stock-card__user-pill-trigger[aria-expanded="true"] {
 }
 
 [data-theme="light"] .stock-card__assessment-section {
-  border-color: rgba(41, 51, 24, 0.14);
+  border-color: rgba(41, 36, 42, 0.14);
 }
 
 .stock-card__assessment-section-title {
@@ -2702,29 +2732,29 @@ button.stock-card__user-pill-trigger.stock-card__user-pill--avoid,
 
 button.stock-card__user-pill-trigger.stock-card__user-pill--watch,
 [data-theme="light"] button.stock-card__user-pill-trigger.stock-card__user-pill--watch[aria-expanded="true"] {
-  background: rgba(168, 96, 0, 0.12) !important;
-  color: #A86000 !important;
+  background: color-mix(in srgb, var(--status-yellow) 12%, transparent) !important;
+  color: var(--status-yellow-ink) !important;
   border-color: transparent !important;
 }
 
 [data-theme="dark"] button.stock-card__user-pill-trigger.stock-card__user-pill--watch,
 :root:not([data-theme="light"]) button.stock-card__user-pill-trigger.stock-card__user-pill--watch {
-  background: rgba(253, 180, 75, 0.18) !important;
-  color: #FDB44B !important;
+  background: color-mix(in srgb, var(--status-yellow) 18%, transparent) !important;
+  color: var(--status-yellow-ink) !important;
   border-color: transparent !important;
 }
 
 button.stock-card__user-pill-trigger.stock-card__user-pill--queued,
 [data-theme="light"] button.stock-card__user-pill-trigger.stock-card__user-pill--queued[aria-expanded="true"] {
-  background: rgba(139, 92, 246, 0.15) !important;
-  color: #7c3aed !important;
+  background: color-mix(in srgb, var(--status-purple) 15%, transparent) !important;
+  color: var(--status-purple-ink) !important;
   border-color: transparent !important;
 }
 
 [data-theme="dark"] button.stock-card__user-pill-trigger.stock-card__user-pill--queued,
 :root:not([data-theme="light"]) button.stock-card__user-pill-trigger.stock-card__user-pill--queued {
-  background: rgba(167, 139, 250, 0.2) !important;
-  color: #c4b5fd !important;
+  background: color-mix(in srgb, var(--status-blue) 20%, transparent) !important;
+  color: var(--status-blue-ink) !important;
   border-color: transparent !important;
 }
 
@@ -2737,15 +2767,15 @@ button.stock-card__user-pill-trigger.stock-card__user-pill--own,
 
 button.stock-card__user-pill-trigger.stock-card__user-pill--hold,
 [data-theme="light"] button.stock-card__user-pill-trigger.stock-card__user-pill--hold[aria-expanded="true"] {
-  background: rgba(45, 69, 184, 0.12) !important;
-  color: #2D45B8 !important;
+  background: color-mix(in srgb, var(--status-blue) 12%, transparent) !important;
+  color: var(--status-blue-ink) !important;
   border-color: transparent !important;
 }
 
 [data-theme="dark"] button.stock-card__user-pill-trigger.stock-card__user-pill--hold,
 :root:not([data-theme="light"]) button.stock-card__user-pill-trigger.stock-card__user-pill--hold {
-  background: rgba(123, 144, 255, 0.20) !important;
-  color: #7B90FF !important;
+  background: color-mix(in srgb, var(--status-blue) 20%, transparent) !important;
+  color: var(--status-blue-ink) !important;
   border-color: transparent !important;
 }
 
@@ -2828,33 +2858,33 @@ button.stock-card__user-pill-trigger.stock-card__user-pill--hold,
 }
 
 .status-btn--watch.status-btn--active {
-  background: rgba(154, 82, 0, 0.13);
-  border-color: #9A5200;
-  color: #9A5200;
-  box-shadow: 0 0 0 1px rgba(154, 82, 0, 0.17);
+  background: color-mix(in srgb, var(--status-yellow) 13%, transparent);
+  border-color: var(--status-yellow-ink);
+  color: var(--status-yellow-ink);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--status-yellow) 17%, transparent);
 }
 
 [data-theme="dark"] .status-btn--watch.status-btn--active,
 :root:not([data-theme="light"]) .status-btn--watch.status-btn--active {
-  background: rgba(253, 180, 75, 0.16);
-  border-color: #FDB44B;
-  color: #FDB44B;
-  box-shadow: 0 0 0 1px rgba(253, 180, 75, 0.22);
+  background: color-mix(in srgb, var(--status-yellow) 16%, transparent);
+  border-color: var(--status-yellow-ink);
+  color: var(--status-yellow-ink);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--status-yellow) 22%, transparent);
 }
 
 .status-btn--queued.status-btn--active {
-  background: rgba(107, 33, 224, 0.15);
-  border-color: #6B21E0;
-  color: #6B21E0;
-  box-shadow: 0 0 0 1px rgba(107, 33, 224, 0.19);
+  background: color-mix(in srgb, var(--status-purple) 15%, transparent);
+  border-color: var(--status-purple-ink);
+  color: var(--status-purple-ink);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--status-purple) 19%, transparent);
 }
 
 [data-theme="dark"] .status-btn--queued.status-btn--active,
 :root:not([data-theme="light"]) .status-btn--queued.status-btn--active {
-  background: rgba(167, 139, 250, 0.22);
-  border-color: #A78BFA;
-  color: #A78BFA;
-  box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.26);
+  background: color-mix(in srgb, var(--status-blue) 22%, transparent);
+  border-color: var(--status-blue-ink);
+  color: var(--status-blue-ink);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--status-blue) 26%, transparent);
 }
 
 .status-btn--own.status-btn--active {
@@ -2865,18 +2895,18 @@ button.stock-card__user-pill-trigger.stock-card__user-pill--hold,
 }
 
 .status-btn--hold.status-btn--active {
-  background: rgba(26, 53, 214, 0.13);
-  border-color: #1A35D6;
-  color: #1A35D6;
-  box-shadow: 0 0 0 1px rgba(26, 53, 214, 0.17);
+  background: color-mix(in srgb, var(--status-blue) 13%, transparent);
+  border-color: var(--status-blue-ink);
+  color: var(--status-blue-ink);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--status-blue) 17%, transparent);
 }
 
 [data-theme="dark"] .status-btn--hold.status-btn--active,
 :root:not([data-theme="light"]) .status-btn--hold.status-btn--active {
-  background: rgba(123, 144, 255, 0.20);
-  border-color: #7B90FF;
-  color: #7B90FF;
-  box-shadow: 0 0 0 1px rgba(123, 144, 255, 0.24);
+  background: color-mix(in srgb, var(--status-blue) 20%, transparent);
+  border-color: var(--status-blue-ink);
+  color: var(--status-blue-ink);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--status-blue) 24%, transparent);
 }
 
 /* ---- Label toggle chips ---- */
@@ -3433,9 +3463,9 @@ textarea.form-control:focus {
   padding: 0.25rem 0.75rem;
   font-size: 0.75rem;
   font-weight: 600;
-  color: #92610a;
-  background: rgba(255, 193, 7, 0.12);
-  border: 1px solid rgba(255, 193, 7, 0.35);
+  color: var(--status-yellow-ink);
+  background: color-mix(in srgb, var(--status-yellow) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--status-yellow) 35%, transparent);
   border-radius: 999px;
   cursor: pointer;
   transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
@@ -3443,21 +3473,21 @@ textarea.form-control:focus {
 
 [data-theme="dark"] .disclaimer-pill-btn,
 :root:not([data-theme="light"]) .disclaimer-pill-btn {
-  color: #f0c060;
-  background: rgba(255, 193, 7, 0.14);
-  border-color: rgba(255, 193, 7, 0.3);
+  color: var(--status-yellow-ink);
+  background: color-mix(in srgb, var(--status-yellow) 14%, transparent);
+  border-color: color-mix(in srgb, var(--status-yellow) 30%, transparent);
 }
 
 .disclaimer-pill-btn:hover {
-  background: rgba(255, 193, 7, 0.2);
-  border-color: rgba(255, 193, 7, 0.5);
-  color: #7a5008;
+  background: color-mix(in srgb, var(--status-yellow) 20%, transparent);
+  border-color: color-mix(in srgb, var(--status-yellow) 50%, transparent);
+  color: var(--status-yellow-ink);
 }
 
 [data-theme="dark"] .disclaimer-pill-btn:hover,
 :root:not([data-theme="light"]) .disclaimer-pill-btn:hover {
-  background: rgba(255, 193, 7, 0.22);
-  color: #fcd34d;
+  background: color-mix(in srgb, var(--status-yellow) 22%, transparent);
+  color: var(--status-yellow-ink);
 }
 
 .disclaimer-pill-btn__icon {
@@ -3540,7 +3570,7 @@ textarea.form-control:focus {
 
 .active-filter-chip__remove-btn:hover {
   opacity: 1 !important;
-  color: var(--danger, #ff3b30);
+  color: var(--danger, var(--status-red-ink));
   text-decoration: none !important;
 }
 
@@ -3690,31 +3720,31 @@ textarea.form-control:focus {
   font-size: 0.78rem;
   font-weight: 500;
   border-radius: 999px;
-  border: 1px solid rgba(215, 0, 21, 0.35) !important;
-  background: rgba(215, 0, 21, 0.07) !important;
-  color: var(--danger, #d70015) !important;
+  border: 1px solid color-mix(in srgb, var(--status-red) 35%, transparent) !important;
+  background: color-mix(in srgb, var(--status-red) 7%, transparent) !important;
+  color: var(--danger, var(--status-red-ink)) !important;
   transition: background var(--transition-fast), color var(--transition-fast),
     border-color var(--transition-fast);
 }
 
 .filter-clear-button:hover {
-  background: rgba(215, 0, 21, 0.14) !important;
-  border-color: rgba(215, 0, 21, 0.55) !important;
-  color: var(--danger, #d70015) !important;
+  background: color-mix(in srgb, var(--status-red) 14%, transparent) !important;
+  border-color: color-mix(in srgb, var(--status-red) 55%, transparent) !important;
+  color: var(--danger, var(--status-red-ink)) !important;
   text-decoration: none !important;
 }
 
 [data-theme="dark"] .filter-clear-button,
 :root:not([data-theme="light"]) .filter-clear-button {
-  border-color: rgba(255, 69, 58, 0.35) !important;
-  background: rgba(255, 69, 58, 0.1) !important;
-  color: #ff453a !important;
+  border-color: color-mix(in srgb, var(--status-red) 35%, transparent) !important;
+  background: color-mix(in srgb, var(--status-red) 10%, transparent) !important;
+  color: var(--status-red-ink) !important;
 }
 
 [data-theme="dark"] .filter-clear-button:hover,
 :root:not([data-theme="light"]) .filter-clear-button:hover {
-  background: rgba(255, 69, 58, 0.18) !important;
-  border-color: rgba(255, 69, 58, 0.55) !important;
+  background: color-mix(in srgb, var(--status-red) 18%, transparent) !important;
+  border-color: color-mix(in srgb, var(--status-red) 55%, transparent) !important;
 }
 
 /* Filters toggle */
@@ -4583,52 +4613,52 @@ nav[aria-busy="true"][aria-label="Results pages"] .pagination-page-label {
    uses the Google yellow/gold hue, on the blue-yellow axis unaffected by
    red-green deficiency entirely. */
 .badge-rating-strong-sell {
-  background-color: rgba(166, 30, 17, 0.26) !important;
+  background-color: color-mix(in srgb, var(--status-red) 26%, transparent) !important;
   border: none !important;
-  color: #A61E11 !important;
+  color: var(--status-red-ink) !important;
 }
 
 [data-theme="dark"] .badge-rating-strong-sell,
 :root:not([data-theme="light"]) .badge-rating-strong-sell {
-  background-color: rgba(160, 40, 30, 0.26) !important;
-  color: #f7826e !important;
-  box-shadow: inset 0 0 0 1px rgba(247, 130, 110, 0.6) !important;
+  background-color: color-mix(in srgb, var(--status-red) 26%, transparent) !important;
+  color: var(--status-red-ink) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-red) 60%, transparent) !important;
 }
 
 .badge-rating-sell {
-  background-color: rgba(180, 51, 35, 0.16) !important;
+  background-color: color-mix(in srgb, var(--status-orange) 16%, transparent) !important;
   border: none !important;
-  color: #b43323 !important;
+  color: var(--status-orange-ink) !important;
 }
 
 [data-theme="dark"] .badge-rating-sell,
 :root:not([data-theme="light"]) .badge-rating-sell {
-  background-color: rgba(235, 144, 132, 0.20) !important;
-  color: #ed9a8f !important;
+  background-color: color-mix(in srgb, var(--status-orange) 20%, transparent) !important;
+  color: var(--status-orange-ink) !important;
 }
 
 .badge-rating-neutral {
-  background-color: rgba(136, 102, 2, 0.16) !important;
+  background-color: color-mix(in srgb, var(--status-yellow) 16%, transparent) !important;
   border: none !important;
-  color: #7e5e02 !important;
+  color: var(--status-yellow-ink) !important;
 }
 
 [data-theme="dark"] .badge-rating-neutral,
 :root:not([data-theme="light"]) .badge-rating-neutral {
-  background-color: rgba(231, 181, 65, 0.22) !important;
-  color: #e7b541 !important;
+  background-color: color-mix(in srgb, var(--status-yellow) 22%, transparent) !important;
+  color: var(--status-yellow-ink) !important;
 }
 
 .badge-rating-buy {
-  background-color: rgba(29, 114, 51, 0.16) !important;
+  background-color: color-mix(in srgb, var(--status-green) 16%, transparent) !important;
   border: none !important;
-  color: #1D7233 !important;
+  color: var(--status-green-ink) !important;
 }
 
 [data-theme="dark"] .badge-rating-buy,
 :root:not([data-theme="light"]) .badge-rating-buy {
-  background-color: rgba(144, 213, 163, 0.18) !important;
-  color: #90d5a3 !important;
+  background-color: color-mix(in srgb, var(--status-green) 18%, transparent) !important;
+  color: var(--status-green-ink) !important;
 }
 
 /* Notably darker/denser green than Buy (not just more opaque) — see the
@@ -4638,16 +4668,16 @@ nav[aria-busy="true"][aria-label="Results pages"] .pagination-page-label {
    this keeps the "darker than Buy" hierarchy (still well below Buy's
    #1D7233) while staying unambiguously green at a glance. */
 .badge-rating-strong-buy {
-  background-color: rgba(8, 99, 32, 0.30) !important;
+  background-color: color-mix(in srgb, var(--status-green) 30%, transparent) !important;
   border: none !important;
-  color: #085d1e !important;
+  color: var(--status-green-ink) !important;
 }
 
 [data-theme="dark"] .badge-rating-strong-buy,
 :root:not([data-theme="light"]) .badge-rating-strong-buy {
-  background-color: rgba(20, 85, 40, 0.30) !important;
-  color: #59cf78 !important;
-  box-shadow: inset 0 0 0 1px rgba(89, 207, 120, 0.55) !important;
+  background-color: color-mix(in srgb, var(--status-green) 30%, transparent) !important;
+  color: var(--status-green-ink) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-green) 55%, transparent) !important;
 }
 
 /* Make Bootstrap semantic badge colors translucent over glass; text for
@@ -4658,46 +4688,46 @@ nav[aria-busy="true"][aria-label="Results pages"] .pagination-page-label {
    same color, not just a close relative. */
 .badge.bg-success,
 .badge.bg-success-subtle {
-  background-color: rgba(8, 99, 32, 0.30) !important;
+  background-color: color-mix(in srgb, var(--status-green) 30%, transparent) !important;
   border: none !important;
-  color: #085d1e !important;
+  color: var(--status-green-ink) !important;
 }
 
 [data-theme="dark"] .badge.bg-success,
 [data-theme="dark"] .badge.bg-success-subtle,
 :root:not([data-theme="light"]) .badge.bg-success,
 :root:not([data-theme="light"]) .badge.bg-success-subtle {
-  background-color: rgba(20, 85, 40, 0.30) !important;
-  color: #59cf78 !important;
-  box-shadow: inset 0 0 0 1px rgba(89, 207, 120, 0.55) !important;
+  background-color: color-mix(in srgb, var(--status-green) 30%, transparent) !important;
+  color: var(--status-green-ink) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-green) 55%, transparent) !important;
 }
 
 .badge.bg-danger,
 .badge.bg-danger-subtle {
-  background-color: rgba(166, 30, 17, 0.26) !important;
+  background-color: color-mix(in srgb, var(--status-red) 26%, transparent) !important;
   border: none !important;
-  color: #A61E11 !important;
+  color: var(--status-red-ink) !important;
 }
 
 [data-theme="dark"] .badge.bg-danger,
 [data-theme="dark"] .badge.bg-danger-subtle,
 :root:not([data-theme="light"]) .badge.bg-danger,
 :root:not([data-theme="light"]) .badge.bg-danger-subtle {
-  background-color: rgba(160, 40, 30, 0.26) !important;
-  color: #f7826e !important;
-  box-shadow: inset 0 0 0 1px rgba(247, 130, 110, 0.6) !important;
+  background-color: color-mix(in srgb, var(--status-red) 26%, transparent) !important;
+  color: var(--status-red-ink) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-red) 60%, transparent) !important;
 }
 
 .badge.bg-warning {
-  background-color: rgba(136, 102, 2, 0.16) !important;
+  background-color: color-mix(in srgb, var(--status-yellow) 16%, transparent) !important;
   border: none !important;
-  color: #7e5e02 !important;
+  color: var(--status-yellow-ink) !important;
 }
 
 [data-theme="dark"] .badge.bg-warning,
 :root:not([data-theme="light"]) .badge.bg-warning {
-  background-color: rgba(231, 181, 65, 0.22) !important;
-  color: #e7b541 !important;
+  background-color: color-mix(in srgb, var(--status-yellow) 22%, transparent) !important;
+  color: var(--status-yellow-ink) !important;
 }
 
 .badge.bg-primary,
@@ -5092,9 +5122,9 @@ a:hover {
 }
 
 .glass-alert-warning {
-  background: rgba(255, 193, 7, 0.14);
+  background: color-mix(in srgb, var(--status-yellow) 14%, transparent);
   color: var(--text-primary);
-  border: 1px solid rgba(255, 193, 7, 0.35);
+  border: 1px solid color-mix(in srgb, var(--status-yellow) 35%, transparent);
 }
 
 .glass-link {
@@ -5759,40 +5789,40 @@ a:hover {
 }
 
 .undervalued-chip--good {
-  color: #14653c;
-  background: color-mix(in srgb, #14653c 12%, transparent);
-  border-color: color-mix(in srgb, #14653c 26%, transparent);
+  color: var(--status-green-ink);
+  background: color-mix(in srgb, var(--status-green-ink) 12%, transparent);
+  border-color: color-mix(in srgb, var(--status-green-ink) 26%, transparent);
 }
 
 .undervalued-chip--warn {
-  color: #964506;
-  background: color-mix(in srgb, #964506 12%, transparent);
-  border-color: color-mix(in srgb, #964506 26%, transparent);
+  color: var(--status-yellow-ink);
+  background: color-mix(in srgb, var(--status-yellow-ink) 12%, transparent);
+  border-color: color-mix(in srgb, var(--status-yellow-ink) 26%, transparent);
 }
 
 .undervalued-chip--danger {
-  color: #b91c1c;
-  background: color-mix(in srgb, #b91c1c 12%, transparent);
-  border-color: color-mix(in srgb, #b91c1c 26%, transparent);
+  color: var(--status-red-ink);
+  background: color-mix(in srgb, var(--status-red-ink) 12%, transparent);
+  border-color: color-mix(in srgb, var(--status-red-ink) 26%, transparent);
 }
 
 .undervalued-chip--info {
-  color: #2563eb;
-  background: color-mix(in srgb, #2563eb 12%, transparent);
-  border-color: color-mix(in srgb, #2563eb 26%, transparent);
+  color: var(--status-blue-ink);
+  background: color-mix(in srgb, var(--status-blue-ink) 12%, transparent);
+  border-color: color-mix(in srgb, var(--status-blue-ink) 26%, transparent);
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .undervalued-chip--good { color: #4ade80; }
-  :root:not([data-theme="light"]) .undervalued-chip--warn { color: #ebb234; }
-  :root:not([data-theme="light"]) .undervalued-chip--danger { color: #f87171; }
-  :root:not([data-theme="light"]) .undervalued-chip--info { color: #60a5fa; }
+  :root:not([data-theme="light"]) .undervalued-chip--good { color: var(--status-green-ink); }
+  :root:not([data-theme="light"]) .undervalued-chip--warn { color: var(--status-yellow-ink); }
+  :root:not([data-theme="light"]) .undervalued-chip--danger { color: var(--status-red-ink); }
+  :root:not([data-theme="light"]) .undervalued-chip--info { color: var(--status-blue-ink); }
 }
 
-:root[data-theme="dark"] .undervalued-chip--good { color: #4ade80; }
-:root[data-theme="dark"] .undervalued-chip--warn { color: #ebb234; }
-:root[data-theme="dark"] .undervalued-chip--danger { color: #f87171; }
-:root[data-theme="dark"] .undervalued-chip--info { color: #60a5fa; }
+:root[data-theme="dark"] .undervalued-chip--good { color: var(--status-green-ink); }
+:root[data-theme="dark"] .undervalued-chip--warn { color: var(--status-yellow-ink); }
+:root[data-theme="dark"] .undervalued-chip--danger { color: var(--status-red-ink); }
+:root[data-theme="dark"] .undervalued-chip--info { color: var(--status-blue-ink); }
 
 /* Criteria summary under the meta line — makes the screen visible even on a
    week where every pick comes through clean and carries no warning chips. */
@@ -5846,33 +5876,33 @@ a:hover {
 }
 
 .undervalued-pick__label--catalyst {
-  color: #14653c;
-  background: color-mix(in srgb, #14653c 12%, transparent);
-  border-color: color-mix(in srgb, #14653c 28%, transparent);
+  color: var(--status-green-ink);
+  background: color-mix(in srgb, var(--status-green-ink) 12%, transparent);
+  border-color: color-mix(in srgb, var(--status-green-ink) 28%, transparent);
 }
 
 .undervalued-pick__label--bear {
-  color: #a2360a;
-  background: color-mix(in srgb, #a2360a 12%, transparent);
-  border-color: color-mix(in srgb, #a2360a 28%, transparent);
+  color: var(--status-yellow-ink);
+  background: color-mix(in srgb, var(--status-yellow-ink) 12%, transparent);
+  border-color: color-mix(in srgb, var(--status-yellow-ink) 28%, transparent);
 }
 
 /* Both labels need lighter text on a dark ground to stay legible. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .undervalued-pick__label--catalyst {
-    color: #4ade80;
+    color: var(--status-green-ink);
   }
   :root:not([data-theme="light"]) .undervalued-pick__label--bear {
-    color: #fb923c;
+    color: var(--status-yellow-ink);
   }
 }
 
 :root[data-theme="dark"] .undervalued-pick__label--catalyst {
-  color: #4ade80;
+  color: var(--status-green-ink);
 }
 
 :root[data-theme="dark"] .undervalued-pick__label--bear {
-  color: #fb923c;
+  color: var(--status-yellow-ink);
 }
 
 .undervalued-pick__value {
@@ -8362,24 +8392,24 @@ article.stock-card .stock-card__price-flags .stock-card__price-trend-pill {
 /* Early Momentum flag (card price row): violet outline, distinct from the
    green Bottom, blue Momentum and the amber/red risk flags. */
 article.stock-card .stock-card__price-flags .stock-card__price-trend-pill--early-momentum {
-  color: #7a2fb0 !important;
+  color: var(--status-purple-ink) !important;
   box-shadow: inset 0 0 0 1px currentColor !important;
 }
 article.stock-card .stock-card__price-flags .stock-card__price-trend-pill--momentum {
-  color: #1f5fbf !important;
+  color: var(--status-blue-ink) !important;
 }
 [data-theme="dark"] article.stock-card .stock-card__price-flags .stock-card__price-trend-pill--early-momentum {
-  color: #d0a3f5 !important;
+  color: var(--status-purple-ink) !important;
 }
 [data-theme="dark"] article.stock-card .stock-card__price-flags .stock-card__price-trend-pill--momentum {
-  color: #6fa8ff !important;
+  color: var(--status-blue-ink) !important;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) article.stock-card .stock-card__price-flags .stock-card__price-trend-pill--early-momentum {
-    color: #d0a3f5 !important;
+    color: var(--status-purple-ink) !important;
   }
   :root:not([data-theme="light"]) article.stock-card .stock-card__price-flags .stock-card__price-trend-pill--momentum {
-    color: #6fa8ff !important;
+    color: var(--status-blue-ink) !important;
   }
 }
 
@@ -8396,9 +8426,9 @@ button.accordion-button.ai-accordion-button:focus-visible,
 
 /* Dark-theme text contrast: these two were 4.0:1 against their tinted
    backgrounds (need 4.5:1). */
-[data-theme="dark"] .about-page-section-title--disclaimer { color: #ffb3ac; }
-[data-theme="dark"] .history-price-chart--down .history-price-chart__change { color: #f47a66; }
+[data-theme="dark"] .about-page-section-title--disclaimer { color: var(--status-red-ink); }
+[data-theme="dark"] .history-price-chart--down .history-price-chart__change { color: var(--status-red-ink); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .about-page-section-title--disclaimer { color: #ffb3ac; }
-  :root:not([data-theme="light"]) .history-price-chart--down .history-price-chart__change { color: #f47a66; }
+  :root:not([data-theme="light"]) .about-page-section-title--disclaimer { color: var(--status-red-ink); }
+  :root:not([data-theme="light"]) .history-price-chart--down .history-price-chart__change { color: var(--status-red-ink); }
 }
