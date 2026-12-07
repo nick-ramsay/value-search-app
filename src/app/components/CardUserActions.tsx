@@ -346,6 +346,16 @@ export default function CardUserActions({
     </p>
   ) : null;
 
+  // Holds the position line's space while the saved status is still loading, so cards don't
+  // jump when an Own/Hold card's line arrives. (Same convention as the labels placeholder:
+  // it goes away as soon as the load resolves, whether or not there is a line to show.)
+  const priceContextPlaceholder = statusLoading ? (
+    <div className="stock-card__position-line stock-card__position-line--loading" aria-hidden>
+      <span className="skel skel--position-text" />
+      <span className="skel skel--position-pill" />
+    </div>
+  ) : null;
+
   const actionBarContent = (
     <div className="stock-card__user-actions-row">
       {!targetPillSlotId && targetPillContent}
@@ -663,7 +673,7 @@ export default function CardUserActions({
     <>
       {priceContextSlotEl &&
         priceContextContent &&
-        createPortal(priceContextContent, priceContextSlotEl)}
+        createPortal(priceContextContent ?? priceContextPlaceholder, priceContextSlotEl)}
       {targetPillSlotEl &&
         targetPillContent &&
         createPortal(targetPillContent, targetPillSlotEl)}

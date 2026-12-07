@@ -3156,6 +3156,21 @@ button.stock-card__user-pill-trigger.stock-card__user-pill--hold,
   border-radius: 999px;
 }
 
+.skel--position-text {
+  width: 6.6rem;
+  height: 0.8rem;
+}
+
+.skel--position-pill {
+  width: 3.9rem;
+  height: 1.17rem;
+}
+
+/* .skel (declared later in the file) sets its own radius, so match its specificity+1. */
+.stock-card__position-line--loading .skel--position-pill {
+  border-radius: 999px;
+}
+
 .skel--label-pill-narrow {
   width: 2.5rem;
 }
