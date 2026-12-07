@@ -4,7 +4,7 @@ import { fetchUserStockData } from "@/lib/user-stock-data-client";
 import { useEffect, useState, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { useSession } from "next-auth/react";
-import { buildPositionLine, buildTargetDistanceLine } from "@/lib/stock-card-display";
+import { buildPositionLine } from "@/lib/stock-card-display";
 import CardStatusSelect from "./CardStatusSelect";
 
 const STATUS_LABELS: Record<string, string> = {
@@ -319,49 +319,29 @@ export default function CardUserActions({
       ? document.getElementById(priceContextSlotId)
       : null;
 
-  const targetDistance = buildTargetDistanceLine(
-    currentPrice,
-    status,
-    buyTarget,
-    sellTarget,
-  );
-
   const position = buildPositionLine(currentPrice, status, purchasePrice);
 
-  const priceContextContent =
-    position || targetDistance ? (
-      <>
-        {position ? (
-          <p
-            className={`stock-card__position-line stock-card__position-line--${position.tone} mb-0`}
-            aria-label={position.ariaLabel}
-          >
-            <span className="stock-card__position-line__label">Paid</span>
-            <span className="stock-card__position-line__paid">${position.paid}</span>
-            <span className="stock-card__position-line__sep" aria-hidden>
-              ·
-            </span>
-            <span className="stock-card__position-line__gain">
-              {position.tone !== "flat" ? (
-                <i
-                  className={`bi ${position.tone === "gain" ? "bi-caret-up-fill" : "bi-caret-down-fill"}`}
-                  aria-hidden
-                />
-              ) : null}
-              {position.pct}
-            </span>
-          </p>
+  // Own/Hold only: a small tinted pill with the % change since purchase (same pill language as
+  // the rating and trend labels), then the purchase price as quiet supporting text.
+  const priceContextContent = position ? (
+    <p
+      className={`stock-card__position-line stock-card__position-line--${position.tone} mb-0`}
+      aria-label={position.ariaLabel}
+      title={`Purchased at $${position.paid}`}
+    >
+      <span className="stock-card__position-line__gain">
+        {position.tone !== "flat" ? (
+          <i
+            className={`bi ${position.tone === "gain" ? "bi-caret-up-fill" : "bi-caret-down-fill"}`}
+            aria-hidden
+          />
         ) : null}
-        {targetDistance ? (
-          <p
-            className={`stock-card__price-context stock-card__price-context--${targetDistance.tone} mb-0`}
-            aria-label={targetDistance.ariaLabel}
-          >
-            {targetDistance.text}
-          </p>
-        ) : null}
-      </>
-    ) : null;
+        {position.pct}
+      </span>{" "}
+      <span className="stock-card__position-line__label">Bought at</span>{" "}
+      <span className="stock-card__position-line__paid">${position.paid}</span>
+    </p>
+  ) : null;
 
   const actionBarContent = (
     <div className="stock-card__user-actions-row">
