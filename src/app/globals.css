@@ -1008,14 +1008,37 @@ button.accordion-button.ai-accordion-button:focus-visible {
   color: var(--accent-fg);
 }
 
+/* News summary modal – same compact header treatment as the score breakdown modal
+   (Bootstrap's default 1.25rem title and 1rem + 1rem padding left a ~32px gap
+   between the title and the text). */
+.news-summary-modal .modal-header {
+  align-items: flex-start;
+  background: transparent;
+  padding: 1.15rem 1.4rem 0.3rem;
+  color: var(--text-primary);
+}
+
+.news-summary-modal .modal-title {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.news-summary-modal .modal-body {
+  background: transparent;
+  padding: 0.45rem 1.4rem 1.3rem;
+}
+
 .news-summary-modal__text {
+  font-size: 0.95rem;
   line-height: 1.6;
   color: var(--text-primary);
   white-space: pre-wrap;
 }
 
 .news-summary-modal__updated {
-  margin-top: 0.75rem;
+  margin-top: 0.9rem;
   font-size: 0.8rem;
   color: var(--text-tertiary);
 }
