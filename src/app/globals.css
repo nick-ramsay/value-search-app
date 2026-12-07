@@ -8629,3 +8629,84 @@ button.accordion-button.ai-accordion-button:focus-visible,
   :root:not([data-theme="light"]) .about-page-section-title--disclaimer { color: var(--status-red-ink); }
   :root:not([data-theme="light"]) .history-price-chart--down .history-price-chart__change { color: var(--status-red-ink); }
 }
+
+/* ---------------------------------------------------------------------------
+   Quieter quote card: one coloured verdict (the rating) per card. The score, target and labels
+   read as plain secondary text, and the sector/industry/country line has no icons.
+   --------------------------------------------------------------------------- */
+article.stock-card .stock-card__signals {
+  column-gap: 0.5rem;
+}
+
+/* Score: plain text beside the rating pill (still a button; keeps the ⓘ affordance). */
+article.stock-card .stock-card__signals > button.stock-card__score-pill:not([class*="badge-rating"]) {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--text-secondary) !important;
+  padding-left: 0.1rem !important;
+  padding-right: 0.1rem !important;
+}
+
+/* Target: plain text, no outline, no bullseye. The fulfilled tick keeps its colour. */
+html:root article.stock-card .stock-card__signals .stock-card__target-pill.stock-card__target-pill:not(.stock-card__target-pill--fulfilled) {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--text-secondary) !important;
+  padding-left: 0.1rem !important;
+  padding-right: 0.1rem !important;
+}
+
+html article.stock-card .stock-card__signals .stock-card__target-pill--fulfilled {
+  border: 0 !important;
+  box-shadow: none !important;
+  padding-left: 0.1rem !important;
+  padding-right: 0.1rem !important;
+}
+
+article.stock-card .stock-card__target-pill > .bi-bullseye {
+  display: none;
+}
+
+/* Labels: plain tags. */
+article.stock-card .stock-card__label-pill {
+  background: transparent !important;
+  border-color: transparent !important;
+  padding-left: 0.1rem;
+  padding-right: 0.1rem;
+  color: var(--text-tertiary);
+}
+
+article.stock-card .stock-card__label-pill-icon {
+  display: none;
+}
+
+article.stock-card .stock-card__label-pill-text::before {
+  content: "#";
+  opacity: 0.6;
+}
+
+/* Sector / industry / country: no icons; items separated by a dot that is clipped when an item
+   starts a new line (the overflow + negative-margin trick), so a wrapped line never ends in "·". */
+.stock-card__meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  overflow: hidden;
+}
+
+.stock-card__meta-item {
+  position: relative;
+  margin-left: -0.9rem;
+  padding: 0 0.9rem 0 0.9rem;
+}
+
+.stock-card__meta-item::before {
+  content: "·";
+  position: absolute;
+  left: 0.4rem;
+}
+
+.stock-card__meta-icon {
+  display: none;
+}

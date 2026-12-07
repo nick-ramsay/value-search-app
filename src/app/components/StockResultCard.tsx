@@ -1,7 +1,7 @@
 "use client";
 
 import { countryLabel } from "@/lib/country";
-import { Fragment, useState, useCallback, useRef, useId } from "react";
+import { useState, useCallback, useRef, useId } from "react";
 import { useSession } from "next-auth/react";
 import { getRatingBadgeClass, toTitleCase } from "@/lib/ai-rating-display";
 import type { ValueRecord, ValueSearchScoreDisplay } from "@/lib/value-search";
@@ -430,14 +430,11 @@ export default function StockResultCard({
 
           return (
             <p className="stock-card__meta-row mb-0">
-              {metaItems.map((m, i) => (
-                <Fragment key={m.text}>
-                  {i > 0 && " • "}
-                  <span title={m.label} className="stock-card__meta-item">
-                    <i className={`bi ${m.icon} stock-card__meta-icon`} aria-hidden />
-                    {m.text}
-                  </span>
-                </Fragment>
+              {metaItems.map((m) => (
+                <span key={m.text} title={m.label} className="stock-card__meta-item">
+                  <i className={`bi ${m.icon} stock-card__meta-icon`} aria-hidden />
+                  {m.text}
+                </span>
               ))}
             </p>
           );
