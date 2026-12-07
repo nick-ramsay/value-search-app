@@ -207,6 +207,9 @@ export default function CardUserActions({
   // while we don't yet know whether the card has one.
   const positionPlaceholder = (
     <div className="stock-card__position-line stock-card__position-line--loading" aria-hidden>
+      <span className="stock-card__ledger-label">
+        <span className="skel skel--ledger-bar" />
+      </span>
       <span className="skel skel--position-text" />
       <span className="skel skel--position-pill" />
     </div>
@@ -340,19 +343,19 @@ export default function CardUserActions({
 
   const position = buildPositionLine(currentPrice, status, purchasePrice);
 
-  // Own/Hold only: the purchase price as quiet text on the left, and the % change since
-  // purchase as a small tinted pill (same pill language as the rating and trend labels)
-  // at the right end of the row.
+  // Own/Hold only: the second row of the price "ledger" (Price / Bought). The purchase price
+  // sits in the same value column as the current price, then the % change as a small tinted
+  // pill (the same pill language as the rating and trend labels).
   const priceContextContent = position ? (
     <p
       className={`stock-card__position-line stock-card__position-line--${position.tone} mb-0`}
       aria-label={position.ariaLabel}
       title={`Purchased at $${position.paid}`}
     >
-      <span className="stock-card__position-line__bought">
-        <span className="stock-card__position-line__label">Bought at</span>{" "}
-        <span className="stock-card__position-line__paid">${position.paid}</span>
-      </span>{" "}
+      <span className="stock-card__ledger-label" aria-hidden>
+        Bought
+      </span>
+      <span className="stock-card__position-line__paid">${position.paid}</span>
       <span className="stock-card__position-line__gain">
         {position.tone !== "flat" ? (
           <i
@@ -365,9 +368,9 @@ export default function CardUserActions({
     </p>
   ) : null;
 
-  // Holds the position line's space while the saved status is still loading, so cards don't
-  // jump when an Own/Hold card's line arrives. (Same convention as the labels placeholder:
-  // it goes away as soon as the load resolves, whether or not there is a line to show.)
+  // Holds the second ledger row's space while the saved status is still loading, so cards
+  // don't jump when an Own/Hold card's row arrives (it goes away as soon as the load resolves,
+  // whether or not there is a row to show).
   const priceContextPlaceholder = statusLoading ? positionPlaceholder : null;
 
   const actionBarContent = (

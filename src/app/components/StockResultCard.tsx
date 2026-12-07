@@ -478,6 +478,9 @@ export default function StockResultCard({
         <div className="stock-card__price-row">
           {typeof item.price === "number" && !Number.isNaN(item.price) ? (
           <div className="stock-card__price-row-inner">
+            <span className="stock-card__ledger-label" aria-hidden>
+              Price
+            </span>
             <p
               className="stock-card__subheader"
               aria-label={`Price: $${item.price.toFixed(2)} USD`}
