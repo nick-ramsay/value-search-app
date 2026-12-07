@@ -1164,6 +1164,74 @@ button.accordion-button.ai-accordion-button:focus-visible {
 }
 
 /* Price row – below name/symbol (tighter gap from title, less space before signals) */
+.stock-card__price-context-slot {
+  padding: 0 var(--stock-card-side-padding);
+}
+.stock-card__price-context-slot:empty {
+  display: none;
+}
+.stock-card__price-context-slot:not(:empty) {
+  margin-top: -0.2rem;
+  padding-bottom: 0.25rem;
+}
+
+/* Own/Hold position under the price: "Paid $30.50 · ▲ 12.4%". One quiet line — muted label,
+   the purchase price in the secondary text colour, and only the percent carries colour. */
+.stock-card__position-line,
+.stock-card__price-context {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.2rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.3;
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.stock-card__position-line__paid {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.stock-card__position-line__sep {
+  opacity: 0.6;
+}
+
+.stock-card__position-line__gain {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-weight: 700;
+}
+
+.stock-card__position-line__gain .bi {
+  font-size: 0.6rem;
+}
+
+.stock-card__position-line--gain .stock-card__position-line__gain {
+  color: var(--status-green-ink);
+}
+
+.stock-card__position-line--loss .stock-card__position-line__gain {
+  color: var(--status-red-ink);
+}
+
+.stock-card__position-line--flat .stock-card__position-line__gain {
+  color: var(--text-secondary);
+}
+
+/* Distance-to-target line shares the same quiet treatment. */
+.stock-card__price-context--fulfilled {
+  color: var(--status-green-ink);
+  font-weight: 600;
+}
+
+.stock-card__price-context--close {
+  color: var(--status-yellow-ink);
+}
+
 .stock-card__price-row {
   margin-top: -0.35rem;
   padding: 0 var(--stock-card-side-padding) 0.25rem;
@@ -7407,6 +7475,13 @@ a:hover {
 .status-confirm-dialog__close .bi {
   font-size: 1.1rem;
   line-height: 1;
+}
+
+.status-confirm-dialog__hint {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
 }
 
 .status-confirm-dialog__textarea {

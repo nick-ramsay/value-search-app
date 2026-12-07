@@ -3,6 +3,8 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { connectDB } from "@/lib/mongoose-connect";
+import clientPromise from "@/lib/mongodb";
+import { isOwnedStatus, resolvePurchasePrice } from "@/lib/purchase-price";
 import UserStockData, {
   type StatusType,
   type IComment,
@@ -13,6 +15,7 @@ type UserStockDataDoc = {
   comments?: unknown[];
   buyTarget?: number | null;
   sellTarget?: number | null;
+  purchasePrice?: number | null;
   label?: string | null;
   labels?: unknown[];
 } | null;
@@ -34,6 +37,7 @@ function toPayload(doc: UserStockDataDoc) {
     comments: doc?.comments ?? [],
     buyTarget: doc?.buyTarget ?? undefined,
     sellTarget: doc?.sellTarget ?? undefined,
+    purchasePrice: doc?.purchasePrice ?? undefined,
     label: rawLabel || undefined,
     labels,
   };
@@ -107,9 +111,28 @@ type PatchBody = {
   note?: string;
   buyTarget?: number | null;
   sellTarget?: number | null;
+  /** Price paid per share; only kept while the status is Own or Hold. */
+  purchasePrice?: number | null;
   label?: string | null;
   labels?: string[];
 };
+
+/** The stock's current price from the quotes collection (undefined if unavailable). */
+async function currentPriceFor(symbol: string): Promise<number | undefined> {
+  const dbName = process.env.MONGODB_DB;
+  if (!dbName) return undefined;
+  try {
+    const client = await clientPromise;
+    const doc = await client
+      .db(dbName)
+      .collection(process.env.MONGODB_STOCK_QUOTES_COLLECTION ?? "stock-quotes")
+      .findOne({ symbol }, { projection: { "quote.price": 1 } });
+    const price = Number((doc as { quote?: { price?: unknown } } | null)?.quote?.price);
+    return Number.isFinite(price) && price > 0 ? price : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 export async function PATCH(request: Request) {
   const session = await getServerSession(authOptions);
@@ -145,6 +168,7 @@ export async function PATCH(request: Request) {
     comments: IComment[];
     buyTarget?: number | null;
     sellTarget?: number | null;
+    purchasePrice?: number | null;
     label?: string | null;
     labels?: string[];
   }> = {};
@@ -152,6 +176,22 @@ export async function PATCH(request: Request) {
   if (body.comments !== undefined) update.comments = body.comments;
   if (body.buyTarget !== undefined) update.buyTarget = body.buyTarget;
   if (body.sellTarget !== undefined) update.sellTarget = body.sellTarget;
+
+  // Purchase price rules (see lib/purchase-price.ts): defaults to today's price when moving
+  // into Own/Hold, survives Own <-> Hold, cleared on leaving, explicit edits win.
+  const existing = await UserStockData.findOne({ userId: session.user.id, symbol }).lean<{
+    status?: string;
+  } | null>();
+  const enteringOwned =
+    body.status !== undefined && isOwnedStatus(body.status) && !isOwnedStatus(existing?.status);
+  const purchasePrice = resolvePurchasePrice({
+    previousStatus: existing?.status,
+    nextStatus: body.status,
+    requested: body.purchasePrice,
+    currentPrice:
+      enteringOwned && body.purchasePrice === undefined ? await currentPriceFor(symbol) : undefined,
+  });
+  if (purchasePrice !== undefined) update.purchasePrice = purchasePrice;
   if (Array.isArray(body.labels)) {
     const normalized = Array.from(
       new Set(
@@ -186,6 +226,7 @@ export async function PATCH(request: Request) {
     comments: doc.comments,
     buyTarget: doc.buyTarget ?? undefined,
     sellTarget: doc.sellTarget ?? undefined,
+    purchasePrice: doc.purchasePrice ?? undefined,
     label: typeof doc.label === "string" ? doc.label : undefined,
     labels: Array.isArray(doc.labels)
       ? (doc.labels as unknown[]).filter(

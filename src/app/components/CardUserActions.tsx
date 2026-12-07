@@ -4,7 +4,7 @@ import { fetchUserStockData } from "@/lib/user-stock-data-client";
 import { useEffect, useState, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { useSession } from "next-auth/react";
-import { buildTargetDistanceLine } from "@/lib/stock-card-display";
+import { buildPositionLine, buildTargetDistanceLine } from "@/lib/stock-card-display";
 import CardStatusSelect from "./CardStatusSelect";
 
 const STATUS_LABELS: Record<string, string> = {
@@ -79,6 +79,7 @@ export default function CardUserActions({
   const [statusUpdating, setStatusUpdating] = useState(false);
   const [buyTarget, setBuyTarget] = useState<number | undefined>(undefined);
   const [sellTarget, setSellTarget] = useState<number | undefined>(undefined);
+  const [purchasePrice, setPurchasePrice] = useState<number | undefined>(undefined);
   const [targetSaving, setTargetSaving] = useState(false);
   const [labels, setLabels] = useState<string[]>([]);
   const [labelSaving, setLabelSaving] = useState(false);
@@ -126,6 +127,7 @@ export default function CardUserActions({
           setStatus(data.status ?? "");
           setBuyTarget(data.buyTarget != null ? Number(data.buyTarget) : undefined);
           setSellTarget(data.sellTarget != null ? Number(data.sellTarget) : undefined);
+          setPurchasePrice(data.purchasePrice != null ? Number(data.purchasePrice) : undefined);
           const serverLabels: string[] = Array.isArray(data.labels)
             ? data.labels.filter((l: unknown): l is string => typeof l === "string")
             : [];
@@ -145,7 +147,7 @@ export default function CardUserActions({
   }, [sessionStatus, symbol]);
 
   const saveTarget = useCallback(
-    (field: "buyTarget" | "sellTarget", value: number | null) => {
+    (field: "buyTarget" | "sellTarget" | "purchasePrice", value: number | null) => {
       if (!symbol) return;
       setTargetSaving(true);
       fetch("/api/user-stock-data", {
@@ -157,6 +159,8 @@ export default function CardUserActions({
         .then((data) => {
           if (field === "buyTarget") {
             setBuyTarget(data?.buyTarget != null ? Number(data.buyTarget) : undefined);
+          } else if (field === "purchasePrice") {
+            setPurchasePrice(data?.purchasePrice != null ? Number(data.purchasePrice) : undefined);
           } else {
             setSellTarget(data?.sellTarget != null ? Number(data.sellTarget) : undefined);
           }
@@ -222,6 +226,19 @@ export default function CardUserActions({
       }
       return next;
     });
+  };
+
+  const commitPurchasePrice = (raw: string) => {
+    const trimmed = raw.trim();
+    const num = trimmed === "" ? null : parseFloat(trimmed);
+    if (num !== null && !Number.isNaN(num) && num > 0) {
+      if (num === purchasePrice) return;
+      setPurchasePrice(num);
+      saveTarget("purchasePrice", num);
+    } else if (trimmed === "" && purchasePrice !== undefined) {
+      setPurchasePrice(undefined);
+      saveTarget("purchasePrice", null);
+    }
   };
 
   const showBuyTargetInput = status === "Avoid" || status === "Watch" || status === "Queued";
@@ -309,14 +326,42 @@ export default function CardUserActions({
     sellTarget,
   );
 
-  const priceContextContent = targetDistance ? (
-    <p
-      className={`stock-card__price-context stock-card__price-context--${targetDistance.tone} mb-0`}
-      aria-label={targetDistance.ariaLabel}
-    >
-      {targetDistance.text}
-    </p>
-  ) : null;
+  const position = buildPositionLine(currentPrice, status, purchasePrice);
+
+  const priceContextContent =
+    position || targetDistance ? (
+      <>
+        {position ? (
+          <p
+            className={`stock-card__position-line stock-card__position-line--${position.tone} mb-0`}
+            aria-label={position.ariaLabel}
+          >
+            <span className="stock-card__position-line__label">Paid</span>
+            <span className="stock-card__position-line__paid">${position.paid}</span>
+            <span className="stock-card__position-line__sep" aria-hidden>
+              ·
+            </span>
+            <span className="stock-card__position-line__gain">
+              {position.tone !== "flat" ? (
+                <i
+                  className={`bi ${position.tone === "gain" ? "bi-caret-up-fill" : "bi-caret-down-fill"}`}
+                  aria-hidden
+                />
+              ) : null}
+              {position.pct}
+            </span>
+          </p>
+        ) : null}
+        {targetDistance ? (
+          <p
+            className={`stock-card__price-context stock-card__price-context--${targetDistance.tone} mb-0`}
+            aria-label={targetDistance.ariaLabel}
+          >
+            {targetDistance.text}
+          </p>
+        ) : null}
+      </>
+    ) : null;
 
   const actionBarContent = (
     <div className="stock-card__user-actions-row">
@@ -390,6 +435,9 @@ export default function CardUserActions({
             compact={compact}
             initialStatus={status}
             onStatusChange={handleStatusChange}
+            currentPrice={currentPrice}
+            purchasePrice={purchasePrice}
+            onPurchasePriceChange={setPurchasePrice}
             onStatusUpdateStart={() => setStatusUpdating(true)}
             onStatusUpdateEnd={handleStatusChangeEnd}
           />
@@ -454,6 +502,55 @@ export default function CardUserActions({
                 disabled={targetSaving}
                 aria-label="Clear buy target"
                 title="Clear buy target"
+              >
+                <i className="bi bi-x-lg" aria-hidden />
+              </button>
+            </div>
+          </div>
+        ) : null}
+        {showSellTargetInput ? (
+          <div className="stock-card__user-form stock-card__user-form--target">
+            <label htmlFor={`purchase-price-${cardId}`} className="stock-card__user-label">
+              Purchase price
+            </label>
+            <div className="stock-card__target-row">
+              <div className="stock-card__target-input-wrap">
+                <span className="stock-card__target-input-prefix" aria-hidden="true">
+                  $
+                </span>
+                <input
+                  key={`purchase-${cardId}-${purchasePrice ?? "empty"}`}
+                  id={`purchase-price-${cardId}`}
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  className="stock-card__target-input"
+                  placeholder="Price you paid"
+                  defaultValue={
+                    purchasePrice != null && purchasePrice > 0 ? String(purchasePrice) : ""
+                  }
+                  disabled={targetSaving}
+                  onBlur={(e) => commitPurchasePrice(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key !== "Enter") return;
+                    e.preventDefault();
+                    commitPurchasePrice((e.target as HTMLInputElement).value);
+                    focusNextInContainer(userActionsCollapseId);
+                  }}
+                  aria-label="Purchase price in dollars"
+                />
+              </div>
+              <button
+                type="button"
+                className="stock-card__target-clear-btn"
+                onClick={() => {
+                  if (targetSaving) return;
+                  setPurchasePrice(undefined);
+                  saveTarget("purchasePrice", null);
+                }}
+                disabled={targetSaving}
+                aria-label="Clear purchase price"
+                title="Clear purchase price"
               >
                 <i className="bi bi-x-lg" aria-hidden />
               </button>

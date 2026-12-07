@@ -20,6 +20,12 @@ type CardStatusSelectProps = {
   compact?: boolean;
   initialStatus?: string;
   onStatusChange?: (status: string) => void;
+  /** Current share price - the default purchase price when moving to Own/Hold. */
+  currentPrice?: number;
+  /** Stored purchase price (if any), so the prompt can say whether it carries over. */
+  purchasePrice?: number;
+  /** Called with the purchase price the server stored after a status change. */
+  onPurchasePriceChange?: (price: number | undefined) => void;
   onStatusUpdateStart?: () => void;
   onStatusUpdateEnd?: () => void;
 };
@@ -29,6 +35,9 @@ export default function CardStatusSelect({
   compact = false,
   initialStatus,
   onStatusChange,
+  currentPrice,
+  purchasePrice,
+  onPurchasePriceChange,
   onStatusUpdateStart,
   onStatusUpdateEnd,
 }: CardStatusSelectProps) {
@@ -102,6 +111,9 @@ export default function CardStatusSelect({
         const s = (data?.status ?? value) as StatusValue;
         setStatus(s);
         onStatusChange?.(s);
+        onPurchasePriceChange?.(
+          data?.purchasePrice != null ? Number(data.purchasePrice) : undefined,
+        );
       })
       .finally(() => { setSaving(false); onStatusUpdateEnd?.(); });
   };
@@ -110,6 +122,20 @@ export default function CardStatusSelect({
 
   const pendingLabel =
     pendingStatus === "" ? "Clear" : STATUS_OPTIONS.find((o) => o.value === pendingStatus)?.label;
+
+  const owned = (s: string) => s === "Own" || s === "Hold";
+  const money = (n: number) => `$${n.toFixed(2)}`;
+  // Moving INTO Own/Hold starts the purchase price at today's price; Own <-> Hold keeps it.
+  const purchaseHint =
+    pendingStatus && owned(pendingStatus)
+      ? owned(status)
+        ? purchasePrice != null && purchasePrice > 0
+          ? `Purchase price stays ${money(purchasePrice)}.`
+          : null
+        : typeof currentPrice === "number" && currentPrice > 0
+          ? `Purchase price will start at ${money(currentPrice)} (today's price). You can change it on the card.`
+          : null
+      : null;
 
   const confirmDialog =
     pendingStatus !== null && mounted && typeof document !== "undefined"
@@ -137,6 +163,10 @@ export default function CardStatusSelect({
                   <i className="bi bi-x" aria-hidden />
                 </button>
               </div>
+
+              {purchaseHint ? (
+                <p className="status-confirm-dialog__hint">{purchaseHint}</p>
+              ) : null}
 
               <textarea
                 ref={noteInputRef}
