@@ -3454,7 +3454,7 @@ textarea.form-control:focus {
   border-color: var(--glass-border-subtle) !important;
 }
 
-/* Disclaimer pill button – visible warning tint, clearly important */
+/* Disclaimer pill button – important notice, same red as the About page disclaimer card */
 .disclaimer-pill-btn {
   display: inline-flex;
   align-items: center;
@@ -3463,31 +3463,18 @@ textarea.form-control:focus {
   padding: 0.25rem 0.75rem;
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--status-yellow-ink);
-  background: color-mix(in srgb, var(--status-yellow) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--status-yellow) 35%, transparent);
+  color: var(--status-red-ink);
+  background: color-mix(in srgb, var(--status-red) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--status-red) 45%, transparent);
   border-radius: 999px;
   cursor: pointer;
   transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
 }
 
-[data-theme="dark"] .disclaimer-pill-btn,
-:root:not([data-theme="light"]) .disclaimer-pill-btn {
-  color: var(--status-yellow-ink);
-  background: color-mix(in srgb, var(--status-yellow) 14%, transparent);
-  border-color: color-mix(in srgb, var(--status-yellow) 30%, transparent);
-}
-
 .disclaimer-pill-btn:hover {
-  background: color-mix(in srgb, var(--status-yellow) 20%, transparent);
-  border-color: color-mix(in srgb, var(--status-yellow) 50%, transparent);
-  color: var(--status-yellow-ink);
-}
-
-[data-theme="dark"] .disclaimer-pill-btn:hover,
-:root:not([data-theme="light"]) .disclaimer-pill-btn:hover {
-  background: color-mix(in srgb, var(--status-yellow) 22%, transparent);
-  color: var(--status-yellow-ink);
+  background: color-mix(in srgb, var(--status-red) 22%, transparent);
+  border-color: color-mix(in srgb, var(--status-red) 60%, transparent);
+  color: var(--status-red-ink);
 }
 
 .disclaimer-pill-btn__icon {
