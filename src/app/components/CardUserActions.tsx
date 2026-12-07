@@ -321,14 +321,19 @@ export default function CardUserActions({
 
   const position = buildPositionLine(currentPrice, status, purchasePrice);
 
-  // Own/Hold only: a small tinted pill with the % change since purchase (same pill language as
-  // the rating and trend labels), then the purchase price as quiet supporting text.
+  // Own/Hold only: the purchase price as quiet text on the left, and the % change since
+  // purchase as a small tinted pill (same pill language as the rating and trend labels)
+  // at the right end of the row.
   const priceContextContent = position ? (
     <p
       className={`stock-card__position-line stock-card__position-line--${position.tone} mb-0`}
       aria-label={position.ariaLabel}
       title={`Purchased at $${position.paid}`}
     >
+      <span className="stock-card__position-line__bought">
+        <span className="stock-card__position-line__label">Bought at</span>{" "}
+        <span className="stock-card__position-line__paid">${position.paid}</span>
+      </span>{" "}
       <span className="stock-card__position-line__gain">
         {position.tone !== "flat" ? (
           <i
@@ -337,9 +342,7 @@ export default function CardUserActions({
           />
         ) : null}
         {position.pct}
-      </span>{" "}
-      <span className="stock-card__position-line__label">Bought at</span>{" "}
-      <span className="stock-card__position-line__paid">${position.paid}</span>
+      </span>
     </p>
   ) : null;
 

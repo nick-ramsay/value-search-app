@@ -1199,14 +1199,15 @@ button.accordion-button.ai-accordion-button:focus-visible {
   padding-bottom: 0.65rem;
 }
 
-/* Own/Hold position under the price: [▲ 4.2%] Bought at $105.00
-   The % change is a small tinted pill (the same pill language as the rating and trend
-   labels); the purchase price is quiet supporting text in the card's mono price font. */
+/* Own/Hold position under the price: Bought at $105.00 ........ [▲ 4.2%]
+   The purchase price is quiet text in the card's mono price font; the % change is a small
+   tinted pill (the same pill language as the rating and trend labels) at the right end. */
 .stock-card__position-line {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   flex-wrap: wrap;
-  column-gap: 0.45rem;
+  column-gap: 0.75rem;
   row-gap: 0.15rem;
   margin: 0.3rem 0 0;
   font-size: 0.78rem;
