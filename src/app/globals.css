@@ -1295,11 +1295,14 @@ button.accordion-button.ai-accordion-button:focus-visible {
 .stock-card__price-row .stock-card__subheader {
   margin: 0;
   line-height: 1.35;
+  white-space: nowrap;
 }
 
 .stock-card__price-row-inner {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap; /* the quote-time text drops to its own line instead of squeezing the price */
+  max-width: 100%;
   gap: 0.4rem;
 }
 
@@ -1340,13 +1343,34 @@ button.accordion-button.ai-accordion-button:focus-visible {
 
 /* Price row only: larger clock icon and tap target for mobile, tight to price, vertically aligned */
 .stock-card__price-row .stock-card__time-btn {
-  min-width: 2.5rem;
-  min-height: 2.5rem;
-  padding: 0.35rem;
-  margin-left: 0.05rem;
+  position: relative;
+  min-width: 1.6rem;
+  min-height: 1.6rem;
+  padding: 0.25rem;
+  margin-left: 0.25rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+/* The "last updated" text (shown when the clock is tapped) sits on its own line, aligned under
+   the price value, rather than pushing the row wider than the card. */
+.stock-card__price-row .stock-card__time-text {
+  flex: 1 0 100%;
+  padding-left: calc(var(--stock-card-ledger-label, 3.5rem) + 0.5rem);
+  margin-top: -0.15rem;
+}
+
+/* Keeps a ~2.6rem tap target for touch without drawing a big hover disc around the icon. */
+.stock-card__price-row .stock-card__time-btn::after {
+  content: "";
+  position: absolute;
+  inset: -0.5rem;
+}
+
+.stock-card__price-row .stock-card__time-btn:hover,
+.stock-card__price-row .stock-card__time-btn:focus-visible {
+  border-color: transparent;
 }
 
 .stock-card__price-row .stock-card__time-icon {
