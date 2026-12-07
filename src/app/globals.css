@@ -1467,6 +1467,15 @@ button.accordion-button.ai-accordion-button:focus-visible {
   gap: 0.25rem;
 }
 
+/* In the signals row the slots (target pill, label pills) are transparent wrappers: their pills
+   join the row as individual items, so each wraps on its own and the row packs tightly. An empty
+   slot no longer adds a phantom flex gap either. */
+.stock-card__signals > .stock-card__signals-slot,
+.stock-card__signals > .stock-card__labels-slot,
+.stock-card__signals .stock-card__labels-inline {
+  display: contents;
+}
+
 .stock-card__badge {
   font-size: 0.7rem !important;
   font-weight: 600 !important;
@@ -1775,10 +1784,6 @@ button.accordion-button.ai-accordion-button:focus-visible {
 @media (max-width: 380px) {
   .stock-card {
     --stock-card-side-padding: 0.75rem;
-  }
-
-  .stock-card__signals-slot {
-    flex-basis: 100%;
   }
 }
 
