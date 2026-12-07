@@ -234,6 +234,7 @@ export default function StockResultCard({
   // server and first client render agree — see src/lib/local-time.tsx).
   const priceUpdatedText = useLocalTime(item.priceLastUpdated);
   const assessmentUpdatedText = useLocalTime(item.aiAssessmentLastUpdated);
+  const assessmentUpdatedCompact = useLocalTime(item.aiAssessmentLastUpdated, "datetimeCompact");
   const instanceId = useId();
   const cardDomId = `${item._id}-${instanceId}`;
   const collapseId = `collapse-${cardDomId}`;
@@ -643,6 +644,15 @@ export default function StockResultCard({
         <div className="stock-card__panel-inner">
           <div className="stock-card__close-all-inline-wrap">
             <span className="stock-card__panel-heading">AI Assessment</span>
+            {item.aiAssessmentLastUpdated ? (
+              <time
+                className="stock-card__panel-meta"
+                dateTime={String(item.aiAssessmentLastUpdated)}
+                title={`Latest assessment: ${assessmentUpdatedText}`}
+              >
+                Updated {assessmentUpdatedCompact}
+              </time>
+            ) : null}
             <button
               type="button"
               className="stock-card__panel-close-btn"
@@ -652,11 +662,6 @@ export default function StockResultCard({
               <i className="bi bi-chevron-up" aria-hidden />
             </button>
           </div>
-          {item.aiAssessmentLastUpdated ? (
-            <p className="stock-card__assessment-updated stock-card__assessment-updated--top">
-              <i className="bi bi-clock-history" aria-hidden /> Latest assessment <span>{assessmentUpdatedText}</span>
-            </p>
-          ) : null}
           {item.assessmentSections?.length ? (
             <div className="stock-card__assessment-sections">
               {item.assessmentSections.map((section) => (

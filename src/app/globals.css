@@ -1881,6 +1881,23 @@ button.stock-card__user-pill-trigger[aria-expanded="true"] {
   color: #374151;
 }
 
+/* Quiet "Updated …" stamp in a panel header, between the title and the close button. */
+.stock-card__panel-meta {
+  flex-shrink: 0;
+  margin-left: auto;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--text-tertiary);
+  transform: translateY(0.1rem); /* same optical nudge as the panel heading */
+}
+@media (max-width: 420px) {
+  .stock-card__panel-meta { font-size: 0.7rem; }
+}
+
 .stock-card__panel-close-btn {
   display: inline-flex;
   align-items: center;
@@ -2455,19 +2472,6 @@ button.stock-card__user-pill-trigger[aria-expanded="true"] {
   font-size: 0.75rem;
   line-height: 1.4;
   color: var(--text-tertiary);
-}
-
-/* Latest-assessment time, shown right under the panel heading so it's visible on open
-   without scrolling past the assessment text. */
-.stock-card__assessment-updated--top {
-  margin: -0.45rem 0 0.8rem;
-  font-size: 0.78rem;
-  line-height: 1.4;
-  color: var(--text-secondary);
-}
-.stock-card__assessment-updated--top span {
-  font-weight: 600;
-  color: var(--text-primary);
 }
 
 /* Markdown output inside the AI assessment panel */

@@ -24,6 +24,8 @@ export type LocalTimeVariant =
   | "datetime"
   /** "Dec 2, 8:57 AM GMT+11" — compact, current-year context */
   | "datetimeShort"
+  /** "Dec 2, 8:57 AM" (year added only when not the current year) — no zone suffix */
+  | "datetimeCompact"
   /** "Dec 2, 2026" */
   | "date";
 
@@ -39,6 +41,19 @@ export function formatInstant(
   try {
     if (variant === "date") {
       return d.toLocaleDateString("en-US", { dateStyle: "medium", timeZone });
+    }
+    if (variant === "datetimeCompact") {
+      const sameYear =
+        d.toLocaleDateString("en-US", { year: "numeric", timeZone }) ===
+        new Date().toLocaleDateString("en-US", { year: "numeric", timeZone });
+      const day = d.toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        ...(sameYear ? {} : { year: "numeric" }),
+        timeZone,
+      });
+      const clock = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true, timeZone });
+      return `${day}, ${clock}`;
     }
     const time = d.toLocaleTimeString("en-US", {
       hour: "numeric",
