@@ -15,6 +15,7 @@ export type UserStockData = {
   comments?: unknown[];
   buyTarget?: number | null;
   sellTarget?: number | null;
+  purchasePrice?: number | null;
   label?: string;
   labels?: string[];
 };

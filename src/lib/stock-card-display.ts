@@ -220,6 +220,41 @@ export function buildTargetDistanceLine(
   return null;
 }
 
+export type PositionLine = {
+  /** Purchase price, formatted ("30.50"). */
+  paid: string;
+  /** Percent change since purchase, formatted without a sign ("12.4%"); the arrow/colour carry direction. */
+  pct: string;
+  tone: "gain" | "loss" | "flat";
+  ariaLabel: string;
+};
+
+/** Purchase price and percent gain/loss since purchase, for Own/Hold positions. */
+export function buildPositionLine(
+  currentPrice: number | undefined,
+  status: string,
+  purchasePrice?: number,
+): PositionLine | null {
+  if (status !== "Own" && status !== "Hold") return null;
+  if (purchasePrice == null || !(purchasePrice > 0)) return null;
+  if (currentPrice == null || Number.isNaN(currentPrice)) return null;
+  const change = ((currentPrice - purchasePrice) / purchasePrice) * 100;
+  const rounded = Math.round(change * 10) / 10;
+  const tone: PositionLine["tone"] = rounded > 0 ? "gain" : rounded < 0 ? "loss" : "flat";
+  const abs = Math.abs(rounded).toFixed(1);
+  const paid = purchasePrice.toFixed(2);
+  const word = tone === "gain" ? "Up" : tone === "loss" ? "Down" : "Unchanged at";
+  return {
+    paid,
+    pct: `${abs}%`,
+    tone,
+    ariaLabel:
+      tone === "flat"
+        ? `Unchanged since purchase at $${paid}`
+        : `${word} ${abs} percent since purchase at $${paid}`,
+  };
+}
+
 /** camelCase / snake_case → Title Case label */
 export function humanizeFieldKey(key: string): string {
   const spaced = key

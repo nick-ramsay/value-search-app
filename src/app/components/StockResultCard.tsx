@@ -575,6 +575,13 @@ export default function StockResultCard({
         </div>
       ) : null}
 
+      {/* Own/Hold position (purchase price, % since purchase) and buy/sell-target distance
+          are portaled here by CardUserActions; empty (and hidden) otherwise. */}
+      <div
+        className="stock-card__price-context-slot"
+        id={`stock-card-price-context-slot-${cardDomId}`}
+      />
+
       {/* At-a-glance signals: AI rating, score, labels, buy/sell target (when logged in). Price-trend flags live in the price row. */}
       <div className="stock-card__signals">
         {item.aiRating ? (
@@ -795,6 +802,7 @@ export default function StockResultCard({
         actionBarSlotId={`stock-card-actions-slot-${cardDomId}`}
         targetPillSlotId={`stock-card-signals-slot-${cardDomId}`}
         labelsSlotId={`stock-card-labels-slot-${cardDomId}`}
+        priceContextSlotId={`stock-card-price-context-slot-${cardDomId}`}
         currentPrice={typeof item.price === "number" && !Number.isNaN(item.price) ? item.price : undefined}
         accordionParentId={accordionParentId}
         showInlineCloseAll
