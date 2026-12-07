@@ -2457,6 +2457,19 @@ button.stock-card__user-pill-trigger[aria-expanded="true"] {
   color: var(--text-tertiary);
 }
 
+/* Latest-assessment time, shown right under the panel heading so it's visible on open
+   without scrolling past the assessment text. */
+.stock-card__assessment-updated--top {
+  margin: -0.45rem 0 0.8rem;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+.stock-card__assessment-updated--top span {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
 /* Markdown output inside the AI assessment panel */
 .stock-card__assessment-markdown > * + * {
   margin-top: 0.65em;

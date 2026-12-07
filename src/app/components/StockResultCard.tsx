@@ -652,6 +652,11 @@ export default function StockResultCard({
               <i className="bi bi-chevron-up" aria-hidden />
             </button>
           </div>
+          {item.aiAssessmentLastUpdated ? (
+            <p className="stock-card__assessment-updated stock-card__assessment-updated--top">
+              <i className="bi bi-clock-history" aria-hidden /> Latest assessment <span>{assessmentUpdatedText}</span>
+            </p>
+          ) : null}
           {item.assessmentSections?.length ? (
             <div className="stock-card__assessment-sections">
               {item.assessmentSections.map((section) => (
@@ -662,11 +667,6 @@ export default function StockResultCard({
                   </div>
                 </section>
               ))}
-              {item.aiAssessmentLastUpdated ? (
-                <p className="stock-card__assessment-updated">
-                  <i className="bi bi-clock-history" aria-hidden /> Updated <span>{assessmentUpdatedText}</span>
-                </p>
-              ) : null}
             </div>
           ) : item.assessment || item.aiAssessmentLastUpdated ? (
             // Fallback for documents generated before AI assessments were split into
@@ -674,11 +674,6 @@ export default function StockResultCard({
             <div className="stock-card__assessment-text stock-card__assessment-markdown">
               {item.assessment ? (
                 <ReactMarkdown>{item.assessment}</ReactMarkdown>
-              ) : null}
-              {item.aiAssessmentLastUpdated ? (
-                <p className="stock-card__assessment-updated">
-                  <i className="bi bi-clock-history" aria-hidden /> Updated <span>{assessmentUpdatedText}</span>
-                </p>
               ) : null}
             </div>
           ) : null}
