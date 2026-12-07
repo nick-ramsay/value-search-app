@@ -1191,6 +1191,7 @@ button.accordion-button.ai-accordion-button:focus-visible {
 }
 
 .stock-card__company-name {
+  font-family: var(--font-heading);
   font-size: 0.9rem;
   font-weight: 400;
   color: var(--text-secondary);
