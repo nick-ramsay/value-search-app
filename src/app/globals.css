@@ -27,8 +27,10 @@
   --skeleton-base: rgba(41, 36, 42, 0.07);
   --skeleton-sheen: rgba(255, 255, 255, 0.85);
 
-  /* Typography — the app's own system sans (headings keep their monospace). */
+  /* Typography — the app's own system sans for text and headings; monospace stays for
+     numbers and data (prices, balances, inputs). */
   --font-sans: ui-sans-serif, system-ui, sans-serif, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: var(--font-sans);
 
   /* Accent — forest green. Color-coded labels (BUY/SELL badges, value score,
      price-trend pills, speculative-risk flags) do NOT use this token — they're
@@ -392,8 +394,8 @@ main {
 .liquid-navbar .navbar-brand-link {
   color: var(--text-primary);
   text-decoration: none;
-  font-family: var(--font-plex-mono), ui-monospace, monospace;
-  font-weight: 500;
+  font-family: var(--font-heading);
+  font-weight: 600;
   letter-spacing: -0.02em;
   font-size: 0.95rem;
   gap: 0.5rem;
@@ -1172,7 +1174,7 @@ button.accordion-button.ai-accordion-button:focus-visible {
 }
 
 .stock-card__ticker {
-  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-family: var(--font-heading);
   font-size: 1.1rem;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -5524,7 +5526,7 @@ a:hover {
   font-size: clamp(1.1rem, 4.5vw, 1.5rem);
   font-weight: 700;
   letter-spacing: -0.03em;
-  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-family: var(--font-heading);
   color: var(--text-primary);
   display: inline-block;
 }
