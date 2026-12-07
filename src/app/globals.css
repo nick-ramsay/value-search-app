@@ -1194,9 +1194,10 @@ button.accordion-button.ai-accordion-button:focus-visible {
   display: none;
 }
 .stock-card__price-context-slot:not(:empty) {
-  /* Even rhythm: price -> position line and position line -> labels are both ~10px. */
-  margin-top: -0.6rem;
-  padding-bottom: 0.65rem;
+  /* The position line belongs with the price above it: ~6px up to the price, ~13px down to
+     the labels, so it reads as part of the price block. */
+  margin-top: -0.9rem;
+  padding-bottom: 0.8rem;
 }
 
 /* Own/Hold position under the price: Bought at $105.00  [▲ 4.2%]
