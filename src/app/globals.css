@@ -1310,7 +1310,7 @@ button.accordion-button.ai-accordion-button:focus-visible {
 
 .stock-card__price-row-inner {
   display: inline-grid;
-  grid-template-columns: auto auto auto;
+  grid-template-columns: auto auto auto minmax(0, auto);
   align-items: center;
   justify-content: start;
   max-width: 100%;
@@ -1365,12 +1365,15 @@ button.accordion-button.ai-accordion-button:focus-visible {
   justify-content: center;
 }
 
-/* The "last updated" text (shown when the clock is tapped) sits on its own line, aligned under
-   the price value, rather than pushing the row wider than the card. */
+/* The "last updated" text (shown when the clock is tapped) sits on the price line, after the clock,
+   in a compact format; the full timestamp is its tooltip. */
 .stock-card__price-row .stock-card__time-text {
-  grid-column: 1 / -1;
-  padding-left: calc(var(--stock-card-ledger-label, 3.5rem) + 0.5rem);
-  margin-top: -0.15rem;
+  min-width: 0;
+  margin-left: 0.15rem;
+  font-size: 0.7rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Keeps a ~2.6rem tap target for touch without drawing a big hover disc around the icon. */

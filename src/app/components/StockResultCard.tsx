@@ -233,6 +233,7 @@ export default function StockResultCard({
   // Real timestamps shown in the viewer's own time zone (UTC until mounted, so
   // server and first client render agree — see src/lib/local-time.tsx).
   const priceUpdatedText = useLocalTime(item.priceLastUpdated);
+  const priceUpdatedCompact = useLocalTime(item.priceLastUpdated, "datetimeCompact");
   const assessmentUpdatedText = useLocalTime(item.aiAssessmentLastUpdated);
   const assessmentUpdatedCompact = useLocalTime(item.aiAssessmentLastUpdated, "datetimeCompact");
   const instanceId = useId();
@@ -502,8 +503,8 @@ export default function StockResultCard({
                   />
                 </button>
                 {showPriceLastUpdated ? (
-                  <span className="stock-card__time-text">
-                    {priceUpdatedText}
+                  <span className="stock-card__time-text" title={priceUpdatedText}>
+                    {priceUpdatedCompact}
                   </span>
                 ) : null}
               </>
