@@ -600,9 +600,12 @@ button.accordion-button.ai-accordion-button:focus-visible {
 
 /* Modal header – transparent over the glass content, hairline divider */
 .score-breakdown-modal .modal-header {
+  align-items: flex-start;
   background: transparent;
   border-bottom: 1px solid var(--glass-border-subtle);
-  padding: 1.15rem 1.4rem;
+  /* Short bottom padding: the body supplies the rest, so the title-to-content gap
+     stays ~12px (shared with the news and research modals). */
+  padding: 1.15rem 1.4rem 0.3rem;
   color: var(--text-primary);
 }
 
@@ -636,7 +639,7 @@ button.accordion-button.ai-accordion-button:focus-visible {
 .score-breakdown-modal .modal-body {
   color: var(--text-primary);
   background: transparent;
-  padding: 1.25rem 1.4rem 1.4rem;
+  padding: 0.45rem 1.4rem 1.4rem;
 }
 
 /* Score summary – prominent accent percentage + muted caption */
