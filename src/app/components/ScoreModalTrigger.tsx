@@ -22,7 +22,7 @@ const VALUE_SCORE_BREAKDOWN: { key: string; label: string }[] = [
   { key: "movingAverageTrend", label: "Moving average trend (0–2)" },
   { key: "returnOnEquity", label: "Return on equity (≥15%)" },
   { key: "returnOnInvestment", label: "Return on investment (≥10.5%)" },
-  { key: "priceToEarningsGrowth", label: "Healthy PEG (0–1)" },
+  { key: "priceToEarningsGrowth", label: "Healthy PEG (0–1.75)" },
   { key: "relativeStrengthIndex", label: "Relative strength index (30–70)" },
   { key: "earningsPerShareGrowingNextYear", label: "EPS growing next year" },
   { key: "grossMarginHealthy", label: "Healthy gross margin" },
