@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { useSession } from "next-auth/react";
 import { buildPositionLine } from "@/lib/stock-card-display";
 import CardStatusSelect from "./CardStatusSelect";
+import { formatLabelName } from "@/lib/ai-rating-display";
 
 const STATUS_LABELS: Record<string, string> = {
   "": "No status",
@@ -329,7 +330,7 @@ export default function CardUserActions({
         {labels.map((name) => (
           <span key={name} className="stock-card__label-pill">
             <i className="bi bi-tag-fill stock-card__label-pill-icon" aria-hidden />
-            <span className="stock-card__label-pill-text">{name}</span>
+            <span className="stock-card__label-pill-text">{formatLabelName(name)}</span>
           </span>
         ))}
       </div>
@@ -743,9 +744,9 @@ export default function CardUserActions({
                   }}
                   disabled={labelSaving}
                   aria-pressed={active}
-                  aria-label={active ? `Remove label ${name}` : `Add label ${name}`}
+                  aria-label={active ? `Remove label ${formatLabelName(name)}` : `Add label ${formatLabelName(name)}`}
                 >
-                  {name}
+                  {formatLabelName(name)}
                 </button>
               );
             })}
