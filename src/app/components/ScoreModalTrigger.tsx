@@ -21,7 +21,7 @@ const VALUE_SCORE_BREAKDOWN: { key: string; label: string }[] = [
   // list's points summing to the header total.
   { key: "movingAverageTrend", label: "Moving average trend (0–2)" },
   { key: "returnOnEquity", label: "Return on equity (≥15%)" },
-  { key: "returnOnInvestment", label: "Return on investment (≥10.5%)" },
+  { key: "returnOnInvestment", label: "Return on invested capital (≥8%)" },
   { key: "priceToEarningsGrowth", label: "Healthy PEG (0–1.75)" },
   { key: "relativeStrengthIndex", label: "Relative strength index (30–70)" },
   { key: "earningsPerShareGrowingNextYear", label: "EPS growing next year" },

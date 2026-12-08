@@ -38,7 +38,7 @@ export default function ScoreExplanationModal() {
               Each criterion is either passed (points earned) or failed (0 points). The score is the percentage of possible points earned — for example, 80% means the stock passed 80% of the checks that applied to it.
             </p>
             <p className="mb-0">
-              Criteria include valuation (P/E, Forward P/E, P/B, P/S), profitability (Profit Margin, ROE, ROI), balance sheet (Debt/Equity), price trends (Moving Averages, RSI), and growth (PEG, EPS Growth). Click the score label on a card to see the full breakdown for that stock.
+              Criteria include valuation (P/E, Forward P/E, P/B, P/S), profitability (Profit Margin, ROE, ROIC), balance sheet (Debt/Equity), price trends (Moving Averages, RSI), and growth (PEG, EPS Growth). Click the score label on a card to see the full breakdown for that stock.
             </p>
           </div>
         </div>

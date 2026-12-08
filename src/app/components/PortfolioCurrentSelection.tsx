@@ -149,7 +149,7 @@ export default function PortfolioCurrentSelection({
           </article>
         )}
       </div>
-      <p className="text-center small mb-0" style={{ marginTop: "0.1rem" }}>
+      <p className="text-center small mb-0 portfolio-page__disclaimer">
         <DisclosureModal />
       </p>
     </>

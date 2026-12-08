@@ -57,7 +57,7 @@
 
   /* Unified text-input focus highlight — soft accent ring. */
   --input-focus-border: var(--accent);
-  --input-focus-ring: 0 0 0 3px rgba(112, 88, 190, 0.35);
+  --input-focus-ring: 0 0 0 3px rgba(112, 88, 190, 0.22);
   --input-focus-border-danger: var(--danger-clear);
   --input-focus-ring-danger: 0 0 0 3px var(--danger-glass);
 
@@ -130,8 +130,8 @@
     --accent-fg-hover: #c5bcf6;
   --on-accent: #19181a;
 
-    --input-focus-border: var(--accent-text);
-    --input-focus-ring: 0 0 0 3px rgba(255, 216, 102, 0.45);
+    --input-focus-border: var(--accent);
+    --input-focus-ring: 0 0 0 3px rgba(171, 157, 242, 0.3);
     --input-focus-border-danger: var(--danger-clear);
     --input-focus-ring-danger: 0 0 0 3px var(--danger-glass);
 
@@ -192,8 +192,8 @@
   --accent-fg-hover: #c5bcf6;
   --on-accent: #19181a;
 
-  --input-focus-border: var(--accent-text);
-  --input-focus-ring: 0 0 0 3px rgba(255, 216, 102, 0.45);
+  --input-focus-border: var(--accent);
+  --input-focus-ring: 0 0 0 3px rgba(171, 157, 242, 0.3);
   --input-focus-border-danger: var(--danger-clear);
   --input-focus-ring-danger: 0 0 0 3px var(--danger-glass);
 
@@ -236,7 +236,7 @@
   --bs-link-color-rgb: 19, 116, 138;
   --bs-link-hover-color: #0f5f72;
   --bs-link-hover-color-rgb: 15, 95, 114;
-  --bs-focus-ring-color: rgba(112, 88, 190, 0.35);
+  --bs-focus-ring-color: rgba(112, 88, 190, 0.22);
   --bs-success: #1c6c49; --bs-success-rgb: 28, 108, 73;
   --bs-danger: #9c3251; --bs-danger-rgb: 156, 50, 81;
   --bs-warning: #87510a; --bs-warning-rgb: 135, 81, 10;
@@ -254,7 +254,7 @@
   --bs-link-color-rgb: 120, 220, 232;
   --bs-link-hover-color: #a3ecf4;
   --bs-link-hover-color-rgb: 163, 236, 244;
-  --bs-focus-ring-color: rgba(255, 216, 102, 0.4);
+  --bs-focus-ring-color: rgba(171, 157, 242, 0.3);
   --bs-success: #a9dc76; --bs-success-rgb: 169, 220, 118;
   --bs-danger: #ff7e9d; --bs-danger-rgb: 255, 126, 157;
   --bs-warning: #ffd866; --bs-warning-rgb: 255, 216, 102;
@@ -3506,7 +3506,7 @@ button.stock-card__user-pill-trigger.stock-card__user-pill--hold,
    Unified text-input focus highlight
    One source of truth (--input-focus-* tokens) for every text
    field: search, targets, notes, auth forms, editable cells.
-   Soft verdigris ring + a gentle accent-tinted lift off the glass.
+   Accent border plus a soft accent-tinted ring, in each theme's own accent.
    ============================================================ */
 .form-control:focus,
 textarea.form-control:focus {
@@ -4456,8 +4456,8 @@ textarea.form-control:focus {
 
 .form-select.glass-select:focus,
 .form-control.glass-select:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-glass);
+  border-color: var(--input-focus-border);
+  box-shadow: var(--input-focus-ring);
   outline: none;
 }
 
@@ -4540,8 +4540,8 @@ textarea.form-control:focus {
 
 .multi-select-dropdown__search-input:focus {
   outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-glass);
+  border-color: var(--input-focus-border);
+  box-shadow: var(--input-focus-ring);
 }
 
 .multi-select-dropdown__search-input::placeholder {
@@ -8429,8 +8429,8 @@ input[type="radio"] {
 }
 
 .form-check-input:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 0.25rem var(--accent-glass);
+  border-color: var(--input-focus-border);
+  box-shadow: var(--input-focus-ring);
 }
 
 /* Accordions inside stock cards share the card's own background: no extra
@@ -8719,4 +8719,12 @@ article.stock-card .stock-card__label-pill-text::before {
 
 .stock-card__meta-icon {
   display: none;
+}
+
+/* Portfolio: the disclaimer pill sits midway between the selection card above and the status
+   tabs below (the card's bottom margin is larger than the tabs' top margin, so the difference
+   is split: pulled up from the card, padded down toward the tabs). */
+.portfolio-page .portfolio-page__disclaimer {
+  margin-top: -0.5rem;
+  padding-bottom: 0.5rem;
 }
