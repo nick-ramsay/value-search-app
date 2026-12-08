@@ -17,10 +17,10 @@ export function toTitleCase(value: string) {
     .join(" ");
 }
 
-/** How a user label (tag) is shown: title case, spaces filled with "_" ("Motley Fool" → "Motley_Fool").
- *  Display only — the stored label value is left as saved. */
+/** How a user label (tag) is shown on the card: original case, spaces filled with "_"
+ *  ("Motley Fool" → "Motley_Fool"). Display only — the stored value is left as saved. */
 export function formatLabelName(value: string) {
-  return toTitleCase(value.trim()).replace(/ /g, "_");
+  return value.trim().replace(/\s+/g, "_");
 }
 
 export function getRatingBadgeClass(rating: string) {

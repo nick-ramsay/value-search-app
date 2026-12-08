@@ -744,9 +744,9 @@ export default function CardUserActions({
                   }}
                   disabled={labelSaving}
                   aria-pressed={active}
-                  aria-label={active ? `Remove label ${formatLabelName(name)}` : `Add label ${formatLabelName(name)}`}
+                  aria-label={active ? `Remove label ${name}` : `Add label ${name}`}
                 >
-                  {formatLabelName(name)}
+                  {name}
                 </button>
               );
             })}
