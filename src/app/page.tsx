@@ -567,6 +567,7 @@ async function getValues(
       if (newsSummarySnapshot) {
         record.newsSummary = newsSummarySnapshot.summary;
         record.newsSummaryUpdatedAt = newsSummarySnapshot.updatedAt;
+        record.newsSummaryCheckedAt = newsSummarySnapshot.checkedAt;
       }
     }
     return record;

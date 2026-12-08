@@ -11,17 +11,22 @@ export default function NewsSummaryModalTrigger({
   symbol,
   summary,
   updatedAt,
+  checkedAt,
 }: {
   modalId: string;
   name?: string;
   symbol?: string;
   summary: string;
   updatedAt?: string;
+  checkedAt?: string;
 }) {
   const mounted = useIsClient();
 
   // The summary's generation moment, as a date in the viewer's own time zone.
   const formattedUpdatedAt = useLocalTime(updatedAt, "date");
+  // When the feed was last checked; shown only if that is a different day than the summary's
+  // (i.e. a later check found nothing new, so the summary is still the latest picture).
+  const formattedCheckedAt = useLocalTime(checkedAt, "date");
 
   const modalEl = (
     <div
@@ -49,6 +54,9 @@ export default function NewsSummaryModalTrigger({
             {formattedUpdatedAt && (
               <p className="news-summary-modal__updated mb-0">
                 Updated {formattedUpdatedAt}
+                {formattedCheckedAt && formattedCheckedAt !== formattedUpdatedAt
+                  ? ` · Checked ${formattedCheckedAt}, nothing new`
+                  : ""}
               </p>
             )}
           </div>

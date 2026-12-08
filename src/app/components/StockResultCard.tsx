@@ -414,6 +414,7 @@ export default function StockResultCard({
               symbol={item.symbol}
               summary={item.newsSummary}
               updatedAt={item.newsSummaryUpdatedAt}
+              checkedAt={item.newsSummaryCheckedAt}
             />
           )}
           {item.symbol && <StockRefreshButton symbol={item.symbol} />}

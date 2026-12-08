@@ -101,6 +101,7 @@ export type ValueRecord = {
    */
   newsSummary?: string;
   newsSummaryUpdatedAt?: string;
+  newsSummaryCheckedAt?: string;
 } & ValueRecordMetrics;
 
 function escapeRegExp(value: string) {
@@ -480,6 +481,8 @@ function getNewsSummariesCollectionName(): string {
 export type NewsSummarySnapshot = {
   summary: string;
   updatedAt?: string;
+  /** When the news feed was last checked (it can be newer than the summary when nothing new was found). */
+  checkedAt?: string;
 };
 
 /**
@@ -508,7 +511,7 @@ export async function getNewsSummaryBySymbols(
     .collection(coll)
     .find(
       { symbol: { $in: upperSymbols } },
-      { projection: { symbol: 1, currentNewsSummary: 1, currentNewsSummaryUpdatedAt: 1 } }
+      { projection: { symbol: 1, currentNewsSummary: 1, currentNewsSummaryUpdatedAt: 1, newsLastCheckedAt: 1 } }
     )
     .toArray();
 
@@ -520,7 +523,12 @@ export async function getNewsSummaryBySymbols(
     const summary = readStringField(d, "currentNewsSummary");
     if (!summary) continue;
     const updatedAt = toDateString(d.currentNewsSummaryUpdatedAt);
-    map[sym.toUpperCase()] = updatedAt ? { summary, updatedAt } : { summary };
+    const checkedAt = toDateString(d.newsLastCheckedAt);
+    map[sym.toUpperCase()] = {
+      summary,
+      ...(updatedAt ? { updatedAt } : {}),
+      ...(checkedAt ? { checkedAt } : {}),
+    };
   }
   return map;
 }
@@ -582,6 +590,7 @@ export async function getValueBySymbol(
   if (summarySnapshot) {
     record.newsSummary = summarySnapshot.summary;
     record.newsSummaryUpdatedAt = summarySnapshot.updatedAt;
+    record.newsSummaryCheckedAt = summarySnapshot.checkedAt;
   }
 
   return record;
