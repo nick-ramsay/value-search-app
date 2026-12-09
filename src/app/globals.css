@@ -9499,3 +9499,70 @@ article.stock-card .stock-card__label-pill-text::before {
   color: var(--text-tertiary);
   white-space: nowrap;
 }
+
+/* "Save this search" inside the Bookmarks panel */
+.home-toolbar__add {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.1rem 0 0.75rem;
+  margin: 0;
+  text-align: left;
+  color: var(--accent-text);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--glass-border-subtle);
+  cursor: pointer;
+}
+
+.home-toolbar__add > .bi {
+  font-size: 1.05rem;
+  flex: 0 0 auto;
+}
+
+.home-toolbar__add-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  min-width: 0;
+}
+
+.home-toolbar__add-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.home-toolbar__add:hover .home-toolbar__add-title,
+.home-toolbar__add:focus-visible .home-toolbar__add-title {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.home-toolbar__add:focus-visible {
+  outline: none;
+}
+
+.home-toolbar__add-summary {
+  font-size: 0.72rem;
+  color: var(--text-tertiary);
+  overflow-wrap: anywhere;
+}
+
+.home-toolbar__add + .home-toolbar__list {
+  margin-top: 0.4rem;
+}
+
+.home-toolbar__empty {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-tertiary);
+}
+
+.home-toolbar__add + .home-toolbar__empty {
+  margin-top: 0.7rem;
+}
+
+.home-toolbar__empty + .home-toolbar__list {
+  margin: 0;
+}

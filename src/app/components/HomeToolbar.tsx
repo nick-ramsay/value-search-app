@@ -99,8 +99,10 @@ export default function HomeToolbar({
   // The bookmark shown on the name line: the one being opened takes over immediately.
   const shown = pendingBookmark ?? current;
   const canSave = signedIn && currentQuery.length > 0;
-  // If the last saved search is deleted while its panel is open, the (now empty) panel is closed.
-  const openPanel: Panel | null = panel === "saved" && count === 0 ? null : panel;
+  // The Bookmarks tab exists once there is something to open or something to save (the "save this
+  // search" button lives inside its panel).
+  const hasBookmarks = signedIn && (count > 0 || canSave);
+  const openPanel: Panel | null = panel === "saved" && !hasBookmarks ? null : panel;
 
   useEffect(() => {
     // The navigation has finished (or none is running): forget what was being opened.
@@ -365,8 +367,7 @@ export default function HomeToolbar({
       : null;
 
   const hasFilters = showFilters;
-  const hasSaved = signedIn && count > 0;
-  const hasBar = hasFilters || hasSaved || canSave;
+  const hasBar = hasFilters || hasBookmarks;
 
   // `compact` tabs drop their text on narrow screens and keep just the icon (the label stays for
   // screen readers and as a tooltip).
@@ -400,13 +401,7 @@ export default function HomeToolbar({
       {hasBar ? (
       <div className="home-toolbar__bar">
         {hasFilters ? tab("filters", "bi-sliders", "Filters") : null}
-        {hasSaved ? tab("saved", "bi-bookmarks", "Bookmarks", count, true) : null}
-        {canSave && !current ? (
-          <button type="button" className="home-toolbar__tab home-toolbar__tab--compact" onClick={() => openSave()} title="Save search">
-            <i className="bi bi-bookmark-plus home-toolbar__icon" aria-hidden />
-            <span className="home-toolbar__tab-label">Save search</span>
-          </button>
-        ) : null}
+        {hasBookmarks ? tab("saved", "bi-bookmarks", "Bookmarks", count) : null}
       </div>
       ) : null}
 
@@ -423,9 +418,23 @@ export default function HomeToolbar({
         </div>
       ) : null}
 
-      {hasSaved ? (
+      {hasBookmarks ? (
         <div id="home-toolbar-saved" className={`home-toolbar__panel${openPanel === "saved" ? " is-open is-settled" : ""}`} inert={openPanel !== "saved"}>
           <div className="home-toolbar__panel-inner">
+            {canSave && !current ? (
+              <button
+                type="button"
+                className="home-toolbar__add"
+                onClick={() => openSave()}
+              >
+                <i className="bi bi-bookmark-plus" aria-hidden />
+                <span className="home-toolbar__add-text">
+                  <span className="home-toolbar__add-title">Save this search</span>
+                  <span className="home-toolbar__add-summary">{summarizeSearchQuery(currentQuery)}</span>
+                </span>
+              </button>
+            ) : null}
+            {count === 0 ? <p className="home-toolbar__empty">No saved searches yet.</p> : null}
             <ul className="home-toolbar__list">
               {(bookmarks ?? []).map((b) => (
                 <li key={b.id} className="home-toolbar__item">
