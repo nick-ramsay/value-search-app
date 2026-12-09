@@ -9161,9 +9161,17 @@ article.stock-card .stock-card__label-pill-text::before {
 
 /* Outline pills, quieter than the old filled gray ones; tickers in the card font. */
 .home-selection__chips .active-filter-chip {
-  padding: 0.15rem 0.3rem 0.15rem 0.6rem;
-  background: transparent;
+  padding: 0.25rem 0.4rem 0.25rem 0.7rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: var(--glass-bg-strong);
   border-color: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+.home-selection__chips .active-filter-chip .active-filter-chip__remove-btn {
+  opacity: 0.6;
 }
 
 .home-selection__chips .active-filter-chip--skeleton {
