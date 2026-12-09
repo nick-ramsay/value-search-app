@@ -38,7 +38,7 @@ export default function HomeToolbar({
   const { status } = useSession();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { startTransition, setSelectionSlot } = useHomeNavigation();
+  const { isPending, startTransition, setSelectionSlot } = useHomeNavigation();
   const mounted = useIsClient();
 
   const [panel, setPanel] = useState<Panel | null>(null);
@@ -65,6 +65,8 @@ export default function HomeToolbar({
       return null;
     }
   });
+  // What the user just asked to open, so the toolbar can show it (and that it is loading) at once.
+  const [pendingNav, setPendingNav] = useState<{ kind: "bookmark"; id: string } | { kind: "filters" } | null>(null);
   const [updating, setUpdating] = useState(false);
   const [contextError, setContextError] = useState<string | null>(null);
 
@@ -91,9 +93,20 @@ export default function HomeToolbar({
   const modified =
     !!base && !exact && baseSymbols.length > 0 && curSymbols.some((s) => baseSymbols.includes(s));
   const current = exact ?? (modified ? base : null);
+  const pendingBookmark =
+    isPending && pendingNav?.kind === "bookmark" ? (bookmarks?.find((b) => b.id === pendingNav.id) ?? null) : null;
+  const pendingFilters = isPending && pendingNav?.kind === "filters";
+  // The bookmark shown on the name line: the one being opened takes over immediately.
+  const shown = pendingBookmark ?? current;
   const canSave = signedIn && currentQuery.length > 0;
   // If the last saved search is deleted while its panel is open, the (now empty) panel is closed.
   const openPanel: Panel | null = panel === "saved" && count === 0 ? null : panel;
+
+  useEffect(() => {
+    // The navigation has finished (or none is running): forget what was being opened.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs state with the shared navigation transition
+    if (!isPending) setPendingNav(null);
+  }, [isPending]);
 
   useEffect(() => {
     // Arriving on a bookmark's exact search (link, list, reload) makes it the remembered one.
@@ -198,12 +211,14 @@ export default function HomeToolbar({
     e.preventDefault();
     setPanel(null);
     remember(b.id);
+    setPendingNav({ kind: "bookmark", id: b.id });
     startTransition(() => router.push(`/?${b.query}`));
   };
 
   const backToFilters = () => {
     remember(null);
     setContextError(null);
+    setPendingNav({ kind: "filters" });
     startTransition(() => router.push("/"));
   };
 
@@ -369,7 +384,16 @@ export default function HomeToolbar({
   );
 
   return (
-    <section className={`home-toolbar${openPanel ? " has-open" : ""}`} aria-label="Search tools">
+    <section
+      className={`home-toolbar${openPanel ? " has-open" : ""}${isPending ? " is-loading" : ""}`}
+      aria-label="Search tools"
+      aria-busy={isPending}
+    >
+      {isPending ? (
+        <div className="home-toolbar__progress" aria-hidden>
+          <span />
+        </div>
+      ) : null}
       {hasBar ? (
       <div className="home-toolbar__bar">
         {hasFilters ? tab("filters", "bi-sliders", "Filters") : null}
@@ -403,14 +427,21 @@ export default function HomeToolbar({
               {(bookmarks ?? []).map((b) => (
                 <li key={b.id} className="home-toolbar__item">
                   <a
-                    className={`home-toolbar__link${current?.id === b.id ? " is-current" : ""}`}
+                    className={`home-toolbar__link${(pendingBookmark ?? current)?.id === b.id ? " is-current" : ""}`}
                     href={`/?${b.query}`}
                     aria-current={current?.id === b.id ? "true" : undefined}
                     onClick={(e) => openBookmark(e, b)}
                   >
                     <span className="home-toolbar__name">
                       {b.name}
-                      {current?.id === b.id ? <span className="home-toolbar__viewing">Viewing</span> : null}
+                      {pendingBookmark?.id === b.id ? (
+                        <span className="home-toolbar__viewing home-toolbar__viewing--loading">
+                          <span className="home-toolbar__spinner" aria-hidden />
+                          Opening…
+                        </span>
+                      ) : current?.id === b.id ? (
+                        <span className="home-toolbar__viewing">Viewing</span>
+                      ) : null}
                     </span>
                     {b.description ? <span className="home-toolbar__desc">{b.description}</span> : null}
                     <span className="home-toolbar__summary">{summarizeSearchQuery(b.query)}</span>
@@ -440,18 +471,25 @@ export default function HomeToolbar({
         </div>
       ) : null}
 
-      {current ? (
+      {shown ? (
         <div className="home-toolbar__context">
           <span className="home-toolbar__current">
             <span className="home-toolbar__current-title">
               <i className="bi bi-bookmark-fill" aria-hidden />
-              <span className="home-toolbar__current-name">{current.name}</span>
+              <span className="home-toolbar__current-name">{shown.name}</span>
             </span>
-            {current.description ? <span className="home-toolbar__current-desc">{current.description}</span> : null}
+            {shown.description ? <span className="home-toolbar__current-desc">{shown.description}</span> : null}
           </span>
-          <button type="button" className="home-toolbar__text-btn" onClick={backToFilters}>
-            Back to filters
-          </button>
+          {pendingBookmark || pendingFilters ? (
+            <span className="home-toolbar__loading" role="status">
+              <span className="home-toolbar__spinner" aria-hidden />
+              {pendingFilters ? "Going back…" : "Loading…"}
+            </span>
+          ) : (
+            <button type="button" className="home-toolbar__text-btn" onClick={backToFilters}>
+              Back to filters
+            </button>
+          )}
         </div>
       ) : null}
 
