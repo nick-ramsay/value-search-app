@@ -23,6 +23,8 @@ type PaginationWithLoaderProps = {
   fallingKnifeEnabled: boolean;
   minPrice?: number;
   minScore?: number;
+  /** "N results", shown directly under the page-number row. */
+  resultsCount?: React.ReactNode;
   children: React.ReactNode;
 };
 
@@ -80,6 +82,7 @@ export default function PaginationWithLoader({
   fallingKnifeEnabled,
   minPrice,
   minScore,
+  resultsCount,
   children,
 }: PaginationWithLoaderProps) {
   const router = useRouter();
@@ -155,6 +158,7 @@ export default function PaginationWithLoader({
           {navContent}
         </nav>
       ) : null}
+      {resultsCount}
       {isPending ? (
         <div className="d-flex flex-column gap-2" role="status" aria-live="polite" aria-busy="true">
           <span className="visually-hidden">Loading results…</span>

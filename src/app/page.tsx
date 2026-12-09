@@ -803,7 +803,6 @@ async function ResultsCard({
       <section className="card glass-card mb-4 pt-3">
         <div className="card-body pt-0">
           <ScoreExplanationModal />
-          <ResultsCount totalCount={totalCount} />
           <PaginationWithLoader
             currentPage={currentPage}
             hasMore={hasMore}
@@ -821,6 +820,7 @@ async function ResultsCard({
             fallingKnifeEnabled={fallingKnifeEnabled}
             minPrice={minPrice}
             minScore={minScore}
+            resultsCount={<ResultsCount totalCount={totalCount} />}
           >
             {values.length === 0 ? (
               <p className="text-muted text-center mb-0">
@@ -965,7 +965,6 @@ function ResultsLoadingFallback({
       </SelectionStrip>
       <section className="card glass-card mb-4 pt-3 page-loading-results-card flex-grow-1 d-flex flex-column">
         <div className="card-body pt-0 page-loading-results-card-body d-flex flex-column">
-          <p className="results-summary__count--skeleton results-count" aria-hidden="true" />
           <nav
             aria-label="Results pages"
             className="d-flex align-items-center justify-content-between mb-3"
@@ -988,6 +987,7 @@ function ResultsLoadingFallback({
               <i className="bi bi-chevron-right" />
             </span>
           </nav>
+          <p className="results-summary__count--skeleton results-count" aria-hidden="true" />
           <div className="d-flex flex-column gap-2" role="status" aria-live="polite">
             <span className="visually-hidden">Loading results…</span>
             {Array.from({ length: 4 }, (_, i) => (
