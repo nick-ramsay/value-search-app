@@ -368,6 +368,8 @@ export default function HomeToolbar({
 
   const hasFilters = showFilters;
   const hasBar = hasFilters || hasBookmarks;
+  // The card holds the tabs, their panels and the open bookmark's name; skip it when it would be empty.
+  const showCard = hasBar || !!shown;
 
   // `compact` tabs drop their text on narrow screens and keep just the icon (the label stays for
   // screen readers and as a tooltip).
@@ -392,6 +394,8 @@ export default function HomeToolbar({
   );
 
   return (
+    <>
+    {showCard ? (
     <section
       className={`home-toolbar${openPanel ? " has-open" : ""}${isPending ? " is-loading" : ""}`}
       aria-label="Search tools"
@@ -509,36 +513,41 @@ export default function HomeToolbar({
         </div>
       ) : null}
 
-      {/* Where the selected stocks / active filters render (see SelectionStrip). */}
-      <div ref={setSelectionSlot} className="home-toolbar__strip" />
+    </section>
+    ) : null}
 
-      {modified && base ? (
-        <div className="home-toolbar__context home-toolbar__context--changed" role="status">
-          <span className="home-toolbar__changed">Symbols changed</span>
-          <span className="home-toolbar__changed-actions">
-            <button
-              type="button"
-              className="home-toolbar__text-btn home-toolbar__text-btn--accent"
-              onClick={() => void updateBookmark()}
-              disabled={updating}
-            >
-              {updating ? "Updating…" : "Update bookmark"}
-            </button>
-            <button
-              type="button"
-              className="home-toolbar__text-btn"
-              onClick={() => openSave(`${base.name} (copy)`)}
-            >
-              Save as new
-            </button>
-          </span>
-          {contextError ? (
-            <p className="home-toolbar__error home-toolbar__changed-error" role="alert">
-              {contextError}
-            </p>
-          ) : null}
-        </div>
-      ) : null}
+      <div className="home-selection">
+        {/* Where the selected stocks / active filters render (see SelectionStrip). */}
+        <div ref={setSelectionSlot} className="home-selection__chips" />
+
+        {modified && base ? (
+          <div className="home-selection__changed" role="status">
+            <span className="home-toolbar__changed">Symbols changed</span>
+            <span className="home-toolbar__changed-actions">
+              <button
+                type="button"
+                className="home-toolbar__text-btn home-toolbar__text-btn--accent"
+                onClick={() => void updateBookmark()}
+                disabled={updating}
+              >
+                {updating ? "Updating…" : "Update bookmark"}
+              </button>
+              <button
+                type="button"
+                className="home-toolbar__text-btn"
+                onClick={() => openSave(`${base.name} (copy)`)}
+              >
+                Save as new
+              </button>
+            </span>
+            {contextError ? (
+              <p className="home-toolbar__error home-toolbar__changed-error" role="alert">
+                {contextError}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
 
       {saveDialog}
       {deleteDialog}
@@ -552,6 +561,6 @@ export default function HomeToolbar({
           }}
         />
       ) : null}
-    </section>
+    </>
   );
 }

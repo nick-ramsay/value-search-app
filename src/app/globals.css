@@ -9123,48 +9123,37 @@ article.stock-card .stock-card__label-pill-text::before {
   color: var(--text-tertiary);
 }
 
-/* ── Selection strip: selected stocks / active filters live in the toolbar card ──────────────── */
+/* ── Selected stocks / active filters: their own row under the toolbar card ──────────────────── */
 .home-toolbar {
   margin-bottom: 1rem;
 }
 
-.home-toolbar__strip {
+.home-selection {
+  margin: -0.35rem 0 1rem;
+  padding: 0 0.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.home-selection__chips {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.4rem 0.75rem;
-  padding: 0.65rem 0.75rem;
-  border-top: 1px solid var(--glass-border-subtle);
 }
 
-.home-toolbar__strip:empty {
+.home-selection__chips:empty {
   display: none;
 }
 
-.home-toolbar__strip:first-child {
-  border-top: 0;
-}
-
-/* The card is only a strip (no tabs yet): hide it until there is something selected. */
-.home-toolbar:not(:has(.home-toolbar__bar)):has(.home-toolbar__strip:empty) {
+/* Nothing selected: no row at all. */
+.home-selection:not(:has(.home-selection__chips:not(:empty))) {
   display: none;
 }
 
-/* With a strip below the bar, the bar's bottom corners square off against it. */
-.home-toolbar:has(.home-toolbar__strip:not(:empty)) .home-toolbar__tab:first-child {
-  border-radius: 15px 0 0 0;
-}
-
-.home-toolbar:has(.home-toolbar__strip:not(:empty)) .home-toolbar__tab:last-child {
-  border-radius: 0 15px 0 0;
-}
-
-.home-toolbar:has(.home-toolbar__strip:not(:empty)) .home-toolbar__tab:first-child:last-child {
-  border-radius: 15px 15px 0 0;
-}
-
-.home-toolbar__strip .active-filter-chips {
+.home-selection__chips .active-filter-chips {
   flex: 1 1 auto;
   min-width: 0;
   justify-content: flex-start;
@@ -9172,13 +9161,13 @@ article.stock-card .stock-card__label-pill-text::before {
 }
 
 /* Outline pills, quieter than the old filled gray ones; tickers in the card font. */
-.home-toolbar__strip .active-filter-chip {
+.home-selection__chips .active-filter-chip {
   padding: 0.15rem 0.3rem 0.15rem 0.6rem;
   background: transparent;
   border-color: var(--glass-border);
 }
 
-.home-toolbar__strip .active-filter-chip--skeleton {
+.home-selection__chips .active-filter-chip--skeleton {
   background-color: var(--skeleton-base);
   border-color: transparent;
 }
@@ -9323,16 +9312,9 @@ article.stock-card .stock-card__label-pill-text::before {
   overflow-wrap: anywhere;
 }
 
-/* The chips follow directly under the bookmark name, without a second hairline. */
-.home-toolbar__context + .home-toolbar__strip {
-  border-top: 0;
-  padding-top: 0.5rem;
-}
-
-.home-toolbar__strip + .home-toolbar__context--changed {
-  border-top: 0;
-  padding-top: 0;
-  padding-bottom: 0.7rem;
+/* The open bookmark's name line is the last thing in the card. */
+.home-toolbar__context:last-child {
+  padding-bottom: 0.8rem;
 }
 
 .home-toolbar__changed {
@@ -9573,4 +9555,13 @@ article.stock-card .stock-card__label-pill-text::before {
   width: 1.15rem;
   height: 1.15rem;
   padding: 0;
+}
+
+/* "Symbols changed: Update bookmark / Save as new", under the chips */
+.home-selection__changed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
 }
