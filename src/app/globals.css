@@ -8729,131 +8729,199 @@ article.stock-card .stock-card__label-pill-text::before {
   padding-bottom: 0.5rem;
 }
 
-/* ── Saved searches (home page bookmarks) ─────────────────────────────────── */
-.search-bookmarks {
-  margin: 0 0 0.75rem;
+/* ── Home page search tools: one quiet bar (Filters · Saved · Save) ─────────────────────────────── */
+.home-toolbar {
+  margin: 0.6rem 0 0.25rem;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  box-shadow: var(--glass-shadow);
 }
 
-.search-bookmarks__bar {
+.home-toolbar__bar {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.4rem;
 }
 
-.search-bookmarks__btn {
+.home-toolbar__tab {
+  flex: 1 1 0;
+  min-width: 0;
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.3rem 0.75rem;
-  font-size: 0.75rem;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.8rem 0.5rem;
+  font-family: inherit;
+  font-size: 0.85rem;
   font-weight: 600;
   color: var(--text-secondary);
-  background: var(--glass-bg-subtle);
-  border: 1px solid var(--glass-border);
-  border-radius: 999px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
   cursor: pointer;
-  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+  white-space: nowrap;
+  transition: color var(--transition-fast), background var(--transition-fast);
 }
 
-.search-bookmarks__btn:hover,
-.search-bookmarks__btn:focus-visible {
+.home-toolbar__tab + .home-toolbar__tab {
+  border-left: 1px solid var(--glass-border-subtle);
+}
+
+.home-toolbar__tab:first-child {
+  border-radius: 15px 0 0 15px;
+}
+
+.home-toolbar__tab:last-child {
+  border-radius: 0 15px 15px 0;
+}
+
+.home-toolbar__tab:first-child:last-child {
+  border-radius: 15px;
+}
+
+.home-toolbar__tab:hover,
+.home-toolbar__tab:focus-visible {
   color: var(--text-primary);
-  border-color: var(--input-focus-border);
+  background: var(--glass-bg-subtle);
+  outline: none;
 }
 
-.search-bookmarks__btn--saved {
+.home-toolbar__tab.is-open,
+.home-toolbar__tab.is-open:hover,
+.home-toolbar__tab.is-open:focus-visible {
+  color: var(--accent-text);
+  background: transparent;
+}
+
+/* With a panel open the bar's bottom corners square off against it. */
+.home-toolbar.has-open .home-toolbar__tab:first-child {
+  border-radius: 15px 0 0 0;
+}
+
+.home-toolbar.has-open .home-toolbar__tab:last-child {
+  border-radius: 0 15px 0 0;
+}
+
+.home-toolbar.has-open .home-toolbar__tab:first-child:last-child {
+  border-radius: 15px 15px 0 0;
+}
+
+.home-toolbar__tab--static {
   cursor: default;
   color: var(--accent-text);
-  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
-  background: var(--accent-glass);
 }
 
-.search-bookmarks__btn--saved:hover {
+.home-toolbar__tab--static:hover {
   color: var(--accent-text);
-  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: transparent;
 }
 
-.search-bookmarks__count {
-  min-width: 1.1rem;
-  padding: 0 0.35rem;
+.home-toolbar__icon {
+  font-size: 0.95rem;
+  opacity: 0.85;
+}
+
+.home-toolbar__badge {
+  min-width: 1.15rem;
+  padding: 0 0.3rem;
   font-size: 0.68rem;
-  line-height: 1.1rem;
+  font-weight: 600;
+  line-height: 1.15rem;
   text-align: center;
   color: var(--text-secondary);
   background: var(--glass-bg-strong);
   border-radius: 999px;
 }
 
-.search-bookmarks__chevron {
+.home-toolbar__chevron {
   font-size: 0.65rem;
+  opacity: 0.7;
   transition: transform var(--transition-fast);
 }
 
-.search-bookmarks__chevron.is-open {
+.home-toolbar__tab.is-open .home-toolbar__chevron {
   transform: rotate(180deg);
 }
 
-.search-bookmarks__list {
-  list-style: none;
-  margin: 0.6rem 0 0;
-  padding: 0.25rem;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  border-radius: 14px;
+/* Panels slide open beneath the bar (grid-rows 0fr -> 1fr); content is clipped while animating,
+   then allowed to overflow (is-settled) so dropdown menus inside the filters aren't cut off. */
+.home-toolbar__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.22s ease;
 }
 
-.search-bookmarks__item {
-  display: flex;
-  align-items: stretch;
-  gap: 0.25rem;
-  border-radius: 10px;
+.home-toolbar__panel.is-open {
+  grid-template-rows: 1fr;
 }
 
-.search-bookmarks__item + .search-bookmarks__item {
+.home-toolbar__panel-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.home-toolbar__panel.is-open > .home-toolbar__panel-inner {
+  padding: 0.9rem 1rem 1rem;
   border-top: 1px solid var(--glass-border-subtle);
 }
 
-.search-bookmarks__link {
+.home-toolbar__panel.is-settled > .home-toolbar__panel-inner {
+  overflow: visible;
+}
+
+.home-toolbar__list {
+  list-style: none;
+  margin: -0.4rem 0;
+  padding: 0;
+}
+
+.home-toolbar__item {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.home-toolbar__item + .home-toolbar__item {
+  border-top: 1px solid var(--glass-border-subtle);
+}
+
+.home-toolbar__link {
   flex: 1 1 auto;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 0.1rem;
-  padding: 0.55rem 0.7rem;
-  border-radius: 10px;
+  padding: 0.65rem 0;
   text-decoration: none;
   color: inherit;
 }
 
-.search-bookmarks__link:hover,
-.search-bookmarks__link:focus-visible {
-  background: var(--glass-bg-subtle);
-}
-
-.search-bookmarks__name {
+.home-toolbar__name {
   font-family: var(--font-heading);
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   font-weight: 600;
   color: var(--text-primary);
   overflow-wrap: anywhere;
 }
 
-.search-bookmarks__desc {
+.home-toolbar__link:hover .home-toolbar__name,
+.home-toolbar__link:focus-visible .home-toolbar__name {
+  color: var(--accent-text);
+}
+
+.home-toolbar__desc {
   font-size: 0.78rem;
   color: var(--text-secondary);
   overflow-wrap: anywhere;
 }
 
-.search-bookmarks__summary {
+.home-toolbar__summary {
   font-size: 0.7rem;
   color: var(--text-tertiary);
   overflow-wrap: anywhere;
 }
 
-.search-bookmarks__delete {
+.home-toolbar__delete {
   flex: 0 0 auto;
-  align-self: center;
   width: 2rem;
   height: 2rem;
   display: inline-flex;
@@ -8867,13 +8935,13 @@ article.stock-card .stock-card__label-pill-text::before {
   cursor: pointer;
 }
 
-.search-bookmarks__delete:hover,
-.search-bookmarks__delete:focus-visible {
+.home-toolbar__delete:hover,
+.home-toolbar__delete:focus-visible {
   color: var(--status-red-ink);
   background: color-mix(in srgb, var(--status-red) 14%, transparent);
 }
 
-.search-bookmarks__label {
+.home-toolbar__label {
   display: block;
   margin: 0.75rem 0 0.3rem;
   font-size: 0.7rem;
@@ -8883,19 +8951,51 @@ article.stock-card .stock-card__label-pill-text::before {
   color: var(--text-tertiary);
 }
 
-.search-bookmarks__optional {
+.home-toolbar__optional {
   text-transform: none;
   letter-spacing: 0;
   font-weight: 400;
 }
 
-.search-bookmarks__input {
+.home-toolbar__input {
   font-size: 0.9rem;
   border-radius: 10px;
 }
 
-.search-bookmarks__error {
+.home-toolbar__error {
   margin: 0.6rem 0 0;
   font-size: 0.8rem;
   color: var(--status-red-ink);
+}
+
+/* Disclaimer as a quiet link inside the title card (replaces the red pill on the home page). */
+.home-page__disclaimer {
+  margin-top: 0.35rem;
+}
+
+.disclaimer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--status-red-ink);
+  background: none;
+  border: 0;
+  opacity: 0.85;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--status-red) 40%, transparent);
+  text-underline-offset: 0.2em;
+}
+
+.disclaimer-link:hover,
+.disclaimer-link:focus-visible {
+  opacity: 1;
+  text-decoration-color: currentColor;
+}
+
+.disclaimer-link .bi {
+  font-size: 0.65rem;
 }

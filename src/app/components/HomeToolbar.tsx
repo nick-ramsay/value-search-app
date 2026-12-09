@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -15,19 +15,32 @@ import {
 } from "@/lib/search-bookmarks";
 import { useHomeNavigation } from "./HomeNavigationContext";
 
+type Panel = "filters" | "saved";
+
 /**
- * Home page: save the current search (symbols + filters) as a named bookmark with an optional
- * description, and reopen saved searches from a list. Signed-in users only.
+ * Home page search tools in one quiet bar: Filters, Saved searches and Save. Each opens its panel
+ * beneath the bar inside the same card, one at a time. Filters is hidden while individual stocks
+ * are selected (their criteria are ignored in that mode); the saved-search controls are for
+ * signed-in users only.
  */
-export default function SearchBookmarks() {
+export default function HomeToolbar({
+  filtersPanel,
+  showFilters,
+}: {
+  filtersPanel: ReactNode;
+  showFilters: boolean;
+}) {
   const { status } = useSession();
   const router = useRouter();
   const searchParams = useSearchParams();
   const { startTransition } = useHomeNavigation();
   const mounted = useIsClient();
 
+  const [panel, setPanel] = useState<Panel | null>(null);
+  // The filters panel clips its content while it animates open, then lets dropdown menus overflow.
+  const [filtersSettled, setFiltersSettled] = useState(false);
+
   const [bookmarks, setBookmarks] = useState<SearchBookmarkDto[] | null>(null);
-  const [listOpen, setListOpen] = useState(false);
 
   const [saveOpen, setSaveOpen] = useState(false);
   const [name, setName] = useState("");
@@ -39,11 +52,16 @@ export default function SearchBookmarks() {
   const [pendingDelete, setPendingDelete] = useState<SearchBookmarkDto | null>(null);
   const [deleting, setDeleting] = useState(false);
 
+  const signedIn = status === "authenticated";
   const currentQuery = useMemo(() => normalizeSearchQuery(searchParams.toString()), [searchParams]);
   const savedAs = bookmarks?.find((b) => b.query === currentQuery) ?? null;
+  const count = bookmarks?.length ?? 0;
+  const canSave = signedIn && currentQuery.length > 0;
+  // If the last saved search is deleted while its panel is open, the (now empty) panel is closed.
+  const openPanel: Panel | null = panel === "saved" && count === 0 ? null : panel;
 
   useEffect(() => {
-    if (status !== "authenticated") return;
+    if (!signedIn) return;
     let cancelled = false;
     fetch("/api/search-bookmarks", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
@@ -56,7 +74,7 @@ export default function SearchBookmarks() {
     return () => {
       cancelled = true;
     };
-  }, [status]);
+  }, [signedIn]);
 
   const closeSave = useCallback(() => {
     setSaveOpen(false);
@@ -78,7 +96,10 @@ export default function SearchBookmarks() {
     if (saveOpen) nameRef.current?.focus();
   }, [saveOpen]);
 
-  if (status !== "authenticated") return null;
+  const toggle = (next: Panel) => {
+    setFiltersSettled(false);
+    setPanel((cur) => (cur === next ? null : next));
+  };
 
   const openSave = () => {
     setName("");
@@ -110,7 +131,6 @@ export default function SearchBookmarks() {
       }
       setBookmarks((prev) => [data.bookmark as SearchBookmarkDto, ...(prev ?? [])]);
       setSaveOpen(false);
-      setListOpen(true);
     } catch {
       setError("Couldn't save the search. Check your connection and try again.");
     } finally {
@@ -123,25 +143,20 @@ export default function SearchBookmarks() {
     setDeleting(true);
     try {
       const res = await fetch(`/api/search-bookmarks?id=${encodeURIComponent(pendingDelete.id)}`, { method: "DELETE" });
-      if (res.ok) {
-        setBookmarks((prev) => (prev ?? []).filter((b) => b.id !== pendingDelete.id));
-      }
+      if (res.ok) setBookmarks((prev) => (prev ?? []).filter((b) => b.id !== pendingDelete.id));
     } finally {
       setDeleting(false);
       setPendingDelete(null);
     }
   };
 
-  const open = (e: React.MouseEvent<HTMLAnchorElement>, query: string) => {
+  const openBookmark = (e: React.MouseEvent<HTMLAnchorElement>, query: string) => {
     // Let ctrl/cmd/shift/middle clicks open a new tab like a normal link.
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
     e.preventDefault();
-    setListOpen(false);
+    setPanel(null);
     startTransition(() => router.push(`/?${query}`));
   };
-
-  const count = bookmarks?.length ?? 0;
-  const canSave = currentQuery.length > 0;
 
   const saveDialog =
     saveOpen && mounted
@@ -158,14 +173,14 @@ export default function SearchBookmarks() {
                 </button>
               </div>
               <p className="status-confirm-dialog__hint">{summarizeSearchQuery(currentQuery)}</p>
-              <label className="search-bookmarks__label" htmlFor="bookmark-name">
+              <label className="home-toolbar__label" htmlFor="bookmark-name">
                 Name
               </label>
               <input
                 id="bookmark-name"
                 ref={nameRef}
                 type="text"
-                className="form-control search-bookmarks__input"
+                className="form-control home-toolbar__input"
                 value={name}
                 maxLength={BOOKMARK_NAME_MAX}
                 placeholder="e.g. Quantum Computing & Cybersecurity"
@@ -177,8 +192,8 @@ export default function SearchBookmarks() {
                   }
                 }}
               />
-              <label className="search-bookmarks__label" htmlFor="bookmark-description">
-                Description <span className="search-bookmarks__optional">(optional)</span>
+              <label className="home-toolbar__label" htmlFor="bookmark-description">
+                Description <span className="home-toolbar__optional">(optional)</span>
               </label>
               <textarea
                 id="bookmark-description"
@@ -196,7 +211,7 @@ export default function SearchBookmarks() {
                 }}
               />
               {error ? (
-                <p className="search-bookmarks__error" role="alert">
+                <p className="home-toolbar__error" role="alert">
                   {error}
                 </p>
               ) : null}
@@ -261,66 +276,87 @@ export default function SearchBookmarks() {
         )
       : null;
 
-  // Nothing to show: no saved searches and nothing on screen worth saving.
-  if (count === 0 && !canSave) return null;
+  const hasFilters = showFilters;
+  const hasSaved = signedIn && count > 0;
+  if (!hasFilters && !hasSaved && !canSave) return null;
+
+  const tab = (id: Panel, icon: string, label: string, badge?: number) => (
+    <button
+      type="button"
+      className={`home-toolbar__tab${openPanel === id ? " is-open" : ""}`}
+      onClick={() => toggle(id)}
+      aria-expanded={openPanel === id}
+      aria-controls={`home-toolbar-${id}`}
+    >
+      <i className={`bi ${icon} home-toolbar__icon`} aria-hidden />
+      <span>{label}</span>
+      {badge ? <span className="home-toolbar__badge">{badge}</span> : null}
+      <i className="bi bi-chevron-down home-toolbar__chevron" aria-hidden />
+    </button>
+  );
 
   return (
-    <div className="search-bookmarks">
-      <div className="search-bookmarks__bar">
+    <section className={`home-toolbar${openPanel ? " has-open" : ""}`} aria-label="Search tools">
+      <div className="home-toolbar__bar">
+        {hasFilters ? tab("filters", "bi-sliders", "Filters") : null}
+        {hasSaved ? tab("saved", "bi-bookmarks", "Bookmarks", count) : null}
         {canSave ? (
           savedAs ? (
-            <span className="search-bookmarks__btn search-bookmarks__btn--saved" title={`Saved as “${savedAs.name}”`}>
-              <i className="bi bi-bookmark-check" aria-hidden />
-              <span className="search-bookmarks__btn-text">Saved</span>
+            <span className="home-toolbar__tab home-toolbar__tab--static" title={`Saved as “${savedAs.name}”`}>
+              <i className="bi bi-bookmark-check home-toolbar__icon" aria-hidden />
+              <span>Saved</span>
             </span>
           ) : (
-            <button type="button" className="search-bookmarks__btn" onClick={openSave}>
-              <i className="bi bi-bookmark-plus" aria-hidden />
-              <span className="search-bookmarks__btn-text">Save search</span>
+            <button type="button" className="home-toolbar__tab" onClick={openSave}>
+              <i className="bi bi-bookmark-plus home-toolbar__icon" aria-hidden />
+              <span>Save search</span>
             </button>
           )
         ) : null}
-        {count > 0 ? (
-          <button
-            type="button"
-            className="search-bookmarks__btn"
-            onClick={() => setListOpen((v) => !v)}
-            aria-expanded={listOpen}
-            aria-controls="search-bookmarks-list"
-          >
-            <i className="bi bi-bookmarks" aria-hidden />
-            <span className="search-bookmarks__btn-text">Saved searches</span>
-            <span className="search-bookmarks__count">{count}</span>
-            <i className={`bi bi-chevron-down search-bookmarks__chevron${listOpen ? " is-open" : ""}`} aria-hidden />
-          </button>
-        ) : null}
       </div>
 
-      {listOpen && count > 0 ? (
-        <ul id="search-bookmarks-list" className="search-bookmarks__list">
-          {(bookmarks ?? []).map((b) => (
-            <li key={b.id} className="search-bookmarks__item">
-              <a className="search-bookmarks__link" href={`/?${b.query}`} onClick={(e) => open(e, b.query)}>
-                <span className="search-bookmarks__name">{b.name}</span>
-                {b.description ? <span className="search-bookmarks__desc">{b.description}</span> : null}
-                <span className="search-bookmarks__summary">{summarizeSearchQuery(b.query)}</span>
-              </a>
-              <button
-                type="button"
-                className="search-bookmarks__delete"
-                onClick={() => setPendingDelete(b)}
-                aria-label={`Delete saved search ${b.name}`}
-                title="Delete"
-              >
-                <i className="bi bi-trash" aria-hidden />
-              </button>
-            </li>
-          ))}
-        </ul>
+      {hasFilters ? (
+        <div
+          id="home-toolbar-filters"
+          className={`home-toolbar__panel${openPanel === "filters" ? " is-open" : ""}${openPanel === "filters" && filtersSettled ? " is-settled" : ""}`}
+          inert={openPanel !== "filters"}
+          onTransitionEnd={(e) => {
+            if (e.target === e.currentTarget && openPanel === "filters") setFiltersSettled(true);
+          }}
+        >
+          <div className="home-toolbar__panel-inner">{filtersPanel}</div>
+        </div>
+      ) : null}
+
+      {hasSaved ? (
+        <div id="home-toolbar-saved" className={`home-toolbar__panel${openPanel === "saved" ? " is-open is-settled" : ""}`} inert={openPanel !== "saved"}>
+          <div className="home-toolbar__panel-inner">
+            <ul className="home-toolbar__list">
+              {(bookmarks ?? []).map((b) => (
+                <li key={b.id} className="home-toolbar__item">
+                  <a className="home-toolbar__link" href={`/?${b.query}`} onClick={(e) => openBookmark(e, b.query)}>
+                    <span className="home-toolbar__name">{b.name}</span>
+                    {b.description ? <span className="home-toolbar__desc">{b.description}</span> : null}
+                    <span className="home-toolbar__summary">{summarizeSearchQuery(b.query)}</span>
+                  </a>
+                  <button
+                    type="button"
+                    className="home-toolbar__delete"
+                    onClick={() => setPendingDelete(b)}
+                    aria-label={`Delete saved search ${b.name}`}
+                    title="Delete"
+                  >
+                    <i className="bi bi-trash" aria-hidden />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
       ) : null}
 
       {saveDialog}
       {deleteDialog}
-    </div>
+    </section>
   );
 }

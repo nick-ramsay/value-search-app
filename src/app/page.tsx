@@ -10,7 +10,7 @@ import StockResultCard from "../app/components/StockResultCard";
 import ScoreExplanationModal from "../app/components/ScoreExplanationModal";
 import DisclosureModal from "../app/components/DisclosureModal";
 import ResultsSummaryClient from "../app/components/ResultsSummaryClient";
-import SearchBookmarks from "../app/components/SearchBookmarks";
+import HomeToolbar from "../app/components/HomeToolbar";
 import FiltersFormClient from "../app/components/FiltersFormClient";
 import { HomeNavigationProvider } from "../app/components/HomeNavigationContext";
 import SkeletonStockCard from "../app/components/SkeletonStockCard";
@@ -59,98 +59,40 @@ function FiltersSection({
 }) {
   const { industries, sectors, countries, sectorIndustryMap } = filterOptions;
   return (
-    <section className="mt-3">
-      <div className="accordion pb-3 filters-accordion-glass" id="filtersAccordion">
-        <div className="accordion-item">
-          <h2 className="accordion-header" id="filtersHeading">
-            <button
-              className="accordion-button collapsed ai-accordion-button fw-bold"
-              type="button"
-              data-bs-toggle="collapse"
-              data-bs-target="#filtersCollapse"
-              aria-expanded="false"
-              aria-controls="filtersCollapse"
-            >
-              Filters
-            </button>
-          </h2>
-          <div
-            id="filtersCollapse"
-            className="accordion-collapse collapse"
-            aria-labelledby="filtersHeading"
-            data-bs-parent="#filtersAccordion"
-          >
-            <div className="accordion-body">
-              <FiltersFormClient
-                industries={industries}
-                sectors={sectors}
-                countries={countries}
-                sectorIndustryMap={sectorIndustryMap}
-                selectedIndustries={selectedIndustries}
-                selectedSectors={selectedSectors}
-                selectedCountries={selectedCountries}
-                selectedAiRatings={selectedAiRatings}
-                excludeEtfsEnabled={excludeEtfsEnabled}
-                bottomingEnabled={bottomingEnabled}
-                toppingChopEnabled={toppingChopEnabled}
-                momentumEnabled={momentumEnabled}
-                earlyMomentumEnabled={earlyMomentumEnabled}
-                fallingKnifeEnabled={fallingKnifeEnabled}
-                minPrice={minPrice}
-                minScore={minScore}
-                symbols={symbols}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+    <FiltersFormClient
+      industries={industries}
+      sectors={sectors}
+      countries={countries}
+      sectorIndustryMap={sectorIndustryMap}
+      selectedIndustries={selectedIndustries}
+      selectedSectors={selectedSectors}
+      selectedCountries={selectedCountries}
+      selectedAiRatings={selectedAiRatings}
+      excludeEtfsEnabled={excludeEtfsEnabled}
+      bottomingEnabled={bottomingEnabled}
+      toppingChopEnabled={toppingChopEnabled}
+      momentumEnabled={momentumEnabled}
+      earlyMomentumEnabled={earlyMomentumEnabled}
+      fallingKnifeEnabled={fallingKnifeEnabled}
+      minPrice={minPrice}
+      minScore={minScore}
+      symbols={symbols}
+    />
   );
 }
 
 function FiltersLoadingFallback() {
   return (
-    <section className="mt-3">
-      <div className="accordion pb-3 filters-accordion-glass" id="filtersAccordion">
-        <div className="accordion-item">
-          <h2 className="accordion-header" id="filtersHeading">
-            <button
-              className="accordion-button collapsed ai-accordion-button fw-bold"
-              type="button"
-              data-bs-toggle="collapse"
-              data-bs-target="#filtersCollapse"
-              aria-expanded="false"
-              aria-controls="filtersCollapse"
-            >
-              Filters
-            </button>
-          </h2>
-          <div
-            id="filtersCollapse"
-            className="accordion-collapse collapse"
-            aria-labelledby="filtersHeading"
-            data-bs-parent="#filtersAccordion"
-          >
-            <div className="accordion-body" role="status" aria-label="Loading filters">
-              <div className="row g-3">
-                <div className="col-md-4">
-                  <span className="skel d-block" style={{ width: "40%", height: "0.72rem", marginBottom: "0.4rem" }} />
-                  <span className="skel d-block" style={{ width: "100%", height: "2.5rem" }} />
-                </div>
-                <div className="col-md-4">
-                  <span className="skel d-block" style={{ width: "40%", height: "0.72rem", marginBottom: "0.4rem" }} />
-                  <span className="skel d-block" style={{ width: "100%", height: "2.5rem" }} />
-                </div>
-                <div className="col-md-4">
-                  <span className="skel d-block" style={{ width: "40%", height: "0.72rem", marginBottom: "0.4rem" }} />
-                  <span className="skel d-block" style={{ width: "100%", height: "2.5rem" }} />
-                </div>
-              </div>
-            </div>
+    <div role="status" aria-label="Loading filters">
+      <div className="row g-3">
+        {[0, 1, 2].map((i) => (
+          <div className="col-md-4" key={i}>
+            <span className="skel d-block" style={{ width: "40%", height: "0.72rem", marginBottom: "0.4rem" }} />
+            <span className="skel d-block" style={{ width: "100%", height: "2.5rem" }} />
           </div>
-        </div>
+        ))}
       </div>
-    </section>
+    </div>
   );
 }
 
@@ -1102,21 +1044,27 @@ export default async function Home({
                   <p className="home-page__tagline mb-0">
                     AI-powered value investing research — search by ticker or name — not investing advice.
                   </p>
+                  <div className="home-page__disclaimer">
+                    <DisclosureModal variant="link" />
+                  </div>
                 </div>
               </section>
-              <div className="text-center mb-2 mt-1">
-                <DisclosureModal />
-              </div>
-              <Suspense fallback={null}>
-                <SearchBookmarks />
-              </Suspense>
               {/* Filters dropdown is hidden entirely (both while loading and
                   once loaded) while any individual stock is selected — its
                   criteria are disregarded in that mode anyway (see
                   buildValueFilterConditions), so showing it would be
                   misleading. */}
-              <Suspense fallback={isFiltered ? null : <FiltersLoadingFallback />}>
-                <FiltersAsyncWrapper searchParams={searchParams} />
+              <Suspense fallback={null}>
+                <HomeToolbar
+                  showFilters={!isFiltered}
+                  filtersPanel={
+                    isFiltered ? null : (
+                      <Suspense fallback={<FiltersLoadingFallback />}>
+                        <FiltersAsyncWrapper searchParams={searchParams} />
+                      </Suspense>
+                    )
+                  }
+                />
               </Suspense>
               <Suspense fallback={
                 <ResultsLoadingFallback
