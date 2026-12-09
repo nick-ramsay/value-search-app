@@ -8728,3 +8728,174 @@ article.stock-card .stock-card__label-pill-text::before {
   margin-top: -0.5rem;
   padding-bottom: 0.5rem;
 }
+
+/* ── Saved searches (home page bookmarks) ─────────────────────────────────── */
+.search-bookmarks {
+  margin: 0 0 0.75rem;
+}
+
+.search-bookmarks__bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.search-bookmarks__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--glass-bg-subtle);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.search-bookmarks__btn:hover,
+.search-bookmarks__btn:focus-visible {
+  color: var(--text-primary);
+  border-color: var(--input-focus-border);
+}
+
+.search-bookmarks__btn--saved {
+  cursor: default;
+  color: var(--accent-text);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: var(--accent-glass);
+}
+
+.search-bookmarks__btn--saved:hover {
+  color: var(--accent-text);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.search-bookmarks__count {
+  min-width: 1.1rem;
+  padding: 0 0.35rem;
+  font-size: 0.68rem;
+  line-height: 1.1rem;
+  text-align: center;
+  color: var(--text-secondary);
+  background: var(--glass-bg-strong);
+  border-radius: 999px;
+}
+
+.search-bookmarks__chevron {
+  font-size: 0.65rem;
+  transition: transform var(--transition-fast);
+}
+
+.search-bookmarks__chevron.is-open {
+  transform: rotate(180deg);
+}
+
+.search-bookmarks__list {
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0.25rem;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+}
+
+.search-bookmarks__item {
+  display: flex;
+  align-items: stretch;
+  gap: 0.25rem;
+  border-radius: 10px;
+}
+
+.search-bookmarks__item + .search-bookmarks__item {
+  border-top: 1px solid var(--glass-border-subtle);
+}
+
+.search-bookmarks__link {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 10px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.search-bookmarks__link:hover,
+.search-bookmarks__link:focus-visible {
+  background: var(--glass-bg-subtle);
+}
+
+.search-bookmarks__name {
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.search-bookmarks__desc {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.search-bookmarks__summary {
+  font-size: 0.7rem;
+  color: var(--text-tertiary);
+  overflow-wrap: anywhere;
+}
+
+.search-bookmarks__delete {
+  flex: 0 0 auto;
+  align-self: center;
+  width: 2rem;
+  height: 2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  color: var(--text-tertiary);
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.search-bookmarks__delete:hover,
+.search-bookmarks__delete:focus-visible {
+  color: var(--status-red-ink);
+  background: color-mix(in srgb, var(--status-red) 14%, transparent);
+}
+
+.search-bookmarks__label {
+  display: block;
+  margin: 0.75rem 0 0.3rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.search-bookmarks__optional {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+
+.search-bookmarks__input {
+  font-size: 0.9rem;
+  border-radius: 10px;
+}
+
+.search-bookmarks__error {
+  margin: 0.6rem 0 0;
+  font-size: 0.8rem;
+  color: var(--status-red-ink);
+}

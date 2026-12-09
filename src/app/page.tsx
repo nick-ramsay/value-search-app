@@ -10,6 +10,7 @@ import StockResultCard from "../app/components/StockResultCard";
 import ScoreExplanationModal from "../app/components/ScoreExplanationModal";
 import DisclosureModal from "../app/components/DisclosureModal";
 import ResultsSummaryClient from "../app/components/ResultsSummaryClient";
+import SearchBookmarks from "../app/components/SearchBookmarks";
 import FiltersFormClient from "../app/components/FiltersFormClient";
 import { HomeNavigationProvider } from "../app/components/HomeNavigationContext";
 import SkeletonStockCard from "../app/components/SkeletonStockCard";
@@ -1106,6 +1107,9 @@ export default async function Home({
               <div className="text-center mb-2 mt-1">
                 <DisclosureModal />
               </div>
+              <Suspense fallback={null}>
+                <SearchBookmarks />
+              </Suspense>
               {/* Filters dropdown is hidden entirely (both while loading and
                   once loaded) while any individual stock is selected — its
                   criteria are disregarded in that mode anyway (see
