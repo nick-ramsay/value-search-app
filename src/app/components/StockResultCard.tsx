@@ -14,6 +14,7 @@ import CardNotes from "./CardComments";
 import StockRefreshButton from "./StockRefreshButton";
 import NewsSummaryModalTrigger from "./NewsSummaryModalTrigger";
 import ReactMarkdown from "react-markdown";
+import { toParagraphs } from "@/lib/paragraphs";
 import { useLocalTime } from "@/lib/local-time";
 
 function getRatingAccentClass(rating: string): string {
@@ -464,9 +465,13 @@ export default function StockResultCard({
               </p>
             )}
             {companyDesc.status === "loaded" && (
-              <p className="mb-0 stock-card__about-text">
-                {companyDesc.text || "No description available."}
-              </p>
+              <div className="stock-card__about-text">
+                {(companyDesc.text ? toParagraphs(companyDesc.text) : ["No description available."]).map((para, i) => (
+                  <p key={i} className="mb-0">
+                    {para}
+                  </p>
+                ))}
+              </div>
             )}
           </div>
         </div>

@@ -2657,6 +2657,12 @@ button.stock-card__user-pill-trigger[aria-expanded="true"] {
   margin: 0;
 }
 
+/* The rule above (more specific than `> * + *`) removed the gap between consecutive paragraphs,
+   so multi-paragraph text ran together. Restore a clear paragraph break. */
+.stock-card__assessment-markdown p + p {
+  margin-top: 0.85em;
+}
+
 .stock-card__assessment-markdown h1,
 .stock-card__assessment-markdown h2,
 .stock-card__assessment-markdown h3,
@@ -9683,4 +9689,9 @@ article.stock-card .stock-card__label-pill-text::before {
   .economy-assessment-fact__sub {
     font-size: 0.8rem;
   }
+}
+
+/* Company description paragraphs (split from one long block for reading). */
+.stock-card__about-text p + p {
+  margin-top: 0.7rem;
 }
