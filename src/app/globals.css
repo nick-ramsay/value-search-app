@@ -9278,3 +9278,127 @@ article.stock-card .stock-card__label-pill-text::before {
     animation-duration: 2s;
   }
 }
+
+/* ── Open bookmark: which one it is, and what to do when its symbols change ────────────────── */
+.home-toolbar__context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+  padding: 0.7rem 0.75rem 0.2rem;
+  border-top: 1px solid var(--glass-border-subtle);
+}
+
+.home-toolbar__current {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.home-toolbar__current-title {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  min-width: 0;
+  color: var(--accent-text);
+}
+
+.home-toolbar__current-title .bi {
+  font-size: 0.8rem;
+}
+
+.home-toolbar__current-name {
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.home-toolbar__current-desc {
+  padding-left: 1.2rem;
+  font-size: 0.75rem;
+  color: var(--text-tertiary);
+  overflow-wrap: anywhere;
+}
+
+/* The chips follow directly under the bookmark name, without a second hairline. */
+.home-toolbar__context + .home-toolbar__strip {
+  border-top: 0;
+  padding-top: 0.5rem;
+}
+
+.home-toolbar__strip + .home-toolbar__context--changed {
+  border-top: 0;
+  padding-top: 0;
+  padding-bottom: 0.7rem;
+}
+
+.home-toolbar__changed {
+  font-size: 0.74rem;
+  color: var(--text-tertiary);
+}
+
+.home-toolbar__changed-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+.home-toolbar__changed-error {
+  flex: 1 0 100%;
+  margin: 0;
+}
+
+.home-toolbar__text-btn {
+  padding: 0 0.15rem;
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  text-decoration: underline;
+  text-decoration-color: var(--glass-border);
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.home-toolbar__text-btn:hover:not(:disabled),
+.home-toolbar__text-btn:focus-visible {
+  color: var(--text-primary);
+  text-decoration-color: currentColor;
+}
+
+.home-toolbar__text-btn--accent {
+  color: var(--accent-text);
+  text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.home-toolbar__text-btn--accent:hover:not(:disabled),
+.home-toolbar__text-btn--accent:focus-visible {
+  color: var(--accent-text);
+}
+
+.home-toolbar__text-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* In the Bookmarks list: the open one. */
+.home-toolbar__link.is-current .home-toolbar__name {
+  color: var(--accent-text);
+}
+
+.home-toolbar__viewing {
+  margin-left: 0.5rem;
+  font-family: var(--font-body);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}

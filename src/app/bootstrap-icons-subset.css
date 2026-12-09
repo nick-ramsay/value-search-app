@@ -32,7 +32,7 @@
 .bi-arrows-angle-contract::before { content: "\f149"; }
 .bi-arrows-angle-expand::before { content: "\f14a"; }
 .bi-bar-chart-steps::before { content: "\f17d"; }
-.bi-bookmark-check::before { content: "\f196"; }
+.bi-bookmark-fill::before { content: "\f199"; }
 .bi-bookmark-plus::before { content: "\f19d"; }
 .bi-bookmarks::before { content: "\f1a4"; }
 .bi-box-arrow-right::before { content: "\f1c3"; }

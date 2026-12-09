@@ -82,3 +82,11 @@ export type SearchBookmarkDto = {
   query: string;
   createdAt: string;
 };
+
+/** The symbols in a query string, upper-cased, in order. */
+export function symbolsOfQuery(query: string): string[] {
+  return new URLSearchParams(query)
+    .getAll("symbol")
+    .map((s) => s.trim().toUpperCase())
+    .filter(Boolean);
+}

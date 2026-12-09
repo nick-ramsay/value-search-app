@@ -1,10 +1,13 @@
 "use client";
 
-import { createContext, useContext, useTransition, type ReactNode, type TransitionStartFunction } from "react";
+import { createContext, useContext, useState, useTransition, type ReactNode, type TransitionStartFunction } from "react";
 
 type HomeNavigationContextValue = {
   isPending: boolean;
   startTransition: TransitionStartFunction;
+  /** The toolbar card's selection strip element (see HomeToolbar / SelectionStrip); null until mounted. */
+  selectionSlot: HTMLElement | null;
+  setSelectionSlot: (el: HTMLElement | null) => void;
 };
 
 const HomeNavigationContext = createContext<HomeNavigationContextValue | null>(null);
@@ -18,8 +21,9 @@ const HomeNavigationContext = createContext<HomeNavigationContextValue | null>(n
  */
 export function HomeNavigationProvider({ children }: { children: ReactNode }) {
   const [isPending, startTransition] = useTransition();
+  const [selectionSlot, setSelectionSlot] = useState<HTMLElement | null>(null);
   return (
-    <HomeNavigationContext.Provider value={{ isPending, startTransition }}>
+    <HomeNavigationContext.Provider value={{ isPending, startTransition, selectionSlot, setSelectionSlot }}>
       {children}
     </HomeNavigationContext.Provider>
   );

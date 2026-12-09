@@ -11,13 +11,16 @@ import {
   BOOKMARK_NAME_MAX,
   normalizeSearchQuery,
   summarizeSearchQuery,
+  symbolsOfQuery,
   type SearchBookmarkDto,
 } from "@/lib/search-bookmarks";
 import EditBookmarkDialog from "./EditBookmarkDialog";
 import { useHomeNavigation } from "./HomeNavigationContext";
-import { SELECTION_SLOT_ID } from "./SelectionStrip";
 
 type Panel = "filters" | "saved";
+
+/** Remembers which bookmark the user opened, so the toolbar can still tie the page to it after symbols change. */
+const ACTIVE_BOOKMARK_KEY = "vs.activeBookmark";
 
 /**
  * Home page search tools in one quiet bar: Filters, Saved searches and Save. Each opens its panel
@@ -35,7 +38,7 @@ export default function HomeToolbar({
   const { status } = useSession();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { startTransition } = useHomeNavigation();
+  const { startTransition, setSelectionSlot } = useHomeNavigation();
   const mounted = useIsClient();
 
   const [panel, setPanel] = useState<Panel | null>(null);
@@ -55,13 +58,48 @@ export default function HomeToolbar({
   const [pendingDelete, setPendingDelete] = useState<SearchBookmarkDto | null>(null);
   const [deleting, setDeleting] = useState(false);
 
+  const [rememberedId, setRememberedId] = useState<string | null>(() => {
+    try {
+      return typeof window !== "undefined" ? window.sessionStorage.getItem(ACTIVE_BOOKMARK_KEY) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [updating, setUpdating] = useState(false);
+  const [contextError, setContextError] = useState<string | null>(null);
+
   const signedIn = status === "authenticated";
   const currentQuery = useMemo(() => normalizeSearchQuery(searchParams.toString()), [searchParams]);
-  const savedAs = bookmarks?.find((b) => b.query === currentQuery) ?? null;
   const count = bookmarks?.length ?? 0;
+
+  const remember = useCallback((id: string | null) => {
+    setRememberedId(id);
+    try {
+      if (id) window.sessionStorage.setItem(ACTIVE_BOOKMARK_KEY, id);
+      else window.sessionStorage.removeItem(ACTIVE_BOOKMARK_KEY);
+    } catch {
+      /* private mode: the toolbar just forgets after a reload */
+    }
+  }, []);
+
+  // Which bookmark the page is showing: the one whose search matches exactly, or (after symbols
+  // are added/removed) the one the user opened that still shares a symbol with the page.
+  const exact = bookmarks?.find((b) => b.query === currentQuery) ?? null;
+  const base = exact ?? (rememberedId ? (bookmarks?.find((b) => b.id === rememberedId) ?? null) : null);
+  const curSymbols = symbolsOfQuery(currentQuery);
+  const baseSymbols = base ? symbolsOfQuery(base.query) : [];
+  const modified =
+    !!base && !exact && baseSymbols.length > 0 && curSymbols.some((s) => baseSymbols.includes(s));
+  const current = exact ?? (modified ? base : null);
   const canSave = signedIn && currentQuery.length > 0;
   // If the last saved search is deleted while its panel is open, the (now empty) panel is closed.
   const openPanel: Panel | null = panel === "saved" && count === 0 ? null : panel;
+
+  useEffect(() => {
+    // Arriving on a bookmark's exact search (link, list, reload) makes it the remembered one.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs state with the page's URL / sessionStorage
+    if (exact && exact.id !== rememberedId) remember(exact.id);
+  }, [exact, rememberedId, remember]);
 
   useEffect(() => {
     if (!signedIn) return;
@@ -104,8 +142,8 @@ export default function HomeToolbar({
     setPanel((cur) => (cur === next ? null : next));
   };
 
-  const openSave = () => {
-    setName("");
+  const openSave = (defaultName = "") => {
+    setName(defaultName);
     setDescription("");
     setError(null);
     setSaveOpen(true);
@@ -133,6 +171,7 @@ export default function HomeToolbar({
         return;
       }
       setBookmarks((prev) => [data.bookmark as SearchBookmarkDto, ...(prev ?? [])]);
+      remember((data.bookmark as SearchBookmarkDto).id);
       setSaveOpen(false);
     } catch {
       setError("Couldn't save the search. Check your connection and try again.");
@@ -153,12 +192,43 @@ export default function HomeToolbar({
     }
   };
 
-  const openBookmark = (e: React.MouseEvent<HTMLAnchorElement>, query: string) => {
+  const openBookmark = (e: React.MouseEvent<HTMLAnchorElement>, b: SearchBookmarkDto) => {
     // Let ctrl/cmd/shift/middle clicks open a new tab like a normal link.
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
     e.preventDefault();
     setPanel(null);
-    startTransition(() => router.push(`/?${query}`));
+    remember(b.id);
+    startTransition(() => router.push(`/?${b.query}`));
+  };
+
+  const backToFilters = () => {
+    remember(null);
+    setContextError(null);
+    startTransition(() => router.push("/"));
+  };
+
+  /** Save the page's current symbols into the bookmark that is open. */
+  const updateBookmark = async () => {
+    if (!base || updating) return;
+    setUpdating(true);
+    setContextError(null);
+    try {
+      const res = await fetch(`/api/search-bookmarks?id=${encodeURIComponent(base.id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: currentQuery }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setContextError(typeof data?.message === "string" ? data.message : "Couldn't update the bookmark. Try again.");
+        return;
+      }
+      setBookmarks((prev) => (prev ?? []).map((b) => (b.id === base.id ? (data.bookmark as SearchBookmarkDto) : b)));
+    } catch {
+      setContextError("Couldn't update the bookmark. Check your connection and try again.");
+    } finally {
+      setUpdating(false);
+    }
   };
 
   const saveDialog =
@@ -304,18 +374,11 @@ export default function HomeToolbar({
       <div className="home-toolbar__bar">
         {hasFilters ? tab("filters", "bi-sliders", "Filters") : null}
         {hasSaved ? tab("saved", "bi-bookmarks", "Bookmarks", count) : null}
-        {canSave ? (
-          savedAs ? (
-            <span className="home-toolbar__tab home-toolbar__tab--static" title={`Saved as “${savedAs.name}”`}>
-              <i className="bi bi-bookmark-check home-toolbar__icon" aria-hidden />
-              <span>Saved</span>
-            </span>
-          ) : (
-            <button type="button" className="home-toolbar__tab" onClick={openSave}>
-              <i className="bi bi-bookmark-plus home-toolbar__icon" aria-hidden />
-              <span>Save search</span>
-            </button>
-          )
+        {canSave && !current ? (
+          <button type="button" className="home-toolbar__tab" onClick={() => openSave()}>
+            <i className="bi bi-bookmark-plus home-toolbar__icon" aria-hidden />
+            <span>Save search</span>
+          </button>
         ) : null}
       </div>
       ) : null}
@@ -339,8 +402,16 @@ export default function HomeToolbar({
             <ul className="home-toolbar__list">
               {(bookmarks ?? []).map((b) => (
                 <li key={b.id} className="home-toolbar__item">
-                  <a className="home-toolbar__link" href={`/?${b.query}`} onClick={(e) => openBookmark(e, b.query)}>
-                    <span className="home-toolbar__name">{b.name}</span>
+                  <a
+                    className={`home-toolbar__link${current?.id === b.id ? " is-current" : ""}`}
+                    href={`/?${b.query}`}
+                    aria-current={current?.id === b.id ? "true" : undefined}
+                    onClick={(e) => openBookmark(e, b)}
+                  >
+                    <span className="home-toolbar__name">
+                      {b.name}
+                      {current?.id === b.id ? <span className="home-toolbar__viewing">Viewing</span> : null}
+                    </span>
                     {b.description ? <span className="home-toolbar__desc">{b.description}</span> : null}
                     <span className="home-toolbar__summary">{summarizeSearchQuery(b.query)}</span>
                   </a>
@@ -369,8 +440,51 @@ export default function HomeToolbar({
         </div>
       ) : null}
 
+      {current ? (
+        <div className="home-toolbar__context">
+          <span className="home-toolbar__current">
+            <span className="home-toolbar__current-title">
+              <i className="bi bi-bookmark-fill" aria-hidden />
+              <span className="home-toolbar__current-name">{current.name}</span>
+            </span>
+            {current.description ? <span className="home-toolbar__current-desc">{current.description}</span> : null}
+          </span>
+          <button type="button" className="home-toolbar__text-btn" onClick={backToFilters}>
+            Back to filters
+          </button>
+        </div>
+      ) : null}
+
       {/* Where the selected stocks / active filters render (see SelectionStrip). */}
-      <div id={SELECTION_SLOT_ID} className="home-toolbar__strip" />
+      <div ref={setSelectionSlot} className="home-toolbar__strip" />
+
+      {modified && base ? (
+        <div className="home-toolbar__context home-toolbar__context--changed" role="status">
+          <span className="home-toolbar__changed">Symbols changed</span>
+          <span className="home-toolbar__changed-actions">
+            <button
+              type="button"
+              className="home-toolbar__text-btn home-toolbar__text-btn--accent"
+              onClick={() => void updateBookmark()}
+              disabled={updating}
+            >
+              {updating ? "Updating…" : "Update bookmark"}
+            </button>
+            <button
+              type="button"
+              className="home-toolbar__text-btn"
+              onClick={() => openSave(`${base.name} (copy)`)}
+            >
+              Save as new
+            </button>
+          </span>
+          {contextError ? (
+            <p className="home-toolbar__error home-toolbar__changed-error" role="alert">
+              {contextError}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
 
       {saveDialog}
       {deleteDialog}
