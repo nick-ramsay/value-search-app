@@ -4684,6 +4684,12 @@ a:has(.page-change-icon):hover .page-change-icon {
 .pagination-nav-btn {
   color: var(--text-primary);
   cursor: pointer;
+  /* Same width as .pagination-nav-spacer so "Page n" stays centred whichever side has a chevron. */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  flex-shrink: 0;
 }
 
 .pagination-nav-btn:hover:not(:disabled) .page-change-icon {
@@ -9211,14 +9217,15 @@ article.stock-card .stock-card__label-pill-text::before {
 /* "N results" heads the results card. */
 .results-count {
   margin: 0 0 0.75rem;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--text-primary);
+  text-align: center;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-secondary);
 }
 
 .results-count.results-summary__count--skeleton {
   height: 0.85rem;
-  margin-bottom: 0.9rem;
+  margin: 0 auto 0.9rem;
 }
 
 .home-selection-inline {
@@ -9228,4 +9235,46 @@ article.stock-card .stock-card__label-pill-text::before {
   justify-content: space-between;
   gap: 0.4rem 0.75rem;
   margin-bottom: 1rem;
+}
+
+/* Edit-bookmark symbol suggestions: loading / empty states */
+.home-toolbar__suggestions-status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.55rem;
+  font-size: 0.78rem;
+  color: var(--text-tertiary);
+}
+
+.home-toolbar__suggestion--skeleton {
+  list-style: none;
+  cursor: default;
+  pointer-events: none;
+}
+
+.home-toolbar__suggestion--skeleton .skel {
+  display: block;
+}
+
+.home-toolbar__spinner {
+  width: 0.8rem;
+  height: 0.8rem;
+  flex: 0 0 auto;
+  border: 2px solid var(--glass-border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: homeToolbarSpin 0.7s linear infinite;
+}
+
+@keyframes homeToolbarSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-toolbar__spinner {
+    animation-duration: 2s;
+  }
 }

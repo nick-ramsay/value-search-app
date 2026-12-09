@@ -50,6 +50,8 @@ export default function EditBookmarkDialog({
   const [symbols, setSymbols] = useState<string[]>(() => symbolsOf(bookmark.query));
   const [input, setInput] = useState("");
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
+  // The text the current `suggestions` answer; while it differs from the input, results are loading.
+  const [settledFor, setSettledFor] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -72,6 +74,7 @@ export default function EditBookmarkDialog({
 
   // Symbol suggestions as the user types (same endpoint as the navbar search).
   const trimmed = input.trim();
+  const loadingSuggestions = trimmed !== "" && settledFor !== trimmed;
   useEffect(() => {
     if (!trimmed) return;
     const controller = new AbortController();
@@ -81,8 +84,12 @@ export default function EditBookmarkDialog({
         if (!res.ok) throw new Error("suggestions failed");
         const data = (await res.json()) as { suggestions?: Suggestion[] };
         setSuggestions((data.suggestions ?? []).filter((s) => s.symbol));
+        setSettledFor(trimmed);
       } catch (e) {
-        if (!(e instanceof DOMException && e.name === "AbortError")) setSuggestions([]);
+        if (!(e instanceof DOMException && e.name === "AbortError")) {
+          setSuggestions([]);
+          setSettledFor(trimmed);
+        }
       }
     }, 200);
     return () => {
@@ -117,7 +124,7 @@ export default function EditBookmarkDialog({
     }
     if (e.key !== "Enter" && e.key !== ",") return;
     e.preventDefault();
-    if (!trimmed) return;
+    if (!trimmed || loadingSuggestions) return; // wait for the matches for what's typed
     const exact = suggestions.find((s) => s.symbol?.toUpperCase() === trimmed.toUpperCase());
     if (exact?.symbol) addSymbol(exact.symbol);
     else setError(`Pick “${trimmed.toUpperCase()}” from the suggestions — it wasn't found.`);
@@ -226,26 +233,53 @@ export default function EditBookmarkDialog({
             onChange={(e) => {
               setInput(e.target.value);
               setError(null);
-              if (!e.target.value.trim()) setSuggestions([]);
+              if (!e.target.value.trim()) {
+                setSuggestions([]);
+                setSettledFor("");
+              }
             }}
             onKeyDown={onInputKeyDown}
           />
         </div>
-        {trimmed && suggestions.length > 0 ? (
-          <ul className="home-toolbar__suggestions" role="listbox" aria-label="Symbol suggestions">
-            {suggestions.slice(0, 6).map((s) => (
-              <li key={s.symbol}>
-                <button
-                  type="button"
-                  className="home-toolbar__suggestion"
-                  onClick={() => s.symbol && addSymbol(s.symbol)}
-                  disabled={!!s.symbol && symbols.includes(s.symbol.toUpperCase())}
-                >
-                  <span className="home-toolbar__suggestion-symbol">{s.symbol}</span>
-                  <span className="home-toolbar__suggestion-name">{s.name}</span>
-                </button>
+        {trimmed ? (
+          <ul
+            className="home-toolbar__suggestions"
+            role="listbox"
+            aria-label="Symbol suggestions"
+            aria-busy={loadingSuggestions}
+          >
+            {loadingSuggestions ? (
+              <>
+                <li className="home-toolbar__suggestions-status" role="status">
+                  <span className="home-toolbar__spinner" aria-hidden />
+                  Searching for matches…
+                </li>
+                {[0, 1, 2].map((i) => (
+                  <li key={i} className="home-toolbar__suggestion home-toolbar__suggestion--skeleton" aria-hidden>
+                    <span className="skel" style={{ width: "3rem", height: "0.8rem" }} />
+                    <span className="skel" style={{ width: `${55 - i * 10}%`, height: "0.7rem" }} />
+                  </li>
+                ))}
+              </>
+            ) : suggestions.length > 0 ? (
+              suggestions.slice(0, 6).map((s) => (
+                <li key={s.symbol}>
+                  <button
+                    type="button"
+                    className="home-toolbar__suggestion"
+                    onClick={() => s.symbol && addSymbol(s.symbol)}
+                    disabled={!!s.symbol && symbols.includes(s.symbol.toUpperCase())}
+                  >
+                    <span className="home-toolbar__suggestion-symbol">{s.symbol}</span>
+                    <span className="home-toolbar__suggestion-name">{s.name}</span>
+                  </button>
+                </li>
+              ))
+            ) : (
+              <li className="home-toolbar__suggestions-status" role="status">
+                No matching symbols
               </li>
-            ))}
+            )}
           </ul>
         ) : null}
         {otherFilters ? <p className="home-toolbar__note">Also saved: {otherFilters}</p> : null}
