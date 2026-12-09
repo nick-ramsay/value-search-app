@@ -102,3 +102,58 @@ export async function DELETE(request: Request) {
   await SearchBookmark.deleteOne({ _id: id, userId });
   return NextResponse.json({ ok: true });
 }
+
+/** Update one of the user's bookmarks in place: ?id=<id>, body { name?, description?, query? }.
+ *  `query` is re-normalized; it can't be emptied or collide with another bookmark's search. */
+export async function PATCH(request: Request) {
+  const userId = await requireUserId();
+  if (!userId) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+  const id = new URL(request.url).searchParams.get("id") ?? "";
+  if (!/^[a-f0-9]{24}$/i.test(id)) return NextResponse.json({ message: "Invalid id" }, { status: 400 });
+
+  let body: { name?: unknown; description?: unknown; query?: unknown };
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ message: "Invalid JSON" }, { status: 400 });
+  }
+
+  const update: { name?: string; description?: string; query?: string } = {};
+  if (body.name !== undefined) {
+    const name = typeof body.name === "string" ? body.name.trim() : "";
+    if (!name) return NextResponse.json({ message: "Give the bookmark a name." }, { status: 400 });
+    if (name.length > BOOKMARK_NAME_MAX) {
+      return NextResponse.json({ message: `Name is limited to ${BOOKMARK_NAME_MAX} characters.` }, { status: 400 });
+    }
+    update.name = name;
+  }
+  if (body.description !== undefined) {
+    const description = typeof body.description === "string" ? body.description.trim() : "";
+    if (description.length > BOOKMARK_DESCRIPTION_MAX) {
+      return NextResponse.json(
+        { message: `Description is limited to ${BOOKMARK_DESCRIPTION_MAX} characters.` },
+        { status: 400 },
+      );
+    }
+    update.description = description;
+  }
+  if (body.query !== undefined) {
+    const query = typeof body.query === "string" ? normalizeSearchQuery(body.query) : "";
+    if (!query) {
+      return NextResponse.json({ message: "Keep at least one symbol or filter in this bookmark." }, { status: 400 });
+    }
+    update.query = query;
+  }
+  if (Object.keys(update).length === 0) return NextResponse.json({ message: "Nothing to update." }, { status: 400 });
+
+  await connectDB();
+  if (update.query) {
+    const clash = (await SearchBookmark.findOne({ userId, query: update.query, _id: { $ne: id } }).lean()) as unknown as BookmarkDoc | null;
+    if (clash) {
+      return NextResponse.json({ message: `Another bookmark (“${clash.name}”) already has this search.` }, { status: 409 });
+    }
+  }
+  const updated = (await SearchBookmark.findOneAndUpdate({ _id: id, userId }, { $set: update }, { new: true }).lean()) as unknown as BookmarkDoc | null;
+  if (!updated) return NextResponse.json({ message: "Bookmark not found." }, { status: 404 });
+  return NextResponse.json({ bookmark: toDto(updated) });
+}

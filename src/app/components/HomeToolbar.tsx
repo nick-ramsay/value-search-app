@@ -13,6 +13,7 @@ import {
   summarizeSearchQuery,
   type SearchBookmarkDto,
 } from "@/lib/search-bookmarks";
+import EditBookmarkDialog from "./EditBookmarkDialog";
 import { useHomeNavigation } from "./HomeNavigationContext";
 
 type Panel = "filters" | "saved";
@@ -49,6 +50,7 @@ export default function HomeToolbar({
   const [error, setError] = useState<string | null>(null);
   const nameRef = useRef<HTMLInputElement>(null);
 
+  const [editing, setEditing] = useState<SearchBookmarkDto | null>(null);
   const [pendingDelete, setPendingDelete] = useState<SearchBookmarkDto | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -342,6 +344,15 @@ export default function HomeToolbar({
                   <button
                     type="button"
                     className="home-toolbar__delete"
+                    onClick={() => setEditing(b)}
+                    aria-label={`Edit saved search ${b.name}`}
+                    title="Edit"
+                  >
+                    <i className="bi bi-pencil" aria-hidden />
+                  </button>
+                  <button
+                    type="button"
+                    className="home-toolbar__delete"
                     onClick={() => setPendingDelete(b)}
                     aria-label={`Delete saved search ${b.name}`}
                     title="Delete"
@@ -357,6 +368,16 @@ export default function HomeToolbar({
 
       {saveDialog}
       {deleteDialog}
+      {editing && mounted ? (
+        <EditBookmarkDialog
+          bookmark={editing}
+          onClose={() => setEditing(null)}
+          onSaved={(updated) => {
+            setBookmarks((prev) => (prev ?? []).map((b) => (b.id === updated.id ? updated : b)));
+            setEditing(null);
+          }}
+        />
+      ) : null}
     </section>
   );
 }
