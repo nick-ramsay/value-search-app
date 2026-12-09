@@ -9566,3 +9566,11 @@ article.stock-card .stock-card__label-pill-text::before {
 .home-toolbar__empty + .home-toolbar__list {
   margin: 0;
 }
+
+/* Bookmark count placeholder until the list has loaded. */
+.home-toolbar__badge--loading {
+  display: inline-block;
+  width: 1.15rem;
+  height: 1.15rem;
+  padding: 0;
+}

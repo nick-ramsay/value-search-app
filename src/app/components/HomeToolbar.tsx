@@ -99,9 +99,9 @@ export default function HomeToolbar({
   // The bookmark shown on the name line: the one being opened takes over immediately.
   const shown = pendingBookmark ?? current;
   const canSave = signedIn && currentQuery.length > 0;
-  // The Bookmarks tab exists once there is something to open or something to save (the "save this
-  // search" button lives inside its panel).
-  const hasBookmarks = signedIn && (count > 0 || canSave);
+  // Signed-in users always get the Bookmarks tab, from the first paint (the count fills in once the
+  // list has loaded), so the bar doesn't change shape a moment after the page appears.
+  const hasBookmarks = signedIn;
   const openPanel: Panel | null = panel === "saved" && !hasBookmarks ? null : panel;
 
   useEffect(() => {
@@ -382,7 +382,11 @@ export default function HomeToolbar({
     >
       <i className={`bi ${icon} home-toolbar__icon`} aria-hidden />
       <span className="home-toolbar__tab-label">{label}</span>
-      {badge ? <span className="home-toolbar__badge">{badge}</span> : null}
+      {id === "saved" && bookmarks === null ? (
+        <span className="home-toolbar__badge home-toolbar__badge--loading skel" aria-hidden />
+      ) : badge ? (
+        <span className="home-toolbar__badge">{badge}</span>
+      ) : null}
       <i className="bi bi-chevron-down home-toolbar__chevron" aria-hidden />
     </button>
   );
