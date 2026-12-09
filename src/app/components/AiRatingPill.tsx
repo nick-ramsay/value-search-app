@@ -24,7 +24,7 @@ export default function AiRatingPill({ label, className, updatedCompact, updated
 
   if (!updatedCompact) {
     return (
-      <span className={`${className} stock-card__score-pill stock-card__score-pill--plain border-0 text-decoration-none`}>
+      <span className={`${className} stock-card__score-pill border-0 text-decoration-none`}>
         <span className="stock-card__score-pill-label">{label}</span>
       </span>
     );
@@ -34,13 +34,14 @@ export default function AiRatingPill({ label, className, updatedCompact, updated
     <span className="stock-card__rating-group">
       <button
         type="button"
-        className={`${className} stock-card__score-pill stock-card__score-pill--plain border-0 text-decoration-none`}
+        className={`${className} stock-card__score-pill border-0 text-decoration-none`}
         onClick={() => setShowDate((v) => !v)}
         aria-expanded={showDate}
         aria-controls={showDate ? dateId : undefined}
         aria-label={`AI rating ${label}: ${showDate ? "hide" : "show"} when it was last updated`}
       >
         <span className="stock-card__score-pill-label">{label}</span>
+        <i className="bi bi-clock-history stock-card__score-pill-icon" aria-hidden />
       </button>
       {showDate ? (
         <time id={dateId} className="stock-card__rating-date" dateTime={updatedIso} title={`Latest assessment: ${updatedFull}`}>

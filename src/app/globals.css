@@ -9499,15 +9499,3 @@ article.stock-card .stock-card__label-pill-text::before {
   color: var(--text-tertiary);
   white-space: nowrap;
 }
-
-/* The AI rating pill has no trailing icon now, so its padding is the same on both sides
-   (the score pill's narrower right padding was for its info icon). */
-.stock-card__signals .stock-card__score-pill.stock-card__score-pill--plain {
-  padding-right: 0.5rem !important;
-}
-
-@media (max-width: 576px) {
-  .stock-card--compact .stock-card__signals .stock-card__score-pill.stock-card__score-pill--plain {
-    padding-right: 0.35rem !important;
-  }
-}
