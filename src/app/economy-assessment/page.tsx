@@ -130,20 +130,30 @@ export default async function EconomyAssessmentPage() {
               </section>
             ) : (
               <>
-                <section className="economy-assessment-meta" aria-live="polite">
-                  <p>
-                    {assessment.industryCount != null && assessment.sectorCount != null && (
-                      <>
-                        Based on {assessment.industryCount} industry assessments across{" "}
-                        {assessment.sectorCount} sectors
-                        {" · "}
-                      </>
-                    )}
-                    Last updated <LocalTime value={assessment.lastUpdated} variant="date" fallback="Unknown" />
-                    {assessment.dataCurrency && assessment.dataCurrency !== "Unknown" && (
-                      <> {" · "} Data currency: {assessment.dataCurrency}</>
-                    )}
-                  </p>
+                <section className="economy-assessment-facts" aria-label="About this assessment">
+                  <dl className="economy-assessment-facts__list">
+                    {assessment.industryCount != null && assessment.sectorCount != null ? (
+                      <div className="economy-assessment-fact">
+                        <dt>Coverage</dt>
+                        <dd>
+                          {assessment.industryCount} industries
+                          <span className="economy-assessment-fact__sub">across {assessment.sectorCount} sectors</span>
+                        </dd>
+                      </div>
+                    ) : null}
+                    <div className="economy-assessment-fact">
+                      <dt>Last updated</dt>
+                      <dd>
+                        <LocalTime value={assessment.lastUpdated} variant="date" fallback="Unknown" />
+                      </dd>
+                    </div>
+                    {assessment.dataCurrency && assessment.dataCurrency !== "Unknown" ? (
+                      <div className="economy-assessment-fact">
+                        <dt>Data currency</dt>
+                        <dd>{assessment.dataCurrency}</dd>
+                      </div>
+                    ) : null}
+                  </dl>
                 </section>
 
                 <div className="economy-assessment-section-list">

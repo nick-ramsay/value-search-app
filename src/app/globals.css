@@ -9572,3 +9572,87 @@ article.stock-card .stock-card__label-pill-text::before {
   justify-content: center;
   gap: 0.35rem 1rem;
 }
+
+/* ── Economy assessment: key facts card + readable section text ──────────────────────────────── */
+.economy-assessment-facts {
+  margin: 0.25rem 0 1rem;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  box-shadow: var(--glass-shadow);
+}
+
+.economy-assessment-facts__list {
+  display: flex;
+  margin: 0;
+}
+
+.economy-assessment-fact {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column-reverse; /* value above its label */
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  padding: 0.8rem 0.5rem;
+  text-align: center;
+}
+
+.economy-assessment-fact + .economy-assessment-fact {
+  border-left: 1px solid var(--glass-border-subtle);
+}
+
+.economy-assessment-fact dt {
+  margin: 0;
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.economy-assessment-fact dd {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.economy-assessment-fact__sub {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+/* Section text: real paragraph breaks, a comfortable measure and a slightly larger opening paragraph. */
+.economy-assessment-text {
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: var(--text-primary);
+}
+
+.economy-assessment-text p {
+  margin: 0;
+}
+
+.economy-assessment-text p + p {
+  margin-top: 1.1rem;
+}
+
+@media (max-width: 480px) {
+  .economy-assessment-fact {
+    padding-inline: 0.3rem;
+  }
+
+  .economy-assessment-fact dd {
+    font-size: 0.88rem;
+  }
+}
