@@ -60,7 +60,7 @@ export default function DisclosureModal({
       data-bs-toggle="modal"
       data-bs-target={`#${DISCLAIMER_MODAL_ID}`}
       aria-label="Read important disclaimer"
-      title="Important disclaimer"
+      title="Important Disclaimer"
     >
       <i className="bi bi-exclamation-triangle-fill" aria-hidden />
     </button>
@@ -73,7 +73,7 @@ export default function DisclosureModal({
       aria-label="Read important disclaimer"
     >
       <i className="bi bi-exclamation-triangle-fill" aria-hidden />
-      Important disclaimer
+      Important Disclaimer
     </button>
   ) : (
     <button
