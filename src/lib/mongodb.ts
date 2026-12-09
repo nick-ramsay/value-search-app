@@ -23,6 +23,7 @@ const clientOptions = {
   serverSelectionTimeoutMS: 15000,
   connectTimeoutMS: 15000,
   maxPoolSize: 10,
+  maxIdleTimeMS: 60000, // release idle connections sooner on serverless
 };
 
 // Cached on `global` (not just module scope) in every environment, not only

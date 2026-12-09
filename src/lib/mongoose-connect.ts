@@ -47,6 +47,11 @@ export async function connectDB(): Promise<typeof mongoose> {
       dbName,
       serverSelectionTimeoutMS: 15000,
       connectTimeoutMS: 15000,
+      // Same cap as the native client in mongodb.ts: mongoose's default pool is 100 per serverless
+      // instance, which multiplies into far too many Atlas connections under load. Idle connections
+      // are also released sooner so a quiet instance doesn't hold slots.
+      maxPoolSize: 10,
+      maxIdleTimeMS: 60000,
     });
   }
   cached!.conn = await cached!.promise;
