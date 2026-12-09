@@ -1,5 +1,6 @@
 import { cache } from "react";
-import ReactMarkdown from "react-markdown";
+import AssessmentSections from "../components/AssessmentSections";
+import { parseAssessmentSections } from "@/lib/assessment-sections";
 
 import clientPromise from "@/lib/mongodb";
 import AppNavbar from "../components/AppNavbar";
@@ -192,10 +193,17 @@ export default async function SectorAssessmentsPage({
                                       <div
                                         className="accordion-body stock-card__inner-accordion-body"
                                       >
-                                        <div className="sector-assessments-assessment-text stock-card__assessment-markdown mb-2">
-                                          <ReactMarkdown>{item.assessment}</ReactMarkdown>
+                                        <div className="sector-assessments-assessment-text mb-3">
+                                          <AssessmentSections
+                                            text={item.assessment}
+                                            fallbackClassName="stock-card__assessment-markdown"
+                                          />
                                         </div>
                                         <p className="sector-assessments-updated mb-0">
+                                          {(() => {
+                                            const currency = parseAssessmentSections(item.assessment)?.dataCurrency;
+                                            return currency ? <>Data currency: {currency} · </> : null;
+                                          })()}
                                           Last updated <LocalTime value={item.lastUpdated} variant="date" fallback="Unknown" />
                                         </p>
                                       </div>
