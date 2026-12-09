@@ -9,7 +9,8 @@ import PaginationWithLoader from "../app/components/PaginationWithLoader";
 import StockResultCard from "../app/components/StockResultCard";
 import ScoreExplanationModal from "../app/components/ScoreExplanationModal";
 import DisclosureModal from "../app/components/DisclosureModal";
-import ResultsSummaryClient from "../app/components/ResultsSummaryClient";
+import ResultsSummaryClient, { ResultsCount } from "../app/components/ResultsSummaryClient";
+import SelectionStrip from "../app/components/SelectionStrip";
 import HomeToolbar from "../app/components/HomeToolbar";
 import FiltersFormClient from "../app/components/FiltersFormClient";
 import { HomeNavigationProvider } from "../app/components/HomeNavigationContext";
@@ -794,17 +795,15 @@ async function ResultsCard({
 
   return (
     <div>
-      <section className="card-body pb-2">
-        <ResultsSummaryClient
-          totalCount={totalCount}
-          chips={chips}
-          isFiltered={isFiltered}
-          clearAllSymbolsHref={buildHref({ symbols: [] })}
-        />
-      </section>
+      <ResultsSummaryClient
+        chips={chips}
+        isFiltered={isFiltered}
+        clearAllSymbolsHref={buildHref({ symbols: [] })}
+      />
       <section className="card glass-card mb-4 pt-3">
         <div className="card-body pt-0">
           <ScoreExplanationModal />
+          <ResultsCount totalCount={totalCount} />
           <PaginationWithLoader
             currentPage={currentPage}
             hasMore={hasMore}
@@ -874,13 +873,12 @@ function ResultsLoadingFallback({
 }) {
   return (
     <div className="d-flex flex-column flex-grow-1">
-      <section className="card-body pb-2" aria-hidden="true">
-        <div className="results-summary">
+      <SelectionStrip>
           <div className="active-filter-chips">
             {isFiltered ? (
               <>
                 {symbols.map((symbol) => (
-                  <span key={symbol} className="active-filter-chip active-filter-chip--skeleton">
+                  <span key={symbol} className="active-filter-chip active-filter-chip--symbol active-filter-chip--skeleton">
                     {symbol}
                     <i className="bi bi-x" />
                   </span>
@@ -964,11 +962,10 @@ function ResultsLoadingFallback({
               </>
             )}
           </div>
-          <p className="results-summary__count--skeleton" />
-        </div>
-      </section>
+      </SelectionStrip>
       <section className="card glass-card mb-4 pt-3 page-loading-results-card flex-grow-1 d-flex flex-column">
         <div className="card-body pt-0 page-loading-results-card-body d-flex flex-column">
+          <p className="results-summary__count--skeleton results-count" aria-hidden="true" />
           <nav
             aria-label="Results pages"
             className="d-flex align-items-center justify-content-between mb-3"

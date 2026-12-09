@@ -15,6 +15,7 @@ import {
 } from "@/lib/search-bookmarks";
 import EditBookmarkDialog from "./EditBookmarkDialog";
 import { useHomeNavigation } from "./HomeNavigationContext";
+import { SELECTION_SLOT_ID } from "./SelectionStrip";
 
 type Panel = "filters" | "saved";
 
@@ -280,7 +281,7 @@ export default function HomeToolbar({
 
   const hasFilters = showFilters;
   const hasSaved = signedIn && count > 0;
-  if (!hasFilters && !hasSaved && !canSave) return null;
+  const hasBar = hasFilters || hasSaved || canSave;
 
   const tab = (id: Panel, icon: string, label: string, badge?: number) => (
     <button
@@ -299,6 +300,7 @@ export default function HomeToolbar({
 
   return (
     <section className={`home-toolbar${openPanel ? " has-open" : ""}`} aria-label="Search tools">
+      {hasBar ? (
       <div className="home-toolbar__bar">
         {hasFilters ? tab("filters", "bi-sliders", "Filters") : null}
         {hasSaved ? tab("saved", "bi-bookmarks", "Bookmarks", count) : null}
@@ -316,6 +318,7 @@ export default function HomeToolbar({
           )
         ) : null}
       </div>
+      ) : null}
 
       {hasFilters ? (
         <div
@@ -365,6 +368,9 @@ export default function HomeToolbar({
           </div>
         </div>
       ) : null}
+
+      {/* Where the selected stocks / active filters render (see SelectionStrip). */}
+      <div id={SELECTION_SLOT_ID} className="home-toolbar__strip" />
 
       {saveDialog}
       {deleteDialog}

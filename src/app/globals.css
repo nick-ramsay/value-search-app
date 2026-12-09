@@ -9116,3 +9116,116 @@ article.stock-card .stock-card__label-pill-text::before {
   font-size: 0.75rem;
   color: var(--text-tertiary);
 }
+
+/* ── Selection strip: selected stocks / active filters live in the toolbar card ──────────────── */
+.home-toolbar {
+  margin-bottom: 1rem;
+}
+
+.home-toolbar__strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border-top: 1px solid var(--glass-border-subtle);
+}
+
+.home-toolbar__strip:empty {
+  display: none;
+}
+
+.home-toolbar__strip:first-child {
+  border-top: 0;
+}
+
+/* The card is only a strip (no tabs yet): hide it until there is something selected. */
+.home-toolbar:not(:has(.home-toolbar__bar)):has(.home-toolbar__strip:empty) {
+  display: none;
+}
+
+/* With a strip below the bar, the bar's bottom corners square off against it. */
+.home-toolbar:has(.home-toolbar__strip:not(:empty)) .home-toolbar__tab:first-child {
+  border-radius: 15px 0 0 0;
+}
+
+.home-toolbar:has(.home-toolbar__strip:not(:empty)) .home-toolbar__tab:last-child {
+  border-radius: 0 15px 0 0;
+}
+
+.home-toolbar:has(.home-toolbar__strip:not(:empty)) .home-toolbar__tab:first-child:last-child {
+  border-radius: 15px 15px 0 0;
+}
+
+.home-toolbar__strip .active-filter-chips {
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: flex-start;
+  gap: 0.4rem;
+}
+
+/* Outline pills, quieter than the old filled gray ones; tickers in the card font. */
+.home-toolbar__strip .active-filter-chip {
+  padding: 0.15rem 0.3rem 0.15rem 0.6rem;
+  background: transparent;
+  border-color: var(--glass-border);
+}
+
+.home-toolbar__strip .active-filter-chip--skeleton {
+  background-color: var(--skeleton-base);
+  border-color: transparent;
+}
+
+.active-filter-chip--symbol {
+  font-family: var(--font-plex-mono, ui-monospace, monospace);
+}
+
+/* Clear all: a text link now (was a red pill). */
+.clear-symbols-trigger-btn {
+  padding: 0 0.15rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  text-decoration: underline;
+  text-decoration-color: var(--glass-border);
+  text-underline-offset: 0.2em;
+}
+
+.clear-symbols-trigger-btn:hover:not(:disabled),
+.clear-symbols-trigger-btn:focus-visible {
+  color: var(--text-primary);
+  background: none;
+  text-decoration-color: currentColor;
+}
+
+.clear-symbols-trigger-btn--skeleton {
+  text-decoration: none;
+  border-radius: 999px;
+  padding: 0.2rem 0.55rem;
+}
+
+/* "N results" heads the results card. */
+.results-count {
+  margin: 0 0 0.75rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.results-count.results-summary__count--skeleton {
+  height: 0.85rem;
+  margin-bottom: 0.9rem;
+}
+
+.home-selection-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+  margin-bottom: 1rem;
+}
