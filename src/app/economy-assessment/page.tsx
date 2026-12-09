@@ -142,14 +142,14 @@ export default async function EconomyAssessmentPage() {
                       </div>
                     ) : null}
                     <div className="economy-assessment-fact">
-                      <dt>Last updated</dt>
+                      <dt>Last Updated</dt>
                       <dd>
                         <LocalTime value={assessment.lastUpdated} variant="date" fallback="Unknown" />
                       </dd>
                     </div>
                     {assessment.dataCurrency && assessment.dataCurrency !== "Unknown" ? (
                       <div className="economy-assessment-fact">
-                        <dt>Data currency</dt>
+                        <dt>Data Currency</dt>
                         <dd>{assessment.dataCurrency}</dd>
                       </div>
                     ) : null}
