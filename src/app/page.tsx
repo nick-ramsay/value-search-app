@@ -873,6 +873,20 @@ function ResultsLoadingFallback({
 }) {
   return (
     <div className="d-flex flex-column flex-grow-1">
+      {(isFiltered
+        ? symbols.length > 0
+        : excludeEtfsEnabled ||
+          selectedSectors.length > 0 ||
+          selectedIndustries.length > 0 ||
+          selectedCountries.length > 0 ||
+          selectedAiRatings.length > 0 ||
+          bottomingEnabled ||
+          toppingChopEnabled ||
+          momentumEnabled ||
+          earlyMomentumEnabled ||
+          fallingKnifeEnabled ||
+          minPrice !== undefined ||
+          minScore !== undefined) ? (
       <SelectionStrip>
           <div className="active-filter-chips">
             {isFiltered ? (
@@ -963,6 +977,7 @@ function ResultsLoadingFallback({
             )}
           </div>
       </SelectionStrip>
+      ) : null}
       <section className="card glass-card mb-4 pt-3 page-loading-results-card flex-grow-1 d-flex flex-column">
         <div className="card-body pt-0 page-loading-results-card-body d-flex flex-column">
           <nav

@@ -368,16 +368,19 @@ export default function HomeToolbar({
   const hasSaved = signedIn && count > 0;
   const hasBar = hasFilters || hasSaved || canSave;
 
-  const tab = (id: Panel, icon: string, label: string, badge?: number) => (
+  // `compact` tabs drop their text on narrow screens and keep just the icon (the label stays for
+  // screen readers and as a tooltip).
+  const tab = (id: Panel, icon: string, label: string, badge?: number, compact = false) => (
     <button
       type="button"
-      className={`home-toolbar__tab${openPanel === id ? " is-open" : ""}`}
+      className={`home-toolbar__tab${compact ? " home-toolbar__tab--compact" : ""}${openPanel === id ? " is-open" : ""}`}
       onClick={() => toggle(id)}
       aria-expanded={openPanel === id}
       aria-controls={`home-toolbar-${id}`}
+      title={label}
     >
       <i className={`bi ${icon} home-toolbar__icon`} aria-hidden />
-      <span>{label}</span>
+      <span className="home-toolbar__tab-label">{label}</span>
       {badge ? <span className="home-toolbar__badge">{badge}</span> : null}
       <i className="bi bi-chevron-down home-toolbar__chevron" aria-hidden />
     </button>
@@ -397,11 +400,11 @@ export default function HomeToolbar({
       {hasBar ? (
       <div className="home-toolbar__bar">
         {hasFilters ? tab("filters", "bi-sliders", "Filters") : null}
-        {hasSaved ? tab("saved", "bi-bookmarks", "Bookmarks", count) : null}
+        {hasSaved ? tab("saved", "bi-bookmarks", "Bookmarks", count, true) : null}
         {canSave && !current ? (
-          <button type="button" className="home-toolbar__tab" onClick={() => openSave()}>
+          <button type="button" className="home-toolbar__tab home-toolbar__tab--compact" onClick={() => openSave()} title="Save search">
             <i className="bi bi-bookmark-plus home-toolbar__icon" aria-hidden />
-            <span>Save search</span>
+            <span className="home-toolbar__tab-label">Save search</span>
           </button>
         ) : null}
       </div>

@@ -1,48 +1,56 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useId, useState } from "react";
 
 type AiRatingPillProps = {
-  collapseId: string;
   label: string;
   className: string;
+  /** Compact "Dec 5, 10:03 AM" of the latest AI assessment (empty when unknown). */
+  updatedCompact?: string;
+  /** Full timestamp, shown as the tooltip. */
+  updatedFull?: string;
+  /** ISO timestamp for the <time> element. */
+  updatedIso?: string;
 };
 
 /**
- * The AI rating label as a whole-pill button: clicking anywhere on it opens or
- * closes the card's AI Assessment panel (the same panel the "AI Assessment"
- * action toggles), the way the score pill opens its breakdown.
+ * The AI rating label. Tapping it reveals when the rating was last updated, right beside it,
+ * the same way the clock on the price row reveals the quote time. (The AI Assessment panel is
+ * opened by the "AI" action below the card, not by this pill.)
  */
-export default function AiRatingPill({ collapseId, label, className }: AiRatingPillProps) {
-  const [expanded, setExpanded] = useState(false);
+export default function AiRatingPill({ label, className, updatedCompact, updatedFull, updatedIso }: AiRatingPillProps) {
+  const [showDate, setShowDate] = useState(false);
+  const dateId = useId();
 
-  useEffect(() => {
-    const el = document.getElementById(collapseId);
-    if (!el) return;
-    const onShown = () => setExpanded(true);
-    const onHidden = () => setExpanded(false);
-    el.addEventListener("shown.bs.collapse", onShown);
-    el.addEventListener("hidden.bs.collapse", onHidden);
-    return () => {
-      el.removeEventListener("shown.bs.collapse", onShown);
-      el.removeEventListener("hidden.bs.collapse", onHidden);
-    };
-  }, [collapseId]);
+  if (!updatedCompact) {
+    return (
+      <span className={`${className} stock-card__score-pill border-0 text-decoration-none`}>
+        <span className="stock-card__score-pill-label">{label}</span>
+      </span>
+    );
+  }
 
   return (
-    <button
-      type="button"
-      className={`${className} stock-card__score-pill border-0 text-decoration-none`}
-      data-bs-toggle="collapse"
-      data-bs-target={`#${collapseId}`}
-      aria-expanded={expanded}
-      aria-label={`AI rating ${label}: ${expanded ? "hide" : "show"} AI assessment`}
-    >
-      <span className="stock-card__score-pill-label">{label}</span>
-      <i
-        className={`bi ${expanded ? "bi-chevron-up" : "bi-chevron-down"} stock-card__score-pill-icon`}
-        aria-hidden
-      />
-    </button>
+    <span className="stock-card__rating-group">
+      <button
+        type="button"
+        className={`${className} stock-card__score-pill border-0 text-decoration-none`}
+        onClick={() => setShowDate((v) => !v)}
+        aria-expanded={showDate}
+        aria-controls={showDate ? dateId : undefined}
+        aria-label={`AI rating ${label}: ${showDate ? "hide" : "show"} when it was last updated`}
+      >
+        <span className="stock-card__score-pill-label">{label}</span>
+        <i
+          className={`bi ${showDate ? "bi-chevron-up" : "bi-chevron-down"} stock-card__score-pill-icon`}
+          aria-hidden
+        />
+      </button>
+      {showDate ? (
+        <time id={dateId} className="stock-card__rating-date" dateTime={updatedIso} title={`Latest assessment: ${updatedFull}`}>
+          {updatedCompact}
+        </time>
+      ) : null}
+    </span>
   );
 }

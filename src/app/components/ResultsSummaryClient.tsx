@@ -103,6 +103,7 @@ export default function ResultsSummaryClient({
 
   return (
     <>
+      {optimisticChips.length > 0 ? (
       <SelectionStrip>
         <div className="active-filter-chips" role="list" aria-label="Active filters">
           {optimisticChips.map((chip) => (
@@ -141,6 +142,7 @@ export default function ResultsSummaryClient({
           </button>
         ) : null}
       </SelectionStrip>
+      ) : null}
       {mounted && typeof document !== "undefined"
         ? createPortal(modalEl, document.body)
         : null}

@@ -588,9 +588,11 @@ export default function StockResultCard({
       <div className="stock-card__signals">
         {item.aiRating ? (
           <AiRatingPill
-            collapseId={collapseId}
             label={toTitleCase(item.aiRating)}
             className={`${getRatingBadgeClass(item.aiRating)} stock-card__badge`}
+            updatedCompact={item.aiAssessmentLastUpdated ? assessmentUpdatedCompact : undefined}
+            updatedFull={assessmentUpdatedText}
+            updatedIso={item.aiAssessmentLastUpdated ? String(item.aiAssessmentLastUpdated) : undefined}
           />
         ) : null}
         {item.valueSearchScore != null &&

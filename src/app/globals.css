@@ -9462,3 +9462,40 @@ article.stock-card .stock-card__label-pill-text::before {
   color: var(--text-tertiary);
   white-space: nowrap;
 }
+
+/* Tabs never spill past the card: text truncates, and on narrow screens the Bookmarks and Save
+   tabs keep only their icon (unless one of them is the only tab, which has room for its text). */
+.home-toolbar__tab {
+  position: relative;
+  overflow: hidden;
+}
+
+.home-toolbar__tab-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 560px) {
+  .home-toolbar__tab--compact:not(:only-child) .home-toolbar__tab-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+/* AI rating pill + its date, kept together on one line. */
+.stock-card__rating-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.stock-card__rating-date {
+  font-size: 0.72rem;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
