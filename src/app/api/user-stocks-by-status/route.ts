@@ -27,8 +27,16 @@ export async function GET(request: Request) {
     userId: session.user.id,
     status,
   })
-    .select("symbol")
+    .select("symbol buyTarget sellTarget")
     .lean();
+  const targetsBySymbol: Record<string, { buyTarget?: number; sellTarget?: number }> = {};
+  for (const d of docs) {
+    if (!d.symbol) continue;
+    targetsBySymbol[String(d.symbol).toUpperCase()] = {
+      buyTarget: typeof d.buyTarget === "number" ? d.buyTarget : undefined,
+      sellTarget: typeof d.sellTarget === "number" ? d.sellTarget : undefined,
+    };
+  }
   const symbols = docs.map((d) => d.symbol).filter(Boolean);
   if (symbols.length === 0) {
     return NextResponse.json({ stocks: [] });
@@ -69,6 +77,11 @@ export async function GET(request: Request) {
           record.industry = record.industry ?? snapshot.industry;
           record.sector = record.sector ?? snapshot.sector;
           record.country = record.country ?? snapshot.country;
+        }
+        const targets = targetsBySymbol[sym];
+        if (targets) {
+          record.buyTarget = targets.buyTarget;
+          record.sellTarget = targets.sellTarget;
         }
         const newsSummarySnapshot = newsSummaryBySymbol[sym] ?? newsSummaryBySymbol[baseSym];
         if (newsSummarySnapshot) {

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { useIsClient } from "@/lib/local-time";
 import type { ValueRecord } from "@/lib/value-search";
+import { AI_RATING_OPTIONS } from "@/lib/ai-rating-display";
 import StockResultCard from "./StockResultCard";
 
 const STATUSES = ["Avoid", "Watch", "Queued", "Own", "Hold"] as const;
@@ -40,6 +41,16 @@ function subscribeStatus(cb: () => void) {
   };
 }
 
+/** Same rule the card's target pill uses: buy targets are met below the target, sell targets above it. */
+function hasReachedTarget(item: ValueRecord, status: Status): boolean {
+  const price = item.price;
+  if (typeof price !== "number" || Number.isNaN(price)) return false;
+  if (status === "Own" || status === "Hold") {
+    return item.sellTarget != null && price > item.sellTarget;
+  }
+  return item.buyTarget != null && price < item.buyTarget;
+}
+
 export default function PortfolioStatusTabs() {
   const isClient = useIsClient();
   const activeStatus = useSyncExternalStore(
@@ -58,6 +69,19 @@ export default function PortfolioStatusTabs() {
   const [stocks, setStocks] = useState<ValueRecord[]>([]);
   const [counts, setCounts] = useState<Counts | null>(null);
   const [loading, setLoading] = useState(true);
+  const [targetReachedOnly, setTargetReachedOnly] = useState(false);
+  const [ratingFilter, setRatingFilter] = useState<string[]>([]);
+  const filtersActive = targetReachedOnly || ratingFilter.length > 0;
+  const visibleStocks = stocks.filter((item) => {
+    if (targetReachedOnly && !hasReachedTarget(item, activeStatus)) return false;
+    if (
+      ratingFilter.length > 0 &&
+      !ratingFilter.some((r) => r.toUpperCase() === (item.aiRating ?? "").trim().toUpperCase())
+    ) {
+      return false;
+    }
+    return true;
+  });
 
   useEffect(() => {
     const handler = (event: Event) => {
@@ -187,6 +211,67 @@ export default function PortfolioStatusTabs() {
           </button>
         ))}
       </div>
+      <div className="portfolio-filters dropdown">
+        <button
+          type="button"
+          id="portfolio-filters-toggle"
+          className={`portfolio-filter-chip${filtersActive ? " is-active" : ""}`}
+          data-bs-toggle="dropdown"
+          data-bs-auto-close="outside"
+          aria-expanded="false"
+        >
+          <i className="bi bi-sliders" aria-hidden />
+          Filters
+          <i className="bi bi-chevron-down portfolio-filter-chevron" aria-hidden />
+          {filtersActive ? (
+            <span className="portfolio-filter-count">
+              {(targetReachedOnly ? 1 : 0) + ratingFilter.length}
+            </span>
+          ) : null}
+        </button>
+        <div
+          className="dropdown-menu portfolio-filter-menu"
+          aria-labelledby="portfolio-filters-toggle"
+        >
+          <label className="portfolio-filter-option">
+            <input
+              type="checkbox"
+              checked={targetReachedOnly}
+              onChange={() => setTargetReachedOnly((v) => !v)}
+            />
+            <span>Target reached</span>
+          </label>
+          <p className="portfolio-filter-heading">AI rating</p>
+          {AI_RATING_OPTIONS.map((rating) => (
+            <label key={rating} className="portfolio-filter-option">
+              <input
+                type="checkbox"
+                checked={ratingFilter.includes(rating)}
+                onChange={() =>
+                  setRatingFilter((prev) =>
+                    prev.includes(rating)
+                      ? prev.filter((r) => r !== rating)
+                      : [...prev, rating],
+                  )
+                }
+              />
+              <span>{rating}</span>
+            </label>
+          ))}
+          {filtersActive ? (
+            <button
+              type="button"
+              className="portfolio-filter-clear"
+              onClick={() => {
+                setTargetReachedOnly(false);
+                setRatingFilter([]);
+              }}
+            >
+              Clear filters
+            </button>
+          ) : null}
+        </div>
+      </div>
       <div
         className={`portfolio-tabpanel${loading ? " flex-grow-1 d-flex flex-column" : ""}`}
         role="tabpanel"
@@ -205,9 +290,13 @@ export default function PortfolioStatusTabs() {
           <p className="text-muted small mb-0 text-center py-4">
             No stocks with status &quot;{activeStatus}&quot;.
           </p>
+        ) : visibleStocks.length === 0 ? (
+          <p className="text-muted small mb-0 text-center py-4">
+            No {activeStatus} stocks match these filters.
+          </p>
         ) : (
           <div className="portfolio-cards-list">
-            {stocks.map((item) => (
+            {visibleStocks.map((item) => (
               <StockResultCard key={item._id} item={item} compact />
             ))}
           </div>

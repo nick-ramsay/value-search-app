@@ -74,6 +74,9 @@ export type ValueRecord = {
   symbol?: string;
   name?: string;
   aiRating?: string;
+  /** The signed-in user's price targets for this symbol (Portfolio list only). */
+  buyTarget?: number;
+  sellTarget?: number;
   aiRatingScore?: number;
   /** When the AI assessment was last generated/updated (ISO string). */
   aiAssessmentLastUpdated?: string;
