@@ -9494,3 +9494,71 @@ article.stock-card .stock-card__label-pill-text::before {
   font-weight: 600;
   padding: 0.14rem 0.6rem;
 }
+
+/* Sector & industry search box */
+.sector-search {
+  position: relative;
+  margin-bottom: 0.75rem;
+}
+
+.sector-search__icon {
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.9rem;
+  color: var(--text-tertiary);
+  pointer-events: none;
+}
+
+.sector-search__input {
+  width: 100%;
+  padding: 0.65rem 2.5rem 0.65rem 2.6rem;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: 999px;
+  outline: none;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.sector-search__input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.sector-search__input:focus {
+  border-color: var(--input-focus-border);
+  box-shadow: var(--input-focus-ring);
+}
+
+.sector-search__input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.sector-search__clear {
+  position: absolute;
+  right: 0.45rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1.9rem;
+  height: 1.9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  color: var(--text-tertiary);
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.sector-search__clear:hover,
+.sector-search__clear:focus-visible {
+  color: var(--text-primary);
+  background: var(--glass-bg-subtle);
+  outline: none;
+}

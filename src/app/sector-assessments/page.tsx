@@ -35,7 +35,11 @@ const getSectors = cache(async (): Promise<string[]> => {
     .sort((a, b) => a.localeCompare(b));
 });
 
-async function getAssessments(sector?: string): Promise<SectorIndustryAssessment[]> {
+function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+async function getAssessments(sector?: string, query?: string): Promise<SectorIndustryAssessment[]> {
   const client = await clientPromise;
   const dbName = process.env.MONGODB_DB;
   if (!dbName) throw new Error("Missing MONGODB_DB in environment.");
@@ -44,6 +48,15 @@ async function getAssessments(sector?: string): Promise<SectorIndustryAssessment
   const filter: Record<string, unknown> = {};
   if (sector && sector.trim().length > 0) {
     filter.sector = sector;
+  }
+  // Free text: every word must appear in the sector or industry name ("oil gas" finds
+  // "Oil & Gas Drilling"; "energy" finds every industry in the Energy sector).
+  const words = (query ?? "").trim().split(/\s+/).filter((w) => w.length > 0 && w !== "&").slice(0, 8);
+  if (words.length > 0) {
+    filter.$and = words.map((w) => {
+      const re = new RegExp(escapeRegExp(w), "i");
+      return { $or: [{ industry: re }, { sector: re }] };
+    });
   }
 
   const docs = await db
@@ -81,14 +94,15 @@ function groupBySector(
 export default async function SectorAssessmentsPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ sector?: string }>;
+  searchParams?: Promise<{ sector?: string; q?: string }>;
 }) {
   const resolved = await searchParams;
   const selectedSector = resolved?.sector?.trim() ?? "";
+  const searchQuery = (resolved?.q ?? "").trim().slice(0, 80);
 
   const [sectors, assessments] = await Promise.all([
     getSectors(),
-    getAssessments(selectedSector || undefined),
+    getAssessments(selectedSector || undefined, searchQuery || undefined),
   ]);
 
   const grouped = groupBySector(assessments);
@@ -96,7 +110,8 @@ export default async function SectorAssessmentsPage({
 
   const countLabel =
     assessments.length === 1 ? "assessment" : "assessments";
-  const countSuffix = selectedSector ? ` in ${selectedSector}` : "";
+  const countSuffix =
+    (searchQuery ? ` matching “${searchQuery}”` : "") + (selectedSector ? ` in ${selectedSector}` : "");
 
   return (
     <div
@@ -123,7 +138,7 @@ export default async function SectorAssessmentsPage({
               </div>
             </section>
 
-            <SectorFilterClient sectors={sectors} selectedSector={selectedSector}>
+            <SectorFilterClient sectors={sectors} selectedSector={selectedSector} query={searchQuery}>
               <section
                 className="sector-assessments-meta"
                 aria-live="polite"
@@ -143,7 +158,7 @@ export default async function SectorAssessmentsPage({
                 >
                   {assessments.length === 0 ? (
                     <p className="sector-assessments-empty text-muted text-center mb-0">
-                      No assessments found
+                      {searchQuery ? `No sectors or industries match “${searchQuery}”.` : "No assessments found"}
                     </p>
                   ) : (
                     <div
