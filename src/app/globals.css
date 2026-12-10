@@ -3673,45 +3673,6 @@ textarea.form-control:focus {
   border-color: var(--glass-border-subtle) !important;
 }
 
-/* Disclaimer pill button – important notice, same red as the About page disclaimer card */
-.disclaimer-pill-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.3rem;
-  padding: 0.25rem 0.75rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--status-red-ink);
-  background: color-mix(in srgb, var(--status-red) 14%, transparent);
-  border: 1px solid color-mix(in srgb, var(--status-red) 45%, transparent);
-  border-radius: 999px;
-  cursor: pointer;
-  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
-}
-
-.disclaimer-pill-btn:hover {
-  background: color-mix(in srgb, var(--status-red) 22%, transparent);
-  border-color: color-mix(in srgb, var(--status-red) 60%, transparent);
-  color: var(--status-red-ink);
-}
-
-.disclaimer-pill-btn__icon {
-  font-size: 0.68rem;
-  opacity: 0.85;
-  flex-shrink: 0;
-}
-
-@media (max-width: 767.98px) {
-  .disclaimer-pill-btn {
-    padding: 0.25rem 0.65rem;
-    font-size: 0.75rem;
-  }
-  .disclaimer-pill-btn__icon {
-    font-size: 0.68rem;
-  }
-}
-
 /* Results summary + active filter chips */
 .results-summary {
   display: flex;
@@ -8506,8 +8467,8 @@ article.stock-card .stock-card__label-pill-text::before {
    tabs below (the card's bottom margin is larger than the tabs' top margin, so the difference
    is split: pulled up from the card, padded down toward the tabs). */
 .portfolio-page .portfolio-page__disclaimer {
-  margin-top: -0.5rem;
-  padding-bottom: 0.5rem;
+  margin-top: -0.65rem;
+  padding-bottom: 0.65rem;
 }
 
 /* ── Home page search tools: one quiet bar (Filters · Saved · Save) ─────────────────────────────── */

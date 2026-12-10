@@ -6,14 +6,7 @@ import { createPortal } from "react-dom";
 
 const DISCLAIMER_MODAL_ID = "disclaimer-modal";
 
-export default function DisclosureModal({
-  iconOnly = false,
-  variant = "pill",
-}: {
-  iconOnly?: boolean;
-  /** "link": a quiet text link (home page title card); "pill": the red pill used elsewhere. */
-  variant?: "pill" | "link";
-}) {
+export default function DisclosureModal({ iconOnly = false }: { iconOnly?: boolean }) {
   const mounted = useIsClient();
 
   const modalEl = (
@@ -64,7 +57,7 @@ export default function DisclosureModal({
     >
       <i className="bi bi-exclamation-triangle-fill" aria-hidden />
     </button>
-  ) : variant === "link" ? (
+  ) : (
     <button
       type="button"
       className="disclaimer-link"
@@ -74,17 +67,7 @@ export default function DisclosureModal({
     >
       <i className="bi bi-exclamation-triangle-fill" aria-hidden />
       Important Disclaimer
-    </button>
-  ) : (
-    <button
-      type="button"
-      className="btn btn-sm disclaimer-pill-btn"
-      data-bs-toggle="modal"
-      data-bs-target={`#${DISCLAIMER_MODAL_ID}`}
-      aria-label="Read important disclaimer"
-    >
-      <i className="bi bi-exclamation-triangle-fill disclaimer-pill-btn__icon" aria-hidden />
-      Important Disclaimer
+      <i className="bi bi-exclamation-triangle-fill" aria-hidden />
     </button>
   );
 

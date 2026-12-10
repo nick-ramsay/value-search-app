@@ -1057,7 +1057,7 @@ export default async function Home({
                     AI-powered value investing research — search by ticker or name — not investing advice.
                   </p>
                   <div className="home-page__disclaimer">
-                    <DisclosureModal variant="link" />
+                    <DisclosureModal />
                   </div>
                 </div>
               </section>

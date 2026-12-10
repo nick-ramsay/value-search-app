@@ -17,6 +17,7 @@ export default function AboutPage() {
                   <h2 className="about-page-section-title about-page-section-title--disclaimer">
                     <i className="bi bi-exclamation-triangle-fill about-page-disclaimer-icon" aria-hidden />
                     Important Disclaimer
+                    <i className="bi bi-exclamation-triangle-fill about-page-disclaimer-icon" aria-hidden />
                   </h2>
                   <p>
                     Nothing on this application should be considered investment advice.
