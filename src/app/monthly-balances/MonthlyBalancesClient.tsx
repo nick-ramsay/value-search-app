@@ -87,6 +87,23 @@ function formatMonthLabel(monthKey: string): string {
   return d.toLocaleString(undefined, { month: "long", year: "numeric" });
 }
 
+/** Compact label for the sheet ("Dec 2026"). */
+function formatMonthLabelShort(monthKey: string): string {
+  const d = parseMonthKey(monthKey);
+  if (!d) return monthKey;
+  return d.toLocaleString(undefined, { month: "short", year: "numeric" });
+}
+
+/** Whole-dollar signed change, e.g. "+12,908" / "−3,201". */
+function formatSignedWhole(n: number): string {
+  const rounded = Math.round(n);
+  if (rounded === 0) return "0";
+  const body = new Intl.NumberFormat(undefined, {
+    maximumFractionDigits: 0,
+  }).format(Math.abs(rounded));
+  return `${rounded > 0 ? "+" : "\u2212"}${body}`;
+}
+
 function signedToDisplayMagnitude(
   account: Account,
   signed: number | undefined,
@@ -182,59 +199,6 @@ function netSummaryForMonth(
 
 function makeCellBufferKey(monthKey: string, accountId: string): string {
   return `${monthKey}::${accountId}`;
-}
-
-/** Latest month key in `rows` that is strictly before `currentKey` (YYYY-MM string order). */
-function priorMonthKeyInSheet(
-  rows: MonthRow[],
-  currentKey: string,
-): string | null {
-  let best: string | null = null;
-  for (const r of rows) {
-    const k = r.monthKey;
-    if (k >= currentKey) continue;
-    if (best === null || k > best) best = k;
-  }
-  return best;
-}
-
-function signedFromDisplayMagnitude(account: Account, mag: number): number {
-  return account.kind === "Debt" ? -Math.abs(mag) : Math.abs(mag);
-}
-
-/** Signed value for trend compare: in-edit buffer if non-empty, else committed cell. */
-function cellSignedForTrend(
-  account: Account,
-  buffer: string | undefined,
-  committedSigned: number | undefined,
-): number | undefined {
-  if (buffer !== undefined && buffer.trim() !== "") {
-    const mag = parseInputToMagnitude(buffer);
-    if (mag === null) return undefined;
-    return signedFromDisplayMagnitude(account, mag);
-  }
-  if (committedSigned === undefined || !Number.isFinite(committedSigned))
-    return undefined;
-  return committedSigned;
-}
-
-function cellTrendToneClass(
-  rows: MonthRow[],
-  monthKey: string,
-  account: Account,
-  buffer: string | undefined,
-  committedSigned: number | undefined,
-  getSigned: (m: string, id: string) => number | undefined,
-): string {
-  const priorKey = priorMonthKeyInSheet(rows, monthKey);
-  if (!priorKey) return "";
-  const priorSigned = getSigned(priorKey, account.id);
-  if (priorSigned === undefined || !Number.isFinite(priorSigned)) return "";
-  const cur = cellSignedForTrend(account, buffer, committedSigned);
-  if (cur === undefined || !Number.isFinite(cur)) return "";
-  if (cur > priorSigned) return "monthly-balances-cell-input--above-prior";
-  if (cur < priorSigned) return "monthly-balances-cell-input--below-prior";
-  return "";
 }
 
 function normalizeMonthRows(rows: unknown): MonthRow[] {
@@ -360,6 +324,7 @@ export default function MonthlyBalancesClient() {
   const [editingCellKey, setEditingCellKey] = useState<string | null>(null);
   /** When true, balance amount cells cannot be edited (desktop table + mobile cards). Default: locked. */
   const [balanceCellsLocked, setBalanceCellsLocked] = useState(true);
+  const [visibleMonthCount, setVisibleMonthCount] = useState(24);
   const [accountDetailsTarget, setAccountDetailsTarget] =
     useState<Account | null>(null);
   const [accountDetailsForm, setAccountDetailsForm] =
@@ -1545,6 +1510,32 @@ export default function MonthlyBalancesClient() {
     });
   }, [monthRows, accounts, usdRates]);
 
+  /** Net-worth change versus the previous recorded month (rows are newest first). */
+  const netChangeByMonth = useMemo(() => {
+    const out = new Map<string, number | null>();
+    const nets = monthRows.map((row) => {
+      const s = netSummaryForMonth(
+        row.monthKey,
+        accounts,
+        (m, id) => {
+          const v = monthRows.find((r) => r.monthKey === m)?.balances?.[id];
+          return typeof v === "number" && Number.isFinite(v) ? v : undefined;
+        },
+        usdRates,
+      );
+      return s.kind === "ok" ? s.net : null;
+    });
+    monthRows.forEach((row, i) => {
+      const cur = nets[i];
+      const prev = nets[i + 1];
+      out.set(
+        row.monthKey,
+        cur !== null && prev !== undefined && prev !== null ? cur - prev : null,
+      );
+    });
+    return out;
+  }, [monthRows, accounts, usdRates]);
+
   const isDesktopTable = useMediaMinMd();
 
   const renderAccountBalanceEditor = (monthKey: string, a: Account) => {
@@ -1562,32 +1553,12 @@ export default function MonthlyBalancesClient() {
     const displayAmount = usePendingDisplay
       ? magnitudeToGroupedAmountDisplay(pendingForCell.magnitude)
       : signedToGroupedAmountDisplay(a, signed);
-    const trendClassEditing = cellTrendToneClass(
-      monthRows,
-      monthKey,
-      a,
-      buffer,
-      signed,
-      getSigned,
-    );
-    const trendClassDisplay = cellTrendToneClass(
-      monthRows,
-      monthKey,
-      a,
-      undefined,
-      signed,
-      getSigned,
-    );
-    const trendClass =
-      editingCellKey === key ? trendClassEditing : trendClassDisplay;
     const inputId = `cell-${monthKey}-${a.id}`;
     const displayText = displayAmount.trim() === "" ? "—" : displayAmount;
     if (balanceCellsLocked) {
       return (
         <span
-          className={`monthly-balances-cell-display monthly-balances-cell-display--locked${
-            trendClassDisplay ? ` ${trendClassDisplay}` : ""
-          }`}
+          className="monthly-balances-cell-display monthly-balances-cell-display--locked"
           aria-label={`${a.name} for ${formatMonthLabel(monthKey)}: ${displayAmount === "" || displayAmount.trim() === "" ? "empty" : displayAmount}. Editing locked.`}
         >
           {displayText}
@@ -1602,7 +1573,7 @@ export default function MonthlyBalancesClient() {
           </label>
           <input
             id={inputId}
-            className={`form-control form-control-sm monthly-balances-cell-input text-end${trendClass ? ` ${trendClass}` : ""}`}
+            className="form-control form-control-sm monthly-balances-cell-input text-end"
             inputMode="decimal"
             placeholder="—"
             value={display}
@@ -1656,7 +1627,7 @@ export default function MonthlyBalancesClient() {
     return (
       <button
         type="button"
-        className={`monthly-balances-cell-display${trendClass ? ` ${trendClass}` : ""}`}
+        className="monthly-balances-cell-display"
         aria-label={`${a.name} for ${formatMonthLabel(monthKey)}: ${displayAmount === "" || displayAmount.trim() === "" ? "empty" : displayAmount}. Click to edit.`}
         onClick={() => setEditingCellKey(key)}
       >
@@ -2500,8 +2471,9 @@ export default function MonthlyBalancesClient() {
                 </div>
               ) : null}
               {isDesktopTable ? (
+                <div className="monthly-balances-ledger mb-4">
                 <div
-                  className="monthly-balances-table-viewport mb-4"
+                  className="monthly-balances-table-viewport"
                   role="region"
                   aria-label="Monthly balance sheet"
                 >
@@ -2518,14 +2490,14 @@ export default function MonthlyBalancesClient() {
                           <th
                             key={a.id}
                             scope="col"
-                            className="text-center monthly-balances-account-col"
+                            className="text-end monthly-balances-account-col"
                           >
                             <div className="monthly-balances-account-head">
                               <div className="monthly-balances-account-title-wrap">
                                 <span className="monthly-balances-account-name">
                                   {a.name}
                                 </span>
-                                <span className="monthly-balances-account-currency-pill">
+                                <span className="monthly-balances-account-currency">
                                   {a.currency}
                                 </span>
                               </div>
@@ -2544,6 +2516,15 @@ export default function MonthlyBalancesClient() {
                         {accounts.length > 0 ? (
                           <th
                             scope="col"
+                            className="text-end monthly-balances-change-col monthly-balances-corner-th"
+                            title="Change in net worth since the previous recorded month."
+                          >
+                            Change
+                          </th>
+                        ) : null}
+                        {accounts.length > 0 ? (
+                          <th
+                            scope="col"
                             className="text-end monthly-balances-net-col monthly-balances-corner-th"
                             title="Sum of all account amounts (including hidden columns) converted to US dollars using stored FX rates. Only accounts marked exempt from net worth are excluded."
                           >
@@ -2553,7 +2534,7 @@ export default function MonthlyBalancesClient() {
                       </tr>
                     </thead>
                     <tbody>
-                      {monthRows.map((row) => {
+                      {monthRows.slice(0, visibleMonthCount).map((row) => {
                         const summary = netSummaryForMonth(
                           row.monthKey,
                           accounts,
@@ -2565,13 +2546,16 @@ export default function MonthlyBalancesClient() {
                             ? formatMoneyAmount(summary.net, summary.currency)
                             : "—";
                         const netClass =
-                          summary.kind === "empty"
+                          summary.kind === "ok" ? "" : "text-secondary";
+                        const change = netChangeByMonth.get(row.monthKey) ?? null;
+                        const changeText =
+                          change === null ? "—" : formatSignedWhole(change);
+                        const changeClass =
+                          change === null || Math.round(change) === 0
                             ? "text-secondary"
-                            : summary.kind === "mixed"
-                              ? "text-secondary"
-                              : summary.net >= 0
-                                ? "text-success"
-                                : "text-danger";
+                            : change > 0
+                              ? "text-success"
+                              : "text-danger";
                         return (
                           <tr key={row.monthKey}>
                             <th
@@ -2579,8 +2563,8 @@ export default function MonthlyBalancesClient() {
                               className="monthly-balances-sticky-col monthly-balances-month-label"
                             >
                               <div className="d-flex align-items-center justify-content-between gap-2">
-                                <span className="flex-grow-1">
-                                  {formatMonthLabel(row.monthKey)}
+                                <span className="flex-grow-1 text-nowrap">
+                                  {formatMonthLabelShort(row.monthKey)}
                                 </span>
                                 {!balanceCellsLocked ? (
                                   <button
@@ -2600,14 +2584,21 @@ export default function MonthlyBalancesClient() {
                             {visibleAccounts.map((a) => (
                               <td
                                 key={a.id}
-                                className="align-middle text-center monthly-balances-account-col"
+                                className="align-middle text-end monthly-balances-account-col"
                               >
                                 {renderAccountBalanceEditor(row.monthKey, a)}
                               </td>
                             ))}
                             {accounts.length > 0 ? (
                               <td
-                                className={`text-end fw-semibold monthly-balances-net-col monthly-balances-net-cell ${netClass}`}
+                                className={`text-end monthly-balances-change-col monthly-balances-change-cell ${changeClass}`}
+                              >
+                                {changeText}
+                              </td>
+                            ) : null}
+                            {accounts.length > 0 ? (
+                              <td
+                                className={`text-end monthly-balances-net-col monthly-balances-net-cell ${netClass}`}
                                 title={
                                   summary.kind === "mixed"
                                     ? "Net is in USD using stored FX rates. A rate is missing or invalid for at least one account currency in this row."
@@ -2624,6 +2615,20 @@ export default function MonthlyBalancesClient() {
                       })}
                     </tbody>
                   </table>
+                </div>
+                {monthRows.length > visibleMonthCount ? (
+                  <button
+                    type="button"
+                    className="monthly-balances-more-btn"
+                    onClick={() => setVisibleMonthCount((n) => n + 24)}
+                  >
+                    Show earlier months
+                    <span className="text-secondary">
+                      {" "}
+                      ({monthRows.length - visibleMonthCount} more)
+                    </span>
+                  </button>
+                ) : null}
                 </div>
               ) : (
                 <section className="mb-4" aria-label="Balances by month">

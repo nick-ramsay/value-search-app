@@ -6594,249 +6594,199 @@ a:hover {
 }
 
 /*
- * Scrollport must wrap the table: `width: max-content` on the grid grows the page unless
- * a block with `max-width: 100%` + `min-width: 0` clips and scrolls (sticky uses this scroll box).
+ * Ledger: one quiet card, hairline rows, right-aligned tabular figures. Colour is reserved for the
+ * Change column. The scrollport clips horizontally (sticky columns need it) and grows with the page.
  */
+.monthly-balances-ledger {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  box-shadow: var(--glass-shadow);
+  overflow: hidden;
+}
+
 .monthly-balances-table-viewport {
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  overflow: auto;
-  max-height: min(70vh, 42rem);
+  overflow-x: auto;
+  overflow-y: visible;
   -webkit-overflow-scrolling: touch;
   padding: 0;
   margin: 0;
-  border: none;
-  border-radius: 0;
   background: transparent;
   box-sizing: border-box;
-  /* Without its own stacking context, this element's sticky header/column
-     z-index values (up to 8, for the frozen row + columns) aren't
-     contained -- they escape upward and compete directly against sibling
-     elements like .monthly-balances-toolbar's dropdown in whatever outer
-     context actually contains both, regardless of the toolbar's own
-     z-index. isolation: isolate scopes them to this element alone, the
-     same way position + z-index would, without needing either. */
   isolation: isolate;
-}
-
-@media (min-width: 768px) {
-  .monthly-balances-table-viewport {
-    max-height: min(72vh, 44rem);
-  }
-}
-
-@media (max-width: 575.98px) {
-  .monthly-balances-table-viewport {
-    max-height: min(58vh, 28rem);
-  }
 }
 
 .monthly-balances-table {
   --mb-sticky-bg: var(--glass-bg);
-  /* Opaque base painted under --mb-sticky-bg so horizontal scroll does not show through frosted columns */
   --mb-sticky-base: var(--bg-mid);
+  --mb-net-w: 9.5rem;
+  --mb-change-w: 6.25rem;
   position: relative;
   color: var(--text-primary);
   font-size: 0.8125rem;
   line-height: 1.3;
-  width: max-content;
-  max-width: none;
+  width: 100%;
+  min-width: max-content;
   table-layout: auto;
+  border-collapse: separate;
+  border-spacing: 0;
 }
 
-/* Sticky edge columns: solid base + tint (no backdrop-filter) so scrolled cells are not visible at the edges */
 .monthly-balances-table .monthly-balances-sticky-col,
-.monthly-balances-table .monthly-balances-net-col {
+.monthly-balances-table .monthly-balances-net-col,
+.monthly-balances-table .monthly-balances-change-col {
   background-color: var(--mb-sticky-base);
   background-image: linear-gradient(0deg, var(--mb-sticky-bg), var(--mb-sticky-bg));
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
   position: sticky;
-  overflow: hidden;
-  isolation: isolate;
 }
 
 .monthly-balances-table thead th {
-  position: sticky;
-  top: 0;
-  z-index: 4;
-  border-bottom: 1px solid var(--glass-border-subtle);
-  vertical-align: top;
-  height: auto;
-  min-height: 0;
-  overflow: visible;
-  background: var(--mb-sticky-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  padding: 0.45rem 0.35rem 0.4rem;
+  vertical-align: bottom;
+  padding: 0.7rem 0.75rem 0.55rem;
   font-weight: 600;
-  font-size: 0.72rem;
-  letter-spacing: normal;
-  text-transform: none;
+  font-size: 0.78rem;
   color: var(--text-secondary);
+  border-bottom: 1px solid var(--glass-border);
+  background-color: var(--mb-sticky-base);
+  background-image: linear-gradient(0deg, var(--mb-sticky-bg), var(--mb-sticky-bg));
 }
 
-.monthly-balances-table thead th.monthly-balances-sticky-col {
-  z-index: 7;
-}
-
+.monthly-balances-table thead th.monthly-balances-sticky-col,
+.monthly-balances-table thead th.monthly-balances-change-col,
 .monthly-balances-table thead th.monthly-balances-net-col {
-  z-index: 8;
+  z-index: 4;
 }
 
 .monthly-balances-table thead th.monthly-balances-corner-th {
-  font-size: 0.65rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  vertical-align: middle;
-  text-align: center;
-}
-
-.monthly-balances-table thead th.monthly-balances-net-col.monthly-balances-corner-th {
-  text-align: center !important;
-}
-
-/* Scrolling account headers: opaque stack (no backdrop blur) so cells behind do not read through at sticky seams */
-.monthly-balances-table thead th.monthly-balances-account-col {
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  background-color: var(--mb-sticky-base);
-  background-image: linear-gradient(0deg, var(--mb-sticky-bg), var(--mb-sticky-bg));
+  vertical-align: bottom;
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 0.78rem;
 }
 
 .monthly-balances-table tbody th,
 .monthly-balances-table tbody td {
-  border-color: var(--glass-border-subtle);
   vertical-align: middle;
-  padding: 0.32rem 0.35rem;
+  padding: 0.15rem 0.75rem;
+  height: 2.6rem;
+  border-top: 0;
+  border-bottom: 1px solid var(--glass-border-subtle);
+  background-color: var(--mb-sticky-base);
+  background-image: linear-gradient(0deg, var(--mb-sticky-bg), var(--mb-sticky-bg));
 }
 
-/*
- * Body sticky columns use lower z-index than thead (see thead th.monthly-balances-*-col above)
- * so vertical scroll keeps tbody cells behind the header row; account column headers stay z-index 4.
- */
+.monthly-balances-table tbody tr:last-child th,
+.monthly-balances-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.monthly-balances-table tbody tr:hover th,
+.monthly-balances-table tbody tr:hover td {
+  background-image:
+    linear-gradient(0deg, var(--glass-bg-subtle), var(--glass-bg-subtle)),
+    linear-gradient(0deg, var(--mb-sticky-bg), var(--mb-sticky-bg));
+}
+
 .monthly-balances-sticky-col {
   left: 0;
   z-index: 2;
-  width: 7.5rem;
-  min-width: 7.5rem;
-  max-width: 8rem;
-  box-shadow:
-    1px 0 0 var(--glass-border-subtle),
-    8px 0 10px -10px rgba(0, 0, 0, 0.45);
+  width: 7.75rem;
+  min-width: 7.75rem;
+  box-shadow: 10px 0 12px -12px rgba(0, 0, 0, 0.35);
+}
+
+.monthly-balances-change-col {
+  right: var(--mb-net-w);
+  z-index: 2;
+  width: var(--mb-change-w);
+  min-width: var(--mb-change-w);
+  white-space: nowrap;
+  box-shadow: -10px 0 12px -12px rgba(0, 0, 0, 0.35);
 }
 
 .monthly-balances-net-col {
   right: 0;
   z-index: 3;
-  width: 7.25rem;
-  min-width: 7.25rem;
-  max-width: 8rem;
-  box-shadow:
-    -1px 0 0 var(--glass-border-subtle),
-    -8px 0 10px -10px rgba(0, 0, 0, 0.45);
+  width: var(--mb-net-w);
+  min-width: var(--mb-net-w);
+  white-space: nowrap;
 }
 
 .monthly-balances-month-label {
   font-weight: 600;
-  color: var(--text-secondary);
-  white-space: normal;
-  line-height: 1.25;
-  font-size: 0.78rem;
-  text-transform: none;
-  letter-spacing: normal;
+  color: var(--text-primary);
+  white-space: nowrap;
+  font-size: 0.8125rem;
 }
 
-/* Column width follows content: at least one full line per longest word, name wraps to more lines as needed */
 .monthly-balances-account-col {
-  width: auto;
-  min-width: min-content;
-  max-width: none;
+  min-width: 8.5rem;
   vertical-align: middle;
-}
-
-/* Body account cells: solid surface under inputs so horizontal scroll does not reveal gaps at sticky edges */
-.monthly-balances-table tbody td.monthly-balances-account-col {
-  background-color: var(--mb-sticky-base);
-  background-image: linear-gradient(0deg, var(--glass-bg-subtle), var(--glass-bg-subtle));
-}
-
-.monthly-balances-table thead th.monthly-balances-account-col {
-  vertical-align: top;
-  height: auto;
-  min-height: auto;
-  overflow: visible;
 }
 
 .monthly-balances-account-head {
   display: flex;
-  flex-direction: row;
   align-items: flex-start;
-  justify-content: center;
-  gap: 0.25rem;
-  padding: 0.1rem 0.15rem 0.15rem;
-  min-width: min-content;
-  height: auto;
-  min-height: 0;
-  max-height: none;
+  justify-content: flex-end;
+  gap: 0.2rem;
 }
 
 .monthly-balances-account-title-wrap {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 0.36rem;
+  align-items: flex-end;
+  gap: 0.1rem;
   min-width: 0;
-  flex: 1 1 auto;
 }
 
 .monthly-balances-account-name {
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.25;
   color: var(--text-primary);
-  text-align: center;
+  text-align: right;
   white-space: normal;
   overflow-wrap: break-word;
-  word-break: normal;
-  min-width: min-content;
-  flex: 1 1 auto;
-  max-height: none;
-  overflow: visible;
 }
 
-.monthly-balances-account-currency-pill {
-  font-size: 0.58rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  padding: 0.12rem 0.38rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--accent-glass) 55%, transparent);
-  color: var(--accent-fg);
-  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
-  line-height: 1.2;
-  white-space: nowrap;
+.monthly-balances-account-currency {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--text-muted, var(--text-secondary));
+  opacity: 0.85;
 }
 
 .monthly-balances-account-info-btn {
   flex-shrink: 0;
-  color: var(--accent-fg) !important;
-  font-size: 1rem;
+  color: var(--text-secondary) !important;
+  font-size: 0.85rem;
   line-height: 1;
-  opacity: 0.9;
   text-decoration: none !important;
-  /* btn-link p-0 alone sizes this to the glyph; widen the tap target for mobile. */
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 1.75rem;
-  min-height: 1.75rem;
+  min-width: 1.25rem;
+  min-height: 1.25rem;
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+
+.monthly-balances-table th:hover .monthly-balances-account-info-btn,
+.monthly-balances-account-info-btn:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .monthly-balances-account-info-btn {
+    opacity: 0.8;
+  }
 }
 
 .monthly-balances-account-info-btn:hover {
-  opacity: 1;
-  color: var(--accent-fg-hover) !important;
+  color: var(--accent-fg) !important;
 }
 
 .monthly-balances-account-info-btn:focus-visible {
@@ -6845,13 +6795,16 @@ a:hover {
   border-radius: 4px;
 }
 
-.monthly-balances-net-cell {
-  font-size: 0.74rem;
-  line-height: 1.25;
-  word-break: break-word;
-  hyphens: auto;
+.monthly-balances-net-cell,
+.monthly-balances-change-cell {
+  font-size: 0.8125rem;
   font-family: var(--font-plex-mono), ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.monthly-balances-net-cell {
+  font-weight: 600;
 }
 
 .monthly-balances-cell-input {
@@ -6860,11 +6813,11 @@ a:hover {
   max-width: none;
   margin: 0;
   display: block;
-  padding: 0.26rem 0.32rem !important;
+  padding: 0.26rem 0.4rem !important;
   font-size: 0.8125rem !important;
   line-height: 1.25 !important;
-  background: var(--glass-bg-strong) !important;
-  border: 1px solid var(--glass-border-subtle) !important;
+  background: var(--input-bg) !important;
+  border: 1px solid var(--glass-border) !important;
   border-radius: 8px !important;
   color: var(--text-primary) !important;
   font-variant-numeric: tabular-nums;
@@ -6877,19 +6830,19 @@ a:hover {
   outline: none !important;
 }
 
-/* Read-only balance: click to show input */
+/* Balance: plain text; while unlocked, a hairline appears on hover to show it is editable */
 .monthly-balances-cell-display {
   display: block;
   width: 100%;
   margin: 0;
-  padding: 0.26rem 0.32rem;
+  padding: 0.26rem 0.4rem;
   font-size: 0.8125rem !important;
   line-height: 1.25 !important;
   font-variant-numeric: tabular-nums;
   font-family: var(--font-plex-mono), ui-monospace, monospace;
   text-align: right;
   color: var(--text-primary);
-  background: var(--glass-bg-strong);
+  background: transparent;
   border: 1px solid transparent;
   border-radius: 8px;
   cursor: pointer;
@@ -6900,7 +6853,7 @@ a:hover {
 
 .monthly-balances-cell-display:hover {
   border-color: var(--glass-border);
-  background: color-mix(in srgb, var(--glass-bg-strong) 90%, var(--accent) 10%);
+  background: var(--input-bg);
 }
 
 .monthly-balances-cell-display:focus-visible {
@@ -6908,7 +6861,6 @@ a:hover {
   outline-offset: 2px;
 }
 
-/* Sheet lock: balance cells are plain read-only (no click-to-edit affordance) */
 .monthly-balances-cell-display--locked {
   cursor: default;
   user-select: text;
@@ -6916,23 +6868,34 @@ a:hover {
 
 .monthly-balances-cell-display--locked:hover {
   border-color: transparent;
+  background: transparent;
+}
+
+.monthly-balances-mobile-account-row__value .monthly-balances-cell-display {
   background: var(--glass-bg-strong);
+  border-color: var(--glass-border-subtle);
 }
 
-.monthly-balances-cell-display.monthly-balances-cell-input--above-prior {
-  color: var(--success) !important;
+.monthly-balances-more-btn {
+  display: block;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--glass-border-subtle);
+  cursor: pointer;
+  transition: color var(--transition-fast), background var(--transition-fast);
 }
 
-.monthly-balances-cell-display.monthly-balances-cell-input--below-prior {
-  color: var(--danger) !important;
-}
-
-.monthly-balances-cell-input.monthly-balances-cell-input--above-prior {
-  color: var(--success) !important;
-}
-
-.monthly-balances-cell-input.monthly-balances-cell-input--below-prior {
-  color: var(--danger) !important;
+.monthly-balances-more-btn:hover,
+.monthly-balances-more-btn:focus-visible {
+  color: var(--text-primary);
+  background: var(--glass-bg-subtle);
+  outline: none;
 }
 
 [data-theme="light"] .monthly-balances-table {
@@ -6942,26 +6905,6 @@ a:hover {
 [data-theme="light"] .monthly-balances-sheet-loading {
   background: color-mix(in srgb, var(--glass-bg) 60%, transparent);
   border-color: var(--glass-border);
-}
-
-[data-theme="light"] .monthly-balances-cell-input {
-  background: var(--input-bg) !important;
-  border-color: rgba(41, 36, 42, 0.18) !important;
-}
-
-[data-theme="light"] .monthly-balances-cell-display {
-  background: var(--input-bg);
-  border-color: transparent;
-}
-
-[data-theme="light"] .monthly-balances-cell-display:hover {
-  border-color: rgba(41, 36, 42, 0.22);
-  background: #f8fafc;
-}
-
-[data-theme="light"] .monthly-balances-cell-display--locked:hover {
-  background: var(--input-bg);
-  border-color: transparent;
 }
 
 /* Chart area — hide the "Charts" heading; the view toggle is self-explanatory */
