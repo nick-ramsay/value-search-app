@@ -50,6 +50,32 @@ export default function SectorFilterClient({
   return (
     <>
       <section className="sector-assessments-filters" aria-label="Search and filter">
+        <nav
+          className="sector-pill-list"
+          aria-label="Sector filter"
+          style={{ pointerEvents: isPending ? "none" : undefined, opacity: isPending ? 0.7 : 1 }}
+        >
+          <button
+            type="button"
+            className={`sector-pill${!selectedSector ? " sector-pill--active" : ""}`}
+            onClick={() => goTo(hrefFor("", value))}
+            disabled={isPending}
+          >
+            All
+          </button>
+          {sectors.map((s) => (
+            <button
+              key={s}
+              type="button"
+              className={`sector-pill${selectedSector === s ? " sector-pill--active" : ""}`}
+              onClick={() => goTo(hrefFor(s, value))}
+              disabled={isPending}
+            >
+              {s}
+            </button>
+          ))}
+        </nav>
+
         <form
           className="sector-search"
           role="search"
@@ -88,32 +114,6 @@ export default function SectorFilterClient({
             </button>
           ) : null}
         </form>
-
-        <nav
-          className="sector-pill-list"
-          aria-label="Sector filter"
-          style={{ pointerEvents: isPending ? "none" : undefined, opacity: isPending ? 0.7 : 1 }}
-        >
-          <button
-            type="button"
-            className={`sector-pill${!selectedSector ? " sector-pill--active" : ""}`}
-            onClick={() => goTo(hrefFor("", value))}
-            disabled={isPending}
-          >
-            All
-          </button>
-          {sectors.map((s) => (
-            <button
-              key={s}
-              type="button"
-              className={`sector-pill${selectedSector === s ? " sector-pill--active" : ""}`}
-              onClick={() => goTo(hrefFor(s, value))}
-              disabled={isPending}
-            >
-              {s}
-            </button>
-          ))}
-        </nav>
       </section>
 
       <div className="position-relative">

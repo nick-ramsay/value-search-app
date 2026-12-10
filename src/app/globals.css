@@ -9498,23 +9498,23 @@ article.stock-card .stock-card__label-pill-text::before {
 /* Sector & industry search box */
 .sector-search {
   position: relative;
-  margin-bottom: 0.75rem;
+  margin-top: 0.75rem;
 }
 
 .sector-search__icon {
   position: absolute;
-  left: 1rem;
+  left: 0.85rem;
   top: 50%;
   transform: translateY(-50%);
-  font-size: 0.9rem;
+  font-size: 0.78rem;
   color: var(--text-tertiary);
   pointer-events: none;
 }
 
 .sector-search__input {
   width: 100%;
-  padding: 0.65rem 2.5rem 0.65rem 2.6rem;
-  font-size: 0.9rem;
+  padding: 0.4rem 2.1rem 0.4rem 2.2rem;
+  font-size: 0.82rem;
   color: var(--text-primary);
   background: var(--input-bg);
   border: 1px solid var(--input-border);
@@ -9540,15 +9540,15 @@ article.stock-card .stock-card__label-pill-text::before {
 
 .sector-search__clear {
   position: absolute;
-  right: 0.45rem;
+  right: 0.3rem;
   top: 50%;
   transform: translateY(-50%);
-  width: 1.9rem;
-  height: 1.9rem;
+  width: 1.55rem;
+  height: 1.55rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.1rem;
+  font-size: 1rem;
   color: var(--text-tertiary);
   background: none;
   border: 0;
