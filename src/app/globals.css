@@ -9562,3 +9562,130 @@ article.stock-card .stock-card__label-pill-text::before {
   background: var(--glass-bg-subtle);
   outline: none;
 }
+
+/* ── Monthly Balances: one quiet toolbar (Lock · Add · Data), like the Home page ───────────────── */
+.monthly-balances-toolbar-inner {
+  padding: 0;
+}
+
+.mb-bar {
+  display: flex;
+}
+
+.mb-bar > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.mb-bar > * + * {
+  border-left: 1px solid var(--glass-border-subtle);
+}
+
+.mb-bar__dropdown {
+  position: relative;
+  display: flex;
+}
+
+.mb-bar__item {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.8rem 0.5rem;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+
+.mb-bar > .mb-bar__item,
+.mb-bar > .mb-bar__dropdown:first-child .mb-bar__item {
+  border-radius: 15px 0 0 15px;
+}
+
+.mb-bar > .mb-bar__dropdown:last-child .mb-bar__item {
+  border-radius: 0 15px 15px 0;
+}
+
+.mb-bar__item:hover:not(:disabled),
+.mb-bar__item:focus-visible,
+.mb-bar__item[aria-expanded="true"] {
+  color: var(--text-primary);
+  background: var(--glass-bg-subtle);
+  outline: none;
+}
+
+.mb-bar__item.is-active,
+.mb-bar__item.is-active:hover {
+  color: var(--accent-text);
+  background: transparent;
+}
+
+.mb-bar__item:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.mb-bar__icon {
+  font-size: 0.95rem;
+  opacity: 0.85;
+}
+
+.mb-bar__chevron {
+  font-size: 0.65rem;
+  opacity: 0.7;
+}
+
+.mb-bar__menu {
+  min-width: 12rem;
+  padding: 0.35rem;
+  margin-top: 0.35rem !important;
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  box-shadow: var(--glass-shadow-lg);
+}
+
+.mb-bar__menu .dropdown-item {
+  padding: 0.5rem 0.7rem;
+  font-size: 0.85rem;
+  color: var(--text-primary);
+  border-radius: 8px;
+}
+
+.mb-bar__menu .dropdown-item:hover,
+.mb-bar__menu .dropdown-item:focus {
+  background: var(--glass-bg-subtle);
+  color: var(--text-primary);
+}
+
+.mb-bar__menu .dropdown-item:disabled {
+  opacity: 0.5;
+}
+
+.mb-bar__status {
+  margin: 0;
+  padding: 0.55rem 1rem;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  border-top: 1px solid var(--glass-border-subtle);
+}
+
+/* The Add account / Add month forms open inside the card, under the bar. */
+.monthly-balances-toolbar-expand .monthly-balances-action-panel.collapse.show {
+  margin: 0;
+  padding: 0.75rem 1rem 1rem;
+  border-top: 1px solid var(--glass-border-subtle);
+}
+
+.monthly-balances-toolbar-expand .monthly-balances-action-panel .accordion-body {
+  padding: 0;
+  border: 0 !important;
+}

@@ -81,6 +81,7 @@
 .bi-newspaper::before { content: "\f4a3"; }
 .bi-pencil::before { content: "\f4cb"; }
 .bi-person-circle::before { content: "\f4d7"; }
+.bi-plus-lg::before { content: "\f64d"; }
 .bi-rocket-takeoff-fill::before { content: "\f844"; }
 .bi-search::before { content: "\f52a"; }
 .bi-send-fill::before { content: "\f6b9"; }
@@ -93,7 +94,6 @@
 .bi-sun-fill::before { content: "\f5a1"; }
 .bi-table::before { content: "\f5aa"; }
 .bi-tag-fill::before { content: "\f5af"; }
-.bi-three-dots::before { content: "\f5d4"; }
 .bi-trash::before { content: "\f5de"; }
 .bi-trash3::before { content: "\f78b"; }
 .bi-unlock::before { content: "\f600"; }

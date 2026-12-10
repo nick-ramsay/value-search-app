@@ -1933,39 +1933,78 @@ export default function MonthlyBalancesClient() {
             aria-label="Balance table tools"
           >
             <div className="monthly-balances-toolbar-inner">
-              <div
-                className={`monthly-balances-toolbar-quick d-flex align-items-center gap-2 ${balanceCellsLocked ? "mb-0" : "mb-3"}`}
-              >
+              <div className="mb-bar" role="toolbar" aria-label="Sheet tools">
                 <button
                   type="button"
-                  className={`btn btn-sm ${balanceCellsLocked ? "btn-danger" : "btn-success"} monthly-balances-lock-btn`}
+                  className={`mb-bar__item${balanceCellsLocked ? "" : " is-active"}`}
                   onClick={handleToggleBalanceCellsLocked}
-                  aria-pressed={balanceCellsLocked}
+                  aria-pressed={!balanceCellsLocked}
                   title={
                     balanceCellsLocked
-                      ? "Unlock balance cells for editing"
-                      : "Lock balance cells (read-only)"
+                      ? "Unlock the sheet to edit balances"
+                      : "Lock the sheet (read-only)"
                   }
                 >
                   <i
-                    className={`bi ${balanceCellsLocked ? "bi-lock-fill" : "bi-unlock"} me-1`}
+                    className={`bi ${balanceCellsLocked ? "bi-lock-fill" : "bi-unlock"} mb-bar__icon`}
                     aria-hidden
                   />
-                  {balanceCellsLocked ? "Locked" : "Unlocked"}
+                  <span>{balanceCellsLocked ? "Locked" : "Unlocked"}</span>
                 </button>
 
-                <div className="dropdown monthly-balances-data-dropdown">
+                <div className="dropdown mb-bar__dropdown">
                   <button
                     type="button"
-                    className="monthly-balances-data-more-btn"
+                    className="mb-bar__item"
                     data-bs-toggle="dropdown"
                     aria-expanded="false"
-                    aria-label="Data tools"
+                    disabled={balanceCellsLocked}
+                    title={
+                      balanceCellsLocked
+                        ? "Unlock the sheet to add accounts or months"
+                        : "Add an account or a month"
+                    }
+                  >
+                    <i className="bi bi-plus-lg mb-bar__icon" aria-hidden />
+                    <span>Add</span>
+                    <i className="bi bi-chevron-down mb-bar__chevron" aria-hidden />
+                  </button>
+                  <ul className="dropdown-menu mb-bar__menu">
+                    <li>
+                      <button
+                        type="button"
+                        className="dropdown-item d-flex align-items-center gap-2"
+                        onClick={() => setActionsPanel("account")}
+                      >
+                        <i className="bi bi-wallet2" aria-hidden />
+                        Account
+                      </button>
+                    </li>
+                    <li>
+                      <button
+                        type="button"
+                        className="dropdown-item d-flex align-items-center gap-2"
+                        onClick={() => setActionsPanel("month")}
+                      >
+                        <i className="bi bi-calendar-plus" aria-hidden />
+                        Month
+                      </button>
+                    </li>
+                  </ul>
+                </div>
+
+                <div className="dropdown mb-bar__dropdown">
+                  <button
+                    type="button"
+                    className="mb-bar__item"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false"
                     title="Export, upload, or manage columns"
                   >
-                    <i className="bi bi-three-dots" aria-hidden />
+                    <span>Data</span>
+                    <i className="bi bi-chevron-down mb-bar__chevron" aria-hidden />
                   </button>
-                  <ul className="dropdown-menu monthly-balances-data-dropdown-menu">
+                  <ul className="dropdown-menu dropdown-menu-end mb-bar__menu">
                     <li>
                       <button
                         type="button"
@@ -1973,10 +2012,7 @@ export default function MonthlyBalancesClient() {
                         disabled={loading || monthRows.length === 0}
                         onClick={handleExportMonthlyBalancesCsv}
                       >
-                        <i
-                          className="bi bi-file-earmark-arrow-down"
-                          aria-hidden
-                        />
+                        <i className="bi bi-file-earmark-arrow-down" aria-hidden />
                         Export CSV
                       </button>
                     </li>
@@ -1987,10 +2023,7 @@ export default function MonthlyBalancesClient() {
                         disabled={loading || accounts.length === 0}
                         onClick={handleExportAccountDetailsPdf}
                       >
-                        <i
-                          className="bi bi-file-earmark-pdf"
-                          aria-hidden
-                        />
+                        <i className="bi bi-file-earmark-pdf" aria-hidden />
                         Export Account Details
                       </button>
                     </li>
@@ -1999,10 +2032,7 @@ export default function MonthlyBalancesClient() {
                         href="/monthly-balances/upload"
                         className="dropdown-item d-flex align-items-center gap-2"
                       >
-                        <i
-                          className="bi bi-file-earmark-arrow-up"
-                          aria-hidden
-                        />
+                        <i className="bi bi-file-earmark-arrow-up" aria-hidden />
                         Upload from CSV
                       </Link>
                     </li>
@@ -2013,10 +2043,7 @@ export default function MonthlyBalancesClient() {
                           className="dropdown-item d-flex align-items-center gap-2"
                           onClick={() => openColumnsModal()}
                         >
-                          <i
-                            className="bi bi-layout-three-columns"
-                            aria-hidden
-                          />
+                          <i className="bi bi-layout-three-columns" aria-hidden />
                           Columns
                           {hiddenAccountColumnCount > 0 ? (
                             <span className="badge text-bg-secondary ms-auto">
@@ -2030,63 +2057,18 @@ export default function MonthlyBalancesClient() {
                 </div>
               </div>
 
-              {!balanceCellsLocked ? (
-                <div className="mb-3">
-                  <div
-                    className="monthly-balances-actions-bar"
-                    role="tablist"
-                    aria-label="Add account or month"
-                  >
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={actionsPanel === "account"}
-                      aria-controls="mb-panel-add-account"
-                      id="mb-tab-add-account"
-                      className={`monthly-balances-action-btn ${actionsPanel === "account" ? "monthly-balances-action-btn--active" : ""}`}
-                      onClick={() =>
-                        setActionsPanel((p) =>
-                          p === "account" ? null : "account",
-                        )
-                      }
-                    >
-                      <i
-                        className="bi bi-wallet2 monthly-balances-action-btn__icon"
-                        aria-hidden
-                      />
-                      <span className="monthly-balances-action-btn__label">
-                        Add new account
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={actionsPanel === "month"}
-                      aria-controls="mb-panel-add-month"
-                      id="mb-tab-add-month"
-                      className={`monthly-balances-action-btn ${actionsPanel === "month" ? "monthly-balances-action-btn--active" : ""}`}
-                      onClick={() =>
-                        setActionsPanel((p) => (p === "month" ? null : "month"))
-                      }
-                    >
-                      <i
-                        className="bi bi-calendar-plus monthly-balances-action-btn__icon"
-                        aria-hidden
-                      />
-                      <span className="monthly-balances-action-btn__label">
-                        Add new month
-                      </span>
-                    </button>
-                  </div>
-                </div>
-              ) : null}
+              <p className="mb-bar__status" role="status">
+                {balanceCellsLocked
+                  ? "Locked: balances are read-only. Unlock to edit figures or add accounts and months."
+                  : "Unlocked: click any figure to change it. Changes save as you type."}
+              </p>
 
               <div className="monthly-balances-toolbar-expand">
                 <div className="mb-0">
                   <div
                     id="mb-panel-add-account"
-                    role="tabpanel"
-                    aria-labelledby="mb-tab-add-account"
+                    role="region"
+                    aria-label="Add account"
                     className={`collapse monthly-balances-action-panel ${actionsPanel === "account" ? "show" : ""}`}
                   >
                     <div className="accordion-body rounded-3 border mb-0">
@@ -2287,8 +2269,8 @@ export default function MonthlyBalancesClient() {
 
                   <div
                     id="mb-panel-add-month"
-                    role="tabpanel"
-                    aria-labelledby="mb-tab-add-month"
+                    role="region"
+                    aria-label="Add month"
                     className={`collapse monthly-balances-action-panel ${actionsPanel === "month" ? "show" : ""}`}
                   >
                     <div className="accordion-body rounded-3 border mb-0">
