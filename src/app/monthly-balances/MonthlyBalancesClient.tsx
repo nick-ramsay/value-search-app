@@ -104,6 +104,18 @@ function formatSignedWhole(n: number): string {
   return `${rounded > 0 ? "+" : "\u2212"}${body}`;
 }
 
+const USD_WHOLE = new Intl.NumberFormat(undefined, {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
+});
+
+function formatSignedUsdWhole(n: number): string {
+  const rounded = Math.round(n);
+  if (rounded === 0) return USD_WHOLE.format(0);
+  return `${rounded > 0 ? "+" : "\u2212"}${USD_WHOLE.format(Math.abs(rounded))}`;
+}
+
 function signedToDisplayMagnitude(
   account: Account,
   signed: number | undefined,
@@ -1536,6 +1548,43 @@ export default function MonthlyBalancesClient() {
     return out;
   }, [monthRows, accounts, usdRates]);
 
+  /** Headline figures for the summary strip: latest net worth, its change, and assets / debts. */
+  const summaryStats = useMemo(() => {
+    const okPoints = netUsdBarChartPoints.filter(
+      (pt): pt is NetUsdBarPoint & { kind: "ok"; netUsd: number } =>
+        pt.kind === "ok",
+    );
+    const latest = okPoints[okPoints.length - 1];
+    if (!latest) return null;
+    const prev = okPoints[okPoints.length - 2] ?? null;
+    const d = parseMonthKey(latest.monthKey);
+    let yearAgo: (typeof okPoints)[number] | null = null;
+    if (d) {
+      const key = `${d.getFullYear() - 1}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+      yearAgo = okPoints.find((pt) => pt.monthKey === key) ?? null;
+    }
+    let assets = 0;
+    let debts = 0;
+    const row = monthRows.find((r) => r.monthKey === latest.monthKey);
+    for (const a of accounts) {
+      if (a.exemptFromNetWorth) continue;
+      const v = row?.balances?.[a.id];
+      if (typeof v !== "number" || !Number.isFinite(v)) continue;
+      const rate = usdRates[(a.currency ?? "USD").toUpperCase()];
+      if (!rate) continue;
+      if (a.kind === "Debt") debts += Math.abs(v) * rate;
+      else assets += v * rate;
+    }
+    return {
+      monthKey: latest.monthKey,
+      net: latest.netUsd,
+      monthChange: prev ? latest.netUsd - prev.netUsd : null,
+      yearChange: yearAgo ? latest.netUsd - yearAgo.netUsd : null,
+      assets,
+      debts,
+    };
+  }, [netUsdBarChartPoints, monthRows, accounts, usdRates]);
+
   const isDesktopTable = useMediaMinMd();
 
   const renderAccountBalanceEditor = (monthKey: string, a: Account) => {
@@ -1707,38 +1756,33 @@ export default function MonthlyBalancesClient() {
               >
                 Charts
               </h3>
-              <div
-                className="btn-group monthly-balances-view-toggle flex-wrap"
-                role="group"
-                aria-label="Monthly Sheet, Year Averages, or Projections"
-              >
-                <button
-                  type="button"
-                  className={`btn btn-sm btn-outline-secondary ${tableView === "sheet" ? "active" : ""}`}
-                  aria-pressed={tableView === "sheet"}
-                  onClick={() => setTableViewPersisted("sheet")}
-                >
-                  <i className="bi bi-table me-1" aria-hidden />
-                  Monthly Sheet
-                </button>
-                <button
-                  type="button"
-                  className={`btn btn-sm btn-outline-secondary ${tableView === "yearly" ? "active" : ""}`}
-                  aria-pressed={tableView === "yearly"}
-                  onClick={() => setTableViewPersisted("yearly")}
-                >
-                  <i className="bi bi-calendar3 me-1" aria-hidden />
-                  Year Averages
-                </button>
-                <button
-                  type="button"
-                  className={`btn btn-sm btn-outline-secondary ${tableView === "projections" ? "active" : ""}`}
-                  aria-pressed={tableView === "projections"}
-                  onClick={() => setTableViewPersisted("projections")}
-                >
-                  <i className="bi bi-graph-up-arrow me-1" aria-hidden />
-                  Projections
-                </button>
+              <div className="monthly-balances-toolbar mb-3">
+                <div className="monthly-balances-toolbar-inner">
+                  <div
+                    className="mb-bar mb-bar--tabs"
+                    role="group"
+                    aria-label="Monthly Sheet, Year Averages, or Projections"
+                  >
+                    {(
+                      [
+                        ["sheet", "Monthly Sheet", "bi-table"],
+                        ["yearly", "Year Averages", "bi-calendar3"],
+                        ["projections", "Projections", "bi-graph-up-arrow"],
+                      ] as const
+                    ).map(([key, label, icon]) => (
+                      <button
+                        key={key}
+                        type="button"
+                        className={`mb-bar__item${tableView === key ? " is-active" : ""}`}
+                        aria-pressed={tableView === key}
+                        onClick={() => setTableViewPersisted(key)}
+                      >
+                        <i className={`bi ${icon} mb-bar__icon`} aria-hidden />
+                        <span>{label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
 
             {tableView === "sheet" ? (
@@ -1767,24 +1811,61 @@ export default function MonthlyBalancesClient() {
                       className="monthly-balances-net-chart-section mb-3"
                       aria-labelledby="mb-net-usd-chart-heading"
                     >
-                      <div className="d-flex align-items-center justify-content-between gap-2 mb-2">
-                        <h2
-                          id="mb-net-usd-chart-heading"
-                          className="mb-0 monthly-balances-net-chart-section__title"
-                        >
-                          Net Worth (USD) by Month
-                        </h2>
-                        <button
-                          type="button"
-                          className="btn btn-link p-0 monthly-balances-account-info-btn"
-                          onClick={() => setShowMonthlyChartInfo((v) => !v)}
-                          aria-expanded={showMonthlyChartInfo}
-                          aria-controls="mb-net-usd-chart-caption"
-                          aria-label="About this chart"
-                          title="About this chart"
-                        >
-                          <i className="bi bi-info-circle" aria-hidden />
-                        </button>
+                      <div className="mb-summary">
+                        <div className="mb-summary__top">
+                          <h2
+                            id="mb-net-usd-chart-heading"
+                            className="mb-summary__label"
+                          >
+                            {summaryStats
+                              ? `Net worth, ${formatMonthLabelShort(summaryStats.monthKey)}`
+                              : "Net worth"}
+                          </h2>
+                          <button
+                            type="button"
+                            className="btn btn-link p-0 monthly-balances-account-info-btn mb-summary__info"
+                            onClick={() => setShowMonthlyChartInfo((v) => !v)}
+                            aria-expanded={showMonthlyChartInfo}
+                            aria-controls="mb-net-usd-chart-caption"
+                            aria-label="About this chart"
+                            title="About this chart"
+                          >
+                            <i className="bi bi-info-circle" aria-hidden />
+                          </button>
+                        </div>
+                        {summaryStats ? (
+                          <div className="mb-summary__row">
+                            <span className="mb-summary__value">
+                              {USD_WHOLE.format(summaryStats.net)}
+                            </span>
+                            <span className="mb-summary__chips">
+                              {(
+                                [
+                                  ["this month", summaryStats.monthChange],
+                                  ["this year", summaryStats.yearChange],
+                                ] as const
+                              ).map(([label, delta]) =>
+                                delta === null ? null : (
+                                  <span
+                                    key={label}
+                                    className={`mb-chip ${
+                                      Math.round(delta) === 0
+                                        ? ""
+                                        : delta > 0
+                                          ? "mb-chip--up"
+                                          : "mb-chip--down"
+                                    }`}
+                                  >
+                                    {formatSignedUsdWhole(delta)}{" "}
+                                    <span className="mb-chip__label">
+                                      {label}
+                                    </span>
+                                  </span>
+                                ),
+                              )}
+                            </span>
+                          </div>
+                        ) : null}
                       </div>
                       {showMonthlyChartInfo ? (
                         <p
@@ -1795,6 +1876,22 @@ export default function MonthlyBalancesClient() {
                         </p>
                       ) : null}
                       <MonthlyNetUsdBarChart points={netUsdBarChartPoints} />
+                      {summaryStats ? (
+                        <dl className="mb-facts">
+                          <div>
+                            <dt>Assets</dt>
+                            <dd>{USD_WHOLE.format(summaryStats.assets)}</dd>
+                          </div>
+                          <div>
+                            <dt>Debts</dt>
+                            <dd>{USD_WHOLE.format(summaryStats.debts)}</dd>
+                          </div>
+                          <div>
+                            <dt>Months tracked</dt>
+                            <dd>{monthRows.length}</dd>
+                          </div>
+                        </dl>
+                      ) : null}
                     </section>
                   ) : null}
                 </>

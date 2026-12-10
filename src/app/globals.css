@@ -9632,3 +9632,160 @@ article.stock-card .stock-card__label-pill-text::before {
   padding: 0;
   border: 0 !important;
 }
+
+/* ── Monthly Balances: summary strip, quieter chart, range chips ───────────────────────────────── */
+.mb-summary {
+  margin-bottom: 0.25rem;
+}
+
+.mb-summary__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.mb-summary__label {
+  margin: 0;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.mb-summary__info {
+  opacity: 0.7;
+}
+
+.mb-summary__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 1rem;
+  margin-top: 0.15rem;
+}
+
+.mb-summary__value {
+  font-family: var(--font-heading, var(--font-sans));
+  font-size: clamp(1.6rem, 4.5vw, 2.1rem);
+  font-weight: 600;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.mb-summary__chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.mb-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  background: var(--glass-bg-subtle);
+  border-radius: 999px;
+}
+
+.mb-chip--up {
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 12%, transparent);
+}
+
+.mb-chip--down {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+}
+
+.mb-chip__label {
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+.mb-range {
+  display: inline-flex;
+  gap: 0.2rem;
+}
+
+.mb-range__chip {
+  padding: 0.15rem 0.6rem;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+
+.mb-range__chip:hover {
+  color: var(--text-primary);
+  background: var(--glass-bg-subtle);
+}
+
+.mb-range__chip.is-active {
+  color: var(--accent-text);
+  background: var(--accent-glass);
+}
+
+.monthly-balances-net-chart-plot-bg {
+  display: none;
+}
+
+.monthly-balances-net-chart-area,
+[data-theme="light"] .monthly-balances-net-chart-area {
+  filter: none;
+}
+
+.monthly-balances-net-chart-hit {
+  fill: transparent;
+  stroke: none;
+}
+
+.monthly-balances-net-chart-halo {
+  stroke: none;
+  opacity: 0.2;
+}
+
+.mb-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  margin: 0.75rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--glass-border-subtle);
+}
+
+.mb-facts dt {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.mb-facts dd {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+@media (max-width: 575.98px) {
+  .mb-bar--tabs .mb-bar__icon {
+    display: none;
+  }
+
+  .mb-bar--tabs .mb-bar__item {
+    padding-left: 0.25rem;
+    padding-right: 0.25rem;
+    font-size: 0.8rem;
+  }
+}

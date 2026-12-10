@@ -19,6 +19,7 @@ function formatAxisUsd(n: number): string {
       compactDisplay: "short",
       style: "currency",
       currency: "USD",
+      currencyDisplay: "narrowSymbol",
       maximumFractionDigits: 1,
     }).format(n);
   } catch {
@@ -33,7 +34,7 @@ type YearlyNetUsdBarChartProps = {
 const MIN_SLOT_W = 56;
 const MIN_LABEL_SLOT_W = 34;
 const BASE_CHART_W = 720;
-const PAD_L = 52;
+const PAD_L = 56;
 const PAD_R = 12;
 const PAD_T = 10;
 const PAD_B = 50;
