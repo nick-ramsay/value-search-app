@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useIsClient } from "@/lib/local-time";
 import type { ValueRecord } from "@/lib/value-search";
 import { AI_RATING_OPTIONS } from "@/lib/ai-rating-display";
@@ -69,6 +69,8 @@ export default function PortfolioStatusTabs() {
   const [stocks, setStocks] = useState<ValueRecord[]>([]);
   const [counts, setCounts] = useState<Counts | null>(null);
   const [loading, setLoading] = useState(true);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filtersRef = useRef<HTMLDivElement>(null);
   const [targetReachedOnly, setTargetReachedOnly] = useState(false);
   const [ratingFilter, setRatingFilter] = useState<string[]>([]);
   const filtersActive = targetReachedOnly || ratingFilter.length > 0;
@@ -161,6 +163,23 @@ export default function PortfolioStatusTabs() {
     return undefined;
   }, [activeStatus]);
 
+  // Close the Filters panel on any click/tap outside it, or Escape.
+  useEffect(() => {
+    if (!filtersOpen) return undefined;
+    const onPointer = (e: Event) => {
+      if (!filtersRef.current?.contains(e.target as Node)) setFiltersOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setFiltersOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointer, true);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer, true);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [filtersOpen]);
+
   useEffect(() => {
     fetch("/api/user-stock-counts")
       .then((r) => (r.ok ? r.json() as Promise<Counts> : Promise.resolve(null)))
@@ -211,14 +230,14 @@ export default function PortfolioStatusTabs() {
           </button>
         ))}
       </div>
-      <div className="portfolio-filters dropdown">
+      <div className="portfolio-filters" ref={filtersRef}>
         <button
           type="button"
           id="portfolio-filters-toggle"
           className={`portfolio-filter-chip${filtersActive ? " is-active" : ""}`}
-          data-bs-toggle="dropdown"
-          data-bs-auto-close="outside"
-          aria-expanded="false"
+          onClick={() => setFiltersOpen((v) => !v)}
+          aria-expanded={filtersOpen}
+          aria-haspopup="true"
         >
           <i className="bi bi-sliders" aria-hidden />
           Filters
@@ -244,7 +263,7 @@ export default function PortfolioStatusTabs() {
           </button>
         ) : null}
         <div
-          className="dropdown-menu portfolio-filter-menu"
+          className={`dropdown-menu portfolio-filter-menu${filtersOpen ? " show" : ""}`}
           aria-labelledby="portfolio-filters-toggle"
         >
           <label className="portfolio-filter-option">
