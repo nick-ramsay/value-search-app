@@ -1312,7 +1312,7 @@ button.accordion-button.ai-accordion-button:focus-visible {
 
 .stock-card__price-row-inner {
   display: inline-grid;
-  grid-template-columns: auto auto auto minmax(0, auto);
+  grid-template-columns: auto auto auto auto minmax(0, auto);
   align-items: center;
   justify-content: start;
   max-width: 100%;
@@ -9930,4 +9930,29 @@ article.stock-card .stock-card__label-pill-text::before {
   color: var(--text-primary);
   background: var(--glass-bg-subtle);
   outline: none;
+}
+
+/* Day change next to the price: quiet coloured text, no pill (the pill look is the position gain) */
+.stock-card__day-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  margin-left: 0.55rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--text-secondary);
+}
+
+.stock-card__day-change .bi {
+  font-size: 0.6rem;
+}
+
+.stock-card__day-change--up {
+  color: var(--status-green-ink);
+}
+
+.stock-card__day-change--down {
+  color: var(--status-red-ink);
 }

@@ -499,6 +499,9 @@ async function getValues(
         if (snapshot.lastUpdated) {
           record.priceLastUpdated = snapshot.lastUpdated;
         }
+        if (snapshot.changePercent !== undefined) {
+          record.priceChangePercent = snapshot.changePercent;
+        }
       }
       // Industry/sector/country live in stock-quotes, not the assessment doc.
       // Prefer the assessment value when present, else fall back to the quote.

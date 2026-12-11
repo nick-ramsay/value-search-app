@@ -491,6 +491,23 @@ export default function StockResultCard({
             >
               {`$${item.price.toFixed(2)} USD`}
             </p>
+            {typeof item.priceChangePercent === "number" && Number.isFinite(item.priceChangePercent) ? (
+              <span
+                className={`stock-card__day-change stock-card__day-change--${
+                  item.priceChangePercent > 0 ? "up" : item.priceChangePercent < 0 ? "down" : "flat"
+                }`}
+                title="Change since the previous close"
+                aria-label={`${item.priceChangePercent >= 0 ? "Up" : "Down"} ${Math.abs(item.priceChangePercent).toFixed(2)} percent today`}
+              >
+                {item.priceChangePercent !== 0 ? (
+                  <i
+                    className={`bi ${item.priceChangePercent > 0 ? "bi-caret-up-fill" : "bi-caret-down-fill"}`}
+                    aria-hidden
+                  />
+                ) : null}
+                {Math.abs(item.priceChangePercent).toFixed(2)}%
+              </span>
+            ) : null}
             {item.priceLastUpdated ? (
               <>
                 <button

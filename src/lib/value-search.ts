@@ -13,6 +13,8 @@ export type ValueRecordMetrics = {
   price?: number;
   /** When the current stock price/quote was last updated (ISO string). */
   priceLastUpdated?: string;
+  /** Price change since the previous close, in percent (stock-quotes quote.changePercentage). */
+  priceChangePercent?: number;
   /** P/E ratio */
   peRatio?: number;
   /** Forward P/E ratio */
@@ -405,10 +407,20 @@ function readLastUpdatedFromQuoteDoc(
   return readQuoteLastUpdatedFromAny(doc);
 }
 
+/** Day change in percent from a stock-quotes document (quote.changePercentage). */
+function readChangePercentFromQuoteDoc(doc: Record<string, unknown>): number | undefined {
+  const quote = doc.quote ?? doc.quotes;
+  if (quote == null || typeof quote !== "object") return undefined;
+  const v = toNumber((quote as Record<string, unknown>).changePercentage);
+  return v !== undefined && Number.isFinite(v) ? v : undefined;
+}
+
 /** Fetch prices from stock-quotes (quote.price) for many symbols. Returns map of uppercase symbol -> price. */
 export type QuotePriceSnapshot = {
   price?: number;
   lastUpdated?: string;
+  /** Percent change since the previous close. */
+  changePercent?: number;
   industry?: string;
   sector?: string;
   country?: string;
@@ -467,6 +479,8 @@ export async function getPricesBySymbols(
         snapshot.price = num;
         const lastUpdated = readLastUpdatedFromQuoteDoc(d);
         if (lastUpdated) snapshot.lastUpdated = lastUpdated;
+        const changePercent = readChangePercentFromQuoteDoc(d);
+        if (changePercent !== undefined) snapshot.changePercent = changePercent;
       }
       if (industry) snapshot.industry = industry;
       if (sector) snapshot.sector = sector;
@@ -582,6 +596,7 @@ export async function getValueBySymbol(
     if (snapshot.price !== undefined) {
       record.price = snapshot.price;
       if (snapshot.lastUpdated) record.priceLastUpdated = snapshot.lastUpdated;
+      if (snapshot.changePercent !== undefined) record.priceChangePercent = snapshot.changePercent;
     }
     record.industry = record.industry ?? snapshot.industry;
     record.sector = record.sector ?? snapshot.sector;

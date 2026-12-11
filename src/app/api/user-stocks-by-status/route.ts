@@ -71,6 +71,9 @@ export async function GET(request: Request) {
           if (snapshot.lastUpdated) {
             record.priceLastUpdated = snapshot.lastUpdated;
           }
+          if (snapshot.changePercent !== undefined) {
+            record.priceChangePercent = snapshot.changePercent;
+          }
         }
         // Industry/sector/country live in stock-quotes, not the assessment doc.
         if (snapshot) {
