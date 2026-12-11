@@ -2016,7 +2016,7 @@ export default function MonthlyBalancesClient() {
               <div className="mb-bar" role="toolbar" aria-label="Sheet tools">
                 <button
                   type="button"
-                  className={`mb-bar__item${balanceCellsLocked ? "" : " is-active"}`}
+                  className={`mb-bar__item${balanceCellsLocked ? "" : " is-active mb-bar__item--unlocked"}`}
                   onClick={handleToggleBalanceCellsLocked}
                   aria-pressed={!balanceCellsLocked}
                   title={

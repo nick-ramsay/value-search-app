@@ -9968,3 +9968,29 @@ article.stock-card .stock-card__label-pill-text::before {
   font-weight: 500;
   opacity: 0.8;
 }
+
+/* Unlocked: the lock button gently pulses red as a reminder that edits are live */
+.mb-bar__item.mb-bar__item--unlocked,
+.mb-bar__item.mb-bar__item--unlocked:hover {
+  color: var(--danger);
+  animation: mb-unlocked-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes mb-unlocked-pulse {
+  0%,
+  100% {
+    background-color: transparent;
+    opacity: 1;
+  }
+  50% {
+    background-color: color-mix(in srgb, var(--danger) 12%, transparent);
+    opacity: 0.8;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mb-bar__item.mb-bar__item--unlocked {
+    animation: none;
+    background-color: color-mix(in srgb, var(--danger) 10%, transparent);
+  }
+}
