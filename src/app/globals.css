@@ -9793,6 +9793,8 @@ article.stock-card .stock-card__label-pill-text::before {
   position: relative;
   display: flex;
   justify-content: center;
+  align-items: center;
+  gap: 0.15rem;
   margin-bottom: 0.85rem;
 }
 
@@ -9905,4 +9907,27 @@ article.stock-card .stock-card__label-pill-text::before {
 
 .portfolio-filter-clear:hover {
   color: var(--text-primary);
+}
+
+.portfolio-filter-quick-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  font-size: 0.65rem;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.portfolio-filter-quick-clear:hover,
+.portfolio-filter-quick-clear:focus-visible {
+  color: var(--text-primary);
+  background: var(--glass-bg-subtle);
+  outline: none;
 }

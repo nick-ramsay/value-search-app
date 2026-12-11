@@ -229,6 +229,20 @@ export default function PortfolioStatusTabs() {
             </span>
           ) : null}
         </button>
+        {filtersActive ? (
+          <button
+            type="button"
+            className="portfolio-filter-quick-clear"
+            onClick={() => {
+              setTargetReachedOnly(false);
+              setRatingFilter([]);
+            }}
+            aria-label="Clear all filters"
+            title="Clear all filters"
+          >
+            <i className="bi bi-x-lg" aria-hidden />
+          </button>
+        ) : null}
         <div
           className="dropdown-menu portfolio-filter-menu"
           aria-labelledby="portfolio-filters-toggle"
