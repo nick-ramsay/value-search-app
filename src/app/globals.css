@@ -10030,3 +10030,47 @@ article.stock-card .stock-card__label-pill-text::before {
 .stock-card__trend-row .stock-card__ledger-label {
   margin-right: 0.5rem;
 }
+
+/* Trend flags as plain coloured text with a dot (no pill): the colour keeps the meaning. */
+article.stock-card .stock-card__trend-row .stock-card__price-flags {
+  gap: 0.15rem 0.9rem;
+}
+
+article.stock-card .stock-card__trend-row .stock-card__price-trend-pill {
+  height: auto;
+  min-height: 0;
+  padding: 0.1rem 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  gap: 0.4rem;
+  font-size: 0.8rem !important;
+  font-weight: 600 !important;
+}
+
+article.stock-card .stock-card__trend-row .stock-card__price-trend-pill::before {
+  content: "";
+  flex: none;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+article.stock-card .stock-card__trend-row .stock-card__price-trend-pill:hover .stock-card__price-trend-pill__label,
+article.stock-card .stock-card__trend-row .stock-card__price-trend-pill:focus-visible .stock-card__price-trend-pill__label {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+article.stock-card .stock-card__trend-row .stock-card__price-trend-pill:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px !important;
+}
+
+article.stock-card .stock-card__trend-row .stock-card__price-trend-pill__label {
+  font-size: inherit !important;
+  font-weight: inherit !important;
+}
