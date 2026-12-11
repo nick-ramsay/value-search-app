@@ -10018,3 +10018,15 @@ article.stock-card .stock-card__label-pill-text::before {
     background-color: color-mix(in srgb, var(--mb-unlocked-red) 14%, transparent);
   }
 }
+
+/* Trend ledger row: label column + flags, under Price / Bought */
+.stock-card__trend-row {
+  display: flex;
+  align-items: center;
+  margin-top: -0.4rem;
+  padding: 0 var(--stock-card-side-padding) 0.75rem;
+}
+
+.stock-card__trend-row .stock-card__ledger-label {
+  margin-right: 0.5rem;
+}

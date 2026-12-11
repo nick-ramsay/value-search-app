@@ -478,7 +478,7 @@ export default function StockResultCard({
       </div>
 
       {/* Current price – row below name/symbol (from stock-quotes, quote.price) */}
-      {(typeof item.price === "number" && !Number.isNaN(item.price)) || (item.priceTrend?.bottoming?.isBottoming || item.priceTrend?.toppingChop?.isToppingChop || item.priceTrend?.momentum?.isMomentum || item.priceTrend?.earlyMomentum?.isEarlyMomentum || item.priceTrend?.fallingKnife?.isFallingKnife) ? (
+      {typeof item.price === "number" && !Number.isNaN(item.price) ? (
         <div className="stock-card__price-row">
           {typeof item.price === "number" && !Number.isNaN(item.price) ? (
           <div className="stock-card__price-row-inner">
@@ -534,6 +534,26 @@ export default function StockResultCard({
             ) : null}
           </div>
           ) : null}
+        </div>
+      ) : null}
+
+      {/* Own/Hold position (purchase price, % since purchase) and buy/sell-target distance
+          are portaled here by CardUserActions; empty (and hidden) otherwise. */}
+      <div
+        className="stock-card__price-context-slot"
+        id={`stock-card-price-context-slot-${cardDomId}`}
+      />
+
+      {/* Price-trend flags: their own "Trend" ledger row under Price / Bought (only when a flag applies). */}
+      {item.priceTrend?.bottoming?.isBottoming ||
+      item.priceTrend?.toppingChop?.isToppingChop ||
+      item.priceTrend?.momentum?.isMomentum ||
+      item.priceTrend?.earlyMomentum?.isEarlyMomentum ||
+      item.priceTrend?.fallingKnife?.isFallingKnife ? (
+        <div className="stock-card__trend-row">
+          <span className="stock-card__ledger-label" aria-hidden>
+            Trend
+          </span>
           <div className="stock-card__price-flags">
           {item.priceTrend?.bottoming?.isBottoming ? (
             <button
@@ -598,13 +618,6 @@ export default function StockResultCard({
           </div>
         </div>
       ) : null}
-
-      {/* Own/Hold position (purchase price, % since purchase) and buy/sell-target distance
-          are portaled here by CardUserActions; empty (and hidden) otherwise. */}
-      <div
-        className="stock-card__price-context-slot"
-        id={`stock-card-price-context-slot-${cardDomId}`}
-      />
 
       {/* At-a-glance signals: AI rating, score, labels, buy/sell target (when logged in). Price-trend flags live in the price row. */}
       <div className="stock-card__signals">
