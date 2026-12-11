@@ -5112,7 +5112,8 @@ a:hover {
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
   border-radius: 20px;
-  overflow: hidden;
+  /* visible so the Filters panel is never clipped when the list is short */
+  overflow: visible;
   padding: 0.85rem 1rem 1rem;
   color: var(--text-primary);
 }
