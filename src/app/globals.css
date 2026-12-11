@@ -9546,12 +9546,14 @@ article.stock-card .stock-card__label-pill-text::before {
   transition: color var(--transition-fast), background var(--transition-fast);
 }
 
-.mb-bar > .mb-bar__item,
-.mb-bar > .mb-bar__dropdown:first-child .mb-bar__item {
+/* Only the outer ends are rounded, so hover fills match the card's corners and middle items stay square */
+.mb-bar > :first-child,
+.mb-bar > :first-child .mb-bar__item {
   border-radius: 15px 0 0 15px;
 }
 
-.mb-bar > .mb-bar__dropdown:last-child .mb-bar__item {
+.mb-bar > :last-child,
+.mb-bar > :last-child .mb-bar__item {
   border-radius: 0 15px 15px 0;
 }
 
@@ -9566,7 +9568,14 @@ article.stock-card .stock-card__label-pill-text::before {
 .mb-bar__item.is-active,
 .mb-bar__item.is-active:hover {
   color: var(--accent-text);
+}
+
+.mb-bar__item.is-active {
   background: transparent;
+}
+
+.mb-bar__item.is-active:hover {
+  background: var(--glass-bg-subtle);
 }
 
 .mb-bar__item:disabled {
