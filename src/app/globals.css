@@ -9956,3 +9956,15 @@ article.stock-card .stock-card__label-pill-text::before {
 .stock-card__day-change--down {
   color: var(--status-red-ink);
 }
+
+.monthly-balances-change-cell {
+  line-height: 1.15;
+}
+
+.monthly-balances-change-pct {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.68rem;
+  font-weight: 500;
+  opacity: 0.8;
+}

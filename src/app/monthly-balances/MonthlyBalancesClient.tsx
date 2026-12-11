@@ -94,6 +94,13 @@ function formatMonthLabelShort(monthKey: string): string {
   return d.toLocaleString(undefined, { month: "short", year: "numeric" });
 }
 
+/** Signed percent with one decimal, e.g. "+1.2%" / "\u22120.4%". */
+function formatSignedPercent(p: number): string {
+  const rounded = Math.round(p * 10) / 10;
+  if (rounded === 0) return "0.0%";
+  return `${rounded > 0 ? "+" : "\u2212"}${Math.abs(rounded).toFixed(1)}%`;
+}
+
 /** Whole-dollar signed change, e.g. "+12,908" / "−3,201". */
 function formatSignedWhole(n: number): string {
   const rounded = Math.round(n);
@@ -1524,7 +1531,7 @@ export default function MonthlyBalancesClient() {
 
   /** Net-worth change versus the previous recorded month (rows are newest first). */
   const netChangeByMonth = useMemo(() => {
-    const out = new Map<string, number | null>();
+    const out = new Map<string, { change: number; pct: number | null } | null>();
     const nets = monthRows.map((row) => {
       const s = netSummaryForMonth(
         row.monthKey,
@@ -1542,7 +1549,12 @@ export default function MonthlyBalancesClient() {
       const prev = nets[i + 1];
       out.set(
         row.monthKey,
-        cur !== null && prev !== undefined && prev !== null ? cur - prev : null,
+        cur !== null && prev !== undefined && prev !== null
+          ? {
+              change: cur - prev,
+              pct: Math.abs(prev) > 1e-9 ? ((cur - prev) / Math.abs(prev)) * 100 : null,
+            }
+          : null,
       );
     });
     return out;
@@ -2644,7 +2656,9 @@ export default function MonthlyBalancesClient() {
                             : "—";
                         const netClass =
                           summary.kind === "ok" ? "" : "text-secondary";
-                        const change = netChangeByMonth.get(row.monthKey) ?? null;
+                        const changeInfo = netChangeByMonth.get(row.monthKey) ?? null;
+                        const change = changeInfo?.change ?? null;
+                        const changePct = changeInfo?.pct ?? null;
                         const changeText =
                           change === null ? "—" : formatSignedWhole(change);
                         const changeClass =
@@ -2691,6 +2705,11 @@ export default function MonthlyBalancesClient() {
                                 className={`text-end monthly-balances-change-col monthly-balances-change-cell ${changeClass}`}
                               >
                                 {changeText}
+                                {changePct !== null && Math.round(change ?? 0) !== 0 ? (
+                                  <span className="monthly-balances-change-pct">
+                                    {formatSignedPercent(changePct)}
+                                  </span>
+                                ) : null}
                               </td>
                             ) : null}
                             {accounts.length > 0 ? (
