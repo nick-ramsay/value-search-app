@@ -9978,28 +9978,43 @@ article.stock-card .stock-card__label-pill-text::before {
   opacity: 0.8;
 }
 
-/* Unlocked: the lock button gently pulses red as a reminder that edits are live */
+/* Unlocked: the lock button gently pulses a vivid red as a reminder that edits are live */
+.mb-bar__item.mb-bar__item--unlocked {
+  --mb-unlocked-red: #e0182d;
+}
+
+:root[data-theme="dark"] .mb-bar__item.mb-bar__item--unlocked {
+  --mb-unlocked-red: #ff4560;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .mb-bar__item.mb-bar__item--unlocked {
+    --mb-unlocked-red: #ff4560;
+  }
+}
+
 .mb-bar__item.mb-bar__item--unlocked,
 .mb-bar__item.mb-bar__item--unlocked:hover {
-  color: var(--danger);
-  animation: mb-unlocked-pulse 2.4s ease-in-out infinite;
+  color: var(--mb-unlocked-red);
+  font-weight: 700;
+  animation: mb-unlocked-pulse 2s ease-in-out infinite;
 }
 
 @keyframes mb-unlocked-pulse {
   0%,
   100% {
-    background-color: transparent;
-    opacity: 1;
+    background-color: color-mix(in srgb, var(--mb-unlocked-red) 6%, transparent);
+    box-shadow: inset 0 0 0 0 transparent;
   }
   50% {
-    background-color: color-mix(in srgb, var(--danger) 12%, transparent);
-    opacity: 0.8;
+    background-color: color-mix(in srgb, var(--mb-unlocked-red) 22%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mb-unlocked-red) 45%, transparent);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .mb-bar__item.mb-bar__item--unlocked {
     animation: none;
-    background-color: color-mix(in srgb, var(--danger) 10%, transparent);
+    background-color: color-mix(in srgb, var(--mb-unlocked-red) 14%, transparent);
   }
 }
