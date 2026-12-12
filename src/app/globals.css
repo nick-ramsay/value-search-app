@@ -4155,73 +4155,6 @@ textarea.form-control:focus {
 }
 
 /* About page – back anchored left of centered page title */
-.about-page-header {
-  margin-bottom: 0.5rem;
-  padding-bottom: 0.65rem;
-}
-
-.about-page-header__row {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-}
-
-.about-page-header__back-cell {
-  display: flex;
-  justify-content: flex-start;
-  align-items: center;
-}
-
-.about-page-header__spacer {
-  min-width: 0;
-}
-
-.about-page-header__title {
-  width: auto;
-}
-
-.about-page-header__title .monthly-balances-page-heading-body {
-  padding-top: 0 !important;
-  padding-bottom: 0 !important;
-}
-
-.about-page-header__title .monthly-balances-page-heading-body :is(h1, h2) {
-  line-height: 1.2;
-}
-
-.about-page-header__back {
-  width: 36px;
-  height: 36px;
-  min-width: 36px;
-  padding: 0 !important;
-  border-radius: 999px !important;
-  background: var(--glass-bg-strong) !important;
-  border: 1px solid var(--glass-border) !important;
-  color: var(--text-primary) !important;
-  backdrop-filter: blur(var(--glass-blur));
-  box-shadow: var(--glass-shadow);
-}
-
-.about-page-header__back:hover,
-.about-page-header__back:focus {
-  background: var(--glass-bg) !important;
-  border-color: var(--glass-border-subtle) !important;
-  color: var(--text-primary) !important;
-}
-
-[data-theme="light"] .about-page-header__back {
-  background: rgba(41, 36, 42, 0.12) !important;
-  border-color: transparent !important;
-  box-shadow: none;
-}
-
-[data-theme="light"] .about-page-header__back:hover,
-[data-theme="light"] .about-page-header__back:focus {
-  background: rgba(41, 36, 42, 0.18) !important;
-  border-color: transparent !important;
-}
-
-/* About page card – consistent prose inside glass-card */
 .about-page-card-body {
   font-size: 0.9rem;
   line-height: 1.6;
@@ -5406,27 +5339,6 @@ a:hover {
   color: var(--text-secondary);
 }
 
-/* About page: disclaimer icon */
-/* Important disclaimer – distinct warning card */
-.about-page-section.about-page-section--disclaimer {
-  margin-top: 0.4rem;
-  padding: 1.25rem 1.35rem;
-  border: 1px solid var(--danger-soft);
-  border-radius: 16px;
-  background: var(--danger-glass);
-}
-
-.about-page-section-title--disclaimer {
-  color: var(--danger-clear);
-}
-
-.about-page-disclaimer-icon {
-  font-size: 1rem;
-  line-height: 1;
-  color: var(--danger-clear);
-  flex-shrink: 0;
-}
-
 /* Auth modal – same as score modal glass */
 .login-modal .modal-content {
   background: var(--glass-bg-strong);
@@ -5588,9 +5500,7 @@ a:hover {
   margin-bottom: 0.5rem;
 }
 
-.about-page-header .about-page__title {
-  margin-bottom: 0;
-}
+
 
 /* Sector assessments page */
 .sector-assessments-page {
@@ -8333,13 +8243,10 @@ button.accordion-button.ai-accordion-button:focus-visible,
 
 /* Dark-theme text contrast: these two were 4.0:1 against their tinted
    backgrounds (need 4.5:1). */
-[data-theme="dark"] .about-page-section-title--disclaimer { color: var(--status-red-ink); }
 [data-theme="dark"] .history-price-chart--down .history-price-chart__change { color: var(--status-red-ink); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .about-page-section-title--disclaimer { color: var(--status-red-ink); }
   :root:not([data-theme="light"]) .history-price-chart--down .history-price-chart__change { color: var(--status-red-ink); }
 }
-
 /* ---------------------------------------------------------------------------
    Quieter quote card: one coloured verdict (the rating) per card. The score, target and labels
    read as plain secondary text, and the sector/industry/country line has no icons.
@@ -10201,4 +10108,42 @@ article.stock-card .stock-card__trend-row .stock-card__price-trend-pill__label {
 
 .undervalued-screening .undervalued-criteria {
   margin-top: 0.4rem;
+}
+
+/* About: title card, the shared disclaimer link beneath it, then flat sections (no outer card). */
+.about-page .about-page__disclaimer {
+  margin-top: 0.1rem;
+  padding-bottom: 0.4rem;
+}
+
+.about-page .about-page-sections {
+  padding: 0 0.25rem;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.about-page .about-page-sections p {
+  margin-bottom: 0.75rem;
+  color: var(--text-primary);
+}
+
+.about-page .about-page-sections .about-page-lead {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+
+.about-page .about-page-sections .about-page-note {
+  color: var(--text-tertiary);
+}
+
+.about-page .about-page-sections .about-page-section:first-of-type {
+  padding-top: 0.75rem;
+}
+
+.about-page .about-page-sections .about-page-section:last-of-type {
+  border-bottom: 0;
+}
+
+.about-page .about-page-section p + .about-page-list {
+  margin-top: 0.6rem;
 }
