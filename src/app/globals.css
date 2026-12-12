@@ -5581,9 +5581,9 @@ a:hover {
   padding-bottom: 0.65rem;
 }
 
-.portfolio-page .portfolio-page__current-selection-heading {
-  margin-top: 0.5rem;
-  margin-bottom: 0.75rem;
+.portfolio-page .portfolio-page__clear-row {
+  margin-top: 0.25rem;
+  margin-bottom: 0.4rem;
 }
 
 .about-page .about-page__title {
@@ -8407,7 +8407,7 @@ article.stock-card .stock-card__label-pill-text::before {
 /* Portfolio: the disclaimer sits directly under the page title, above Current Selection. */
 .portfolio-page .portfolio-page__disclaimer {
   margin-top: 0.1rem;
-  padding-bottom: 0.45rem;
+  padding-bottom: 0.75rem;
 }
 
 /* ── Home page search tools: one quiet bar (Filters · Saved · Save) ─────────────────────────────── */

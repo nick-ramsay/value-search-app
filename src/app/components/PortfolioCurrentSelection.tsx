@@ -75,14 +75,12 @@ export default function PortfolioCurrentSelection({
       <p className="text-center small mb-0 portfolio-page__disclaimer">
         <DisclosureModal />
       </p>
-      <div className="position-relative portfolio-page__current-selection-heading">
-        <h3 className="glass-heading fs-6 fw-semibold mb-0 text-center px-4">
-          Current Selection
-        </h3>
-        {hasSymbol ? (
+      <h3 className="visually-hidden">Current Selection</h3>
+      {hasSymbol ? (
+        <div className="d-flex justify-content-end portfolio-page__clear-row">
           <button
             type="button"
-            className="btn theme-switcher-btn rounded-circle d-flex align-items-center justify-content-center p-0 position-absolute top-50 end-0 translate-middle-y"
+            className="btn theme-switcher-btn rounded-circle d-flex align-items-center justify-content-center p-0"
             style={{
               width: "1.5rem",
               height: "1.5rem",
@@ -94,8 +92,8 @@ export default function PortfolioCurrentSelection({
           >
             <i className="bi bi-x" style={{ fontSize: "0.75rem" }} aria-hidden />
           </button>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
       <div className="mb-4">
         {loading ? (
           <article className="stock-card stock-card--compact position-relative">
