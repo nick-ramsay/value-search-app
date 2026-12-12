@@ -1,0 +1,68 @@
+@AGENTS.md
+
+# value-search-app: UI guide and working rules
+
+A Next.js 16 (webpack) + React 19 app styled with Bootstrap 5.3 and a design-token layer in `src/app/globals.css`. This file is the written source of truth for how the UI should look and how to work on it. Update it in the same commit as any change that alters a rule below.
+
+## Look and feel
+
+- **Minimalist and calm.** Flat warm surfaces, hairline borders, almost no shadow, one violet accent. Prefer removing something to adding decoration.
+- **Avoid "AI-generated" tells:** no all-caps, letter-spaced labels, no emoji, no gradients on UI chrome, no accent bars on rounded cards. Use title case for headings and titles ("Important Disclaimer") and sentence case for labels and helper text.
+- **Colour carries meaning.** Green and red mean gain and loss (or good and bad). Do not use them for decoration. The accent marks the active or selected item. Trend tags are coloured text with a dot, not pills.
+- **Quiet over loud.** A secondary control (for example the Portfolio **Filters** button) is plain text with a chevron, not a pill, so it can't be mistaken for a status pill. Reserve pills for statuses (Avoid, Watch, Queued, Own, Hold) and verdicts (AI rating, score).
+
+## Tokens and theming
+
+- Read colours, borders, shadows and text from tokens; never hard-code a colour that only works in one theme. Main tokens: `--glass-bg`, `--glass-bg-strong`, `--glass-bg-subtle`, `--glass-border`, `--glass-border-subtle`, `--glass-shadow*`, `--accent`, `--accent-fg`, `--accent-glass`, `--accent-text`, `--text-primary|secondary|tertiary`, `--status-<hue>` and `--status-<hue>-ink`, `--success`, `--danger`, `--input-bg`, `--dropdown-bg`, `--transition-fast`.
+- The `--glass-*` names are legacy: the values are flat, opaque surfaces with no blur. Keep using the names.
+- Two themes, light and dark. Dark applies through `[data-theme="dark"]` and through `prefers-color-scheme` when no theme is chosen (`:root:not([data-theme="light"])`). A new colour needs both. Check every change in both.
+- Fonts: system sans for text, Space Grotesk (`--font-heading`) for page titles and the ticker, IBM Plex Mono (`--font-plex-mono`) for numbers and data. Use `font-variant-numeric: tabular-nums` where digits line up.
+
+## Page structure
+
+- Every page: `<main class="container pt-5 mt-4">` with the content in `col-lg-8` (about 616px on desktop), except the CSV upload page, which is wider.
+- Page title card first (`card glass-card monthly-balances-page-heading` with an `h1.h5`). On pages that show the disclaimer, put the shared `DisclosureModal` link directly under the title card, centred, and nothing taller than a line between them.
+- Do not reserve empty space for content that might appear. Empty states are one quiet line.
+
+## Patterns to reuse
+
+- **Toolbar / tabs:** equal-width segments in one card with hairline dividers (`.home-toolbar` on Home, `.mb-bar` on Monthly Balances). The active segment uses the accent colour. Hover fills must follow the control's real shape: only the first and last segment round their outer corners, and the active segment also gets a hover fill.
+- **Status tabs and pills:** Portfolio status pills (`.portfolio-tab-btn`), rating and score badges (`.badge`, `.stock-card__badge`).
+- **Quote card** (`StockResultCard`): header, then ledger rows that share one label column (`.stock-card__ledger-label`: Price, Bought, Trend), then the signals row, then actions. Price shows the day's percentage change as coloured text with a caret. Price-trend flags (Momentum, Early Momentum, Bottom, Topping, Falling Knife) live in the Trend row, only when one applies.
+- **Dropdown panels:** Home filters use Bootstrap dropdowns. The Portfolio Filters panel manages its own open state, closes on any outside click or Escape, and must stay unclipped by its container (`overflow: visible`). Bootstrap's outside-click handling failed there once a control inside the panel was toggled.
+- **Locks and warnings:** editing is locked by default on Monthly Balances. The Unlocked state pulses red (`.mb-bar__item--unlocked`) and respects `prefers-reduced-motion`. Destructive actions on Monthly Balances (deleting a month, archiving an account) confirm in a modal.
+- **Charts:** hand-rolled SVG, no grey plot box, soft gradient area, only the latest point drawn (every point keeps a hover target), always fitted to width, 1Y / 3Y / All range chips.
+
+## Phones (390px is the reference width)
+
+- Check every page at 390px and about 1100px. There must be no horizontal page scroll.
+- Below 576px the card that groups quote cards (Home results, Portfolio status tabs) drops its frame so quote cards use the full page width.
+- Wrap or scroll sideways rather than shrinking text below readable size. Sector chips are one scrolling row on phones.
+- Prefer one line over two: the Home pager reads "Page 2 · 6,739 results" in a single centred label.
+
+## Accessibility
+
+- Visible `:focus-visible` states on every control. Icon-only buttons need `aria-label`.
+- Animations respect `prefers-reduced-motion`.
+- Keep real headings for each section (use `visually-hidden` when the visible heading is removed).
+
+## Icons
+
+Icons are a generated Bootstrap Icons subset. After adding any `bi-*` class, run `python3 scripts/subset-icons.py`, and `python3 scripts/subset-icons.py --check` before committing.
+
+## Known gaps (do not copy these, fix them when touched)
+
+- The small uppercase ledger labels on quote cards (PRICE, BOUGHT, TREND) and some section headings (for example sector names on the Sector page) are all-caps. They predate the no-all-caps rule.
+- Several legacy class names say `monthly-balances-*` but are shared by every page title card.
+
+## Verifying UI changes
+
+- Run `npx tsc --noEmit` and `npx eslint src` before committing. There is no automated UI test suite, so verify in a browser (Playwright with Chrome) at 390px and 1100px, in light and dark.
+- For signed-in pages, seed a throwaway user (its own `userId`) through the real API, never touch real users' or stock data, and delete the throwaway data afterwards.
+- For any non-trivial visual change, show the user proposals with before and after screenshots and wait for approval before building.
+
+## Git and release
+
+- Never push without the user's explicit approval. Commit and merge into `main` locally first.
+- This repo has two remotes: push `origin` first, then `prod` (separate commands). `prod` deploys to production.
+- Do not open pull requests unless asked.

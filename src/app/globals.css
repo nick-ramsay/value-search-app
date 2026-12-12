@@ -1,6 +1,6 @@
 /* ============================================
    Design system — two themes: a standard LIGHT and a standard DARK.
-   Warm sand / charcoal surfaces, hairline borders and a single forest-green
+   Warm sand / charcoal surfaces, hairline borders and a single violet
    accent: a calm, flat look. No per-user background presets.
    The token names below (--glass-*, --accent, --text-*, --bg-*) are what
    every component reads; change a theme here and the whole app follows.
@@ -32,7 +32,7 @@
   --font-sans: ui-sans-serif, system-ui, sans-serif, 'Segoe UI', Roboto, sans-serif;
   --font-heading: var(--font-space-grotesk), var(--font-sans);
 
-  /* Accent — forest green. Color-coded labels (BUY/SELL badges, value score,
+  /* Accent — violet. Color-coded labels (BUY/SELL badges, value score,
      price-trend pills, speculative-risk flags) do NOT use this token — they're
      independently colored (.badge.bg-success/bg-danger/bg-warning etc.). */
 
