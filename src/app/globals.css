@@ -5578,13 +5578,10 @@ a:hover {
 }
 
 .portfolio-page .portfolio-page__title .monthly-balances-page-heading-body {
-  padding-bottom: 0.65rem;
+  padding-bottom: 0.4rem;
 }
 
-.portfolio-page .portfolio-page__clear-row {
-  margin-top: 0.25rem;
-  margin-bottom: 0.4rem;
-}
+
 
 .about-page .about-page__title {
   margin-top: 0;
@@ -8406,8 +8403,8 @@ article.stock-card .stock-card__label-pill-text::before {
 
 /* Portfolio: the disclaimer sits directly under the page title, above Current Selection. */
 .portfolio-page .portfolio-page__disclaimer {
-  margin-top: 0.1rem;
-  padding-bottom: 0.75rem;
+  margin-top: 0;
+  padding-bottom: 0.5rem;
 }
 
 /* ── Home page search tools: one quiet bar (Filters · Saved · Save) ─────────────────────────────── */
