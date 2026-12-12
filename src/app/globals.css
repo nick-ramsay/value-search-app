@@ -8404,12 +8404,10 @@ article.stock-card .stock-card__label-pill-text::before {
   display: none;
 }
 
-/* Portfolio: the disclaimer pill sits midway between the selection card above and the status
-   tabs below (the card's bottom margin is larger than the tabs' top margin, so the difference
-   is split: pulled up from the card, padded down toward the tabs). */
+/* Portfolio: the disclaimer sits directly under the page title, above Current Selection. */
 .portfolio-page .portfolio-page__disclaimer {
-  margin-top: -0.65rem;
-  padding-bottom: 0.65rem;
+  margin-top: 0.1rem;
+  padding-bottom: 0.45rem;
 }
 
 /* ── Home page search tools: one quiet bar (Filters · Saved · Save) ─────────────────────────────── */

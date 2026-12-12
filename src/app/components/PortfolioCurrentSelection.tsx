@@ -72,6 +72,9 @@ export default function PortfolioCurrentSelection({
 
   return (
     <>
+      <p className="text-center small mb-0 portfolio-page__disclaimer">
+        <DisclosureModal />
+      </p>
       <div className="position-relative portfolio-page__current-selection-heading">
         <h3 className="glass-heading fs-6 fw-semibold mb-0 text-center px-4">
           Current Selection
@@ -149,9 +152,6 @@ export default function PortfolioCurrentSelection({
           </article>
         )}
       </div>
-      <p className="text-center small mb-0 portfolio-page__disclaimer">
-        <DisclosureModal />
-      </p>
     </>
   );
 }
