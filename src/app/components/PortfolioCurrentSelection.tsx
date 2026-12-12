@@ -94,7 +94,7 @@ export default function PortfolioCurrentSelection({
           </button>
         ) : null}
       </div>
-      <div className="mb-4">
+      <div className={stock || loading ? "mb-4" : "mb-3"}>
         {loading ? (
           <article className="stock-card stock-card--compact position-relative">
             <header className="stock-card__head">
@@ -122,32 +122,13 @@ export default function PortfolioCurrentSelection({
         ) : stock ? (
           <StockResultCard item={stock} compact />
         ) : (
-          <article className="stock-card stock-card--compact position-relative">
-            <header className="stock-card__head">
-              <span style={{ fontSize: "0.95rem", visibility: "hidden" }} aria-hidden="true">
-                {/* Keeps head same height as when title is present */}
-                Placeholder
-              </span>
-            </header>
-            <div
-              className="position-absolute start-0 end-0 d-flex align-items-center justify-content-center px-3"
-              style={{ top: "50%", transform: "translateY(-50%)" }}
-            >
-              <p className="text-muted mb-0 text-center px-3" style={{ fontSize: "0.95rem" }}>
-                {hasSymbol
-                  ? "No results found for that symbol."
-                  : "Search for a stock above to view its card here."}
-              </p>
-            </div>
-            <div className="stock-card__signals invisible" aria-hidden="true">
-              <span className="stock-card__badge">AI: Neutral</span>
-              <span className="stock-card__badge">0%</span>
-            </div>
-            <div className="stock-card__actions invisible" aria-hidden="true">
-              <span className="stock-card__action stock-card__action--secondary">View trends</span>
-              <span className="stock-card__action stock-card__action--secondary">AI Assessment</span>
-            </div>
-          </article>
+          <div className="portfolio-selection-empty">
+            <p className="mb-0">
+              {hasSymbol
+                ? "No results found for that symbol."
+                : "Search for a stock above to view its card here."}
+            </p>
+          </div>
         )}
       </div>
     </>

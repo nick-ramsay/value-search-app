@@ -803,7 +803,7 @@ async function ResultsCard({
         isFiltered={isFiltered}
         clearAllSymbolsHref={buildHref({ symbols: [] })}
       />
-      <section className="card glass-card mb-4 pt-3">
+      <section className="card glass-card home-results-card mb-4 pt-2">
         <div className="card-body pt-0">
           <ScoreExplanationModal />
           <PaginationWithLoader
@@ -824,6 +824,7 @@ async function ResultsCard({
             minPrice={minPrice}
             minScore={minScore}
             resultsCount={<ResultsCount totalCount={totalCount} />}
+            totalCount={totalCount}
           >
             {values.length === 0 ? (
               <p className="text-muted text-center mb-0">

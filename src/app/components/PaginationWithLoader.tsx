@@ -23,8 +23,10 @@ type PaginationWithLoaderProps = {
   fallingKnifeEnabled: boolean;
   minPrice?: number;
   minScore?: number;
-  /** "N results", shown directly under the page-number row. */
+  /** "N results" on its own line; used when there is no page-number row (filtered results). */
   resultsCount?: React.ReactNode;
+  /** Total result count, shown inside the page label ("Page 2 · 6,739 results"). */
+  totalCount?: number;
   children: React.ReactNode;
 };
 
@@ -83,6 +85,7 @@ export default function PaginationWithLoader({
   minPrice,
   minScore,
   resultsCount,
+  totalCount,
   children,
 }: PaginationWithLoaderProps) {
   const router = useRouter();
@@ -113,7 +116,7 @@ export default function PaginationWithLoader({
     });
   };
 
-  const navContent = (
+  const renderNav = (showCount: boolean) => (
     <>
       {currentPage > 1 ? (
         <button
@@ -130,6 +133,12 @@ export default function PaginationWithLoader({
       )}
       <span className="pagination-page-label align-self-center">
         Page {currentPage}
+        {showCount && typeof totalCount === "number" ? (
+          <span className="pagination-page-label__count">
+            {" "}
+            · {totalCount.toLocaleString()} {totalCount === 1 ? "result" : "results"}
+          </span>
+        ) : null}
       </span>
       {hasMore ? (
         <button
@@ -155,10 +164,10 @@ export default function PaginationWithLoader({
           className="d-flex align-items-center justify-content-between mb-3"
           style={{ pointerEvents: isPending ? "none" : undefined, opacity: isPending ? 0.7 : 1 }}
         >
-          {navContent}
+          {renderNav(true)}
         </nav>
       ) : null}
-      {resultsCount}
+      {isFiltered || typeof totalCount !== "number" ? resultsCount : null}
       {isPending ? (
         <div className="d-flex flex-column gap-2" role="status" aria-live="polite" aria-busy="true">
           <span className="visually-hidden">Loading results…</span>
@@ -175,7 +184,7 @@ export default function PaginationWithLoader({
           className="d-flex align-items-center justify-content-between mt-3"
           style={{ pointerEvents: isPending ? "none" : undefined, opacity: isPending ? 0.7 : 1 }}
         >
-          {navContent}
+          {renderNav(false)}
         </nav>
       ) : null}
     </div>
