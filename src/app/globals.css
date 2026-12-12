@@ -10158,3 +10158,47 @@ article.stock-card .stock-card__trend-row .stock-card__price-trend-pill__label {
     font-size: 0.95rem;
   }
 }
+
+/* Undervalued Picks: the screening criteria sit behind one quiet line until opened. */
+.undervalued-screening {
+  margin-top: 0.25rem;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.undervalued-screening > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.undervalued-screening > summary::-webkit-details-marker {
+  display: none;
+}
+
+.undervalued-screening > summary::after {
+  content: "";
+  width: 0.4rem;
+  height: 0.4rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translateY(-0.1rem);
+  transition: transform var(--transition-fast);
+}
+
+.undervalued-screening[open] > summary::after {
+  transform: rotate(225deg);
+}
+
+.undervalued-screening > summary:hover,
+.undervalued-screening > summary:focus-visible {
+  color: var(--text-primary);
+  outline: none;
+}
+
+.undervalued-screening .undervalued-criteria {
+  margin-top: 0.4rem;
+}

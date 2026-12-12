@@ -214,17 +214,20 @@ export default async function UndervaluedPicksPage() {
                     )}
                     Last updated <LocalTime value={report.lastUpdated} variant="date" fallback="Unknown" />
                   </p>
-                  <p className="undervalued-criteria">
-                    <span className="undervalued-criteria__item">
-                      <i className="bi bi-globe2" aria-hidden /> Developed markets preferred
-                    </span>
-                    <span className="undervalued-criteria__item">
-                      <i className="bi bi-graph-up" aria-hidden /> Penny &amp; micro-caps screened out
-                    </span>
-                    <span className="undervalued-criteria__item">
-                      <i className="bi bi-shield-check" aria-hidden /> Value traps screened out
-                    </span>
-                  </p>
+                  <details className="undervalued-screening">
+                    <summary>How picks are screened</summary>
+                    <p className="undervalued-criteria">
+                      <span className="undervalued-criteria__item">
+                        <i className="bi bi-globe2" aria-hidden /> Developed markets preferred
+                      </span>
+                      <span className="undervalued-criteria__item">
+                        <i className="bi bi-graph-up" aria-hidden /> Penny &amp; micro-caps screened out
+                      </span>
+                      <span className="undervalued-criteria__item">
+                        <i className="bi bi-shield-check" aria-hidden /> Value traps screened out
+                      </span>
+                    </p>
+                  </details>
                 </section>
 
                 <div className="economy-assessment-section-list">
