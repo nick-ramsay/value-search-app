@@ -7,6 +7,9 @@ import { createPortal } from "react-dom";
 type ResearchQueryStatus = "pending" | "processing" | "complete" | "error";
 type DangerAction = "stop" | "delete";
 
+/** How far (px) the header row slides to reveal the swipe-to-delete button. */
+const SWIPE_REVEAL = 56;
+
 type ResearchQueryView = {
   id: string;
   prompt: string;
@@ -243,6 +246,22 @@ function ResearchQueryCard({
   const collapseId = `research-result-${q.id}`;
   const [expanded, setExpanded] = useState(false);
 
+  // Swipe the header row left (touch only) to reveal a delete button.
+  const [swipeOpen, setSwipeOpen] = useState(false);
+  const [swipeX, setSwipeX] = useState<number | null>(null);
+  const swipeRef = useRef<HTMLDivElement>(null);
+  const swipeStart = useRef<{ x: number; y: number; base: number; locked: boolean } | null>(null);
+  const swipeMoved = useRef(false);
+
+  useEffect(() => {
+    if (!swipeOpen) return undefined;
+    const onPointerDown = (e: PointerEvent) => {
+      if (!swipeRef.current?.contains(e.target as Node)) setSwipeOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown, true);
+    return () => document.removeEventListener("pointerdown", onPointerDown, true);
+  }, [swipeOpen]);
+
   useEffect(() => {
     const el = document.getElementById(collapseId);
     if (!el) return;
@@ -262,6 +281,39 @@ function ResearchQueryCard({
 
   const hasResult = q.status === "complete" && Boolean(q.result);
   const inProgress = q.status === "pending" || q.status === "processing";
+
+  const onSwipeDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "touch" || inProgress) return;
+    swipeStart.current = { x: e.clientX, y: e.clientY, base: swipeOpen ? -SWIPE_REVEAL : 0, locked: false };
+    swipeMoved.current = false;
+  };
+  const onSwipeMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const s = swipeStart.current;
+    if (!s) return;
+    const dx = e.clientX - s.x;
+    const dy = e.clientY - s.y;
+    if (!s.locked) {
+      if (Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx)) {
+        swipeStart.current = null; // vertical scroll, not a swipe
+        return;
+      }
+      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+        s.locked = true;
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } else {
+        return;
+      }
+    }
+    swipeMoved.current = true;
+    setSwipeX(Math.max(-SWIPE_REVEAL, Math.min(0, s.base + dx)));
+  };
+  const onSwipeEnd = () => {
+    const s = swipeStart.current;
+    swipeStart.current = null;
+    if (!s || !s.locked) return;
+    setSwipeOpen((swipeX ?? s.base) < -SWIPE_REVEAL / 2);
+    setSwipeX(null);
+  };
   // The thread can only take a follow-up once its latest turn (the root
   // itself, or the last follow-up if any) has actually finished.
   const latestTurn = q.followups.length > 0 ? q.followups[q.followups.length - 1] : q;
@@ -286,7 +338,40 @@ function ResearchQueryCard({
   return (
     <article className="research-query-card card glass-card">
       <div className="card-body">
-        <div className="research-query-card__head">
+        <div className="research-query-card__swipe" ref={swipeRef}>
+          {!inProgress ? (
+            <button
+              type="button"
+              className="research-query-card__swipe-delete"
+              data-bs-toggle="modal"
+              data-bs-target={`#${DANGER_MODAL_ID}`}
+              onClick={() => {
+                onRequestDangerAction(q.id, q.prompt, "delete");
+                setSwipeOpen(false);
+              }}
+              tabIndex={swipeOpen ? 0 : -1}
+              aria-hidden={!swipeOpen}
+              aria-label="Delete this research query"
+              title="Delete this research query"
+            >
+              <i className="bi bi-trash3" aria-hidden />
+            </button>
+          ) : null}
+        <div
+          className={`research-query-card__head${swipeX !== null ? " is-dragging" : ""}`}
+          style={{ transform: `translateX(${swipeX ?? (swipeOpen ? -SWIPE_REVEAL : 0)}px)` }}
+          onPointerDown={onSwipeDown}
+          onPointerMove={onSwipeMove}
+          onPointerUp={onSwipeEnd}
+          onPointerCancel={onSwipeEnd}
+          onClickCapture={(e) => {
+            if (swipeMoved.current) {
+              e.preventDefault();
+              e.stopPropagation();
+              swipeMoved.current = false;
+            }
+          }}
+        >
           <p className="research-query-card__prompt mb-0">{q.prompt}</p>
           <div className="research-query-card__meta">
             <StatusPill status={q.status} />
@@ -339,6 +424,7 @@ function ResearchQueryCard({
               </button>
             ) : null}
           </div>
+        </div>
         </div>
 
         {q.status === "error" ? (
