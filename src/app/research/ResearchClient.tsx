@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
 type ResearchQueryStatus = "pending" | "processing" | "complete" | "error";
 type DangerAction = "stop" | "delete";
 
-/** How far (px) the header row slides to reveal the swipe-to-delete button. */
+/** Width (px) the header row gives up on the right to reveal the swipe-to-delete button (the text wraps to fit). */
 const SWIPE_REVEAL = 56;
 
 type ResearchQueryView = {
@@ -342,7 +342,7 @@ function ResearchQueryCard({
           {!inProgress ? (
             <button
               type="button"
-              className="research-query-card__swipe-delete"
+              className={`research-query-card__swipe-delete${swipeOpen ? " is-open" : ""}`}
               data-bs-toggle="modal"
               data-bs-target={`#${DANGER_MODAL_ID}`}
               onClick={() => {
@@ -359,7 +359,7 @@ function ResearchQueryCard({
           ) : null}
         <div
           className={`research-query-card__head${swipeX !== null ? " is-dragging" : ""}`}
-          style={{ transform: `translateX(${swipeX ?? (swipeOpen ? -SWIPE_REVEAL : 0)}px)` }}
+          style={{ marginRight: `${-(swipeX ?? (swipeOpen ? -SWIPE_REVEAL : 0))}px` }}
           onPointerDown={onSwipeDown}
           onPointerMove={onSwipeMove}
           onPointerUp={onSwipeEnd}

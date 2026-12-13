@@ -10158,7 +10158,7 @@ article.stock-card .stock-card__trend-row .stock-card__price-trend-pill__label {
   z-index: 1;
   background: var(--glass-bg);
   touch-action: pan-y;
-  transition: transform var(--transition-fast);
+  transition: margin-right var(--transition-fast);
 }
 
 .research-query-card__swipe .research-query-card__head.is-dragging {
@@ -10189,8 +10189,41 @@ article.stock-card .stock-card__trend-row .stock-card__price-trend-pill__label {
   outline-offset: 2px;
 }
 
+/* While open, the button pulses a vivid red so it reads as the action to take. */
+.research-query-card__swipe-delete.is-open {
+  color: #e0182d;
+  animation: research-delete-pulse 1.8s ease-in-out infinite;
+}
+
+:root[data-theme="dark"] .research-query-card__swipe-delete.is-open {
+  color: #ff4560;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .research-query-card__swipe-delete.is-open {
+    color: #ff4560;
+  }
+}
+
+@keyframes research-delete-pulse {
+  0%,
+  100% {
+    background-color: color-mix(in srgb, currentColor 8%, transparent);
+    box-shadow: inset 0 0 0 0 transparent;
+  }
+  50% {
+    background-color: color-mix(in srgb, currentColor 24%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .research-query-card__swipe .research-query-card__head {
     transition: none;
+  }
+
+  .research-query-card__swipe-delete.is-open {
+    animation: none;
+    background-color: color-mix(in srgb, currentColor 14%, transparent);
   }
 }
