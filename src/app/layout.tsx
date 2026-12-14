@@ -50,8 +50,16 @@ export default async function RootLayout({
 }>) {
   const session = await getServerSession(authOptions);
   return (
-    <html lang="en" className={spaceGrotesk.variable} suppressHydrationWarning>
-      <body className={plexMono.variable}>
+    // The font variables are set inline from each font's own family string instead of through the
+    // generated `.variable` class. That class name is a hash computed separately for the server
+    // render and the CSS bundle; when the two disagreed in a deployed build, --font-space-grotesk
+    // was never defined and every heading silently fell back to the system font.
+    <html
+      lang="en"
+      style={{ "--font-space-grotesk": spaceGrotesk.style.fontFamily } as React.CSSProperties}
+      suppressHydrationWarning
+    >
+      <body style={{ "--font-plex-mono": plexMono.style.fontFamily } as React.CSSProperties}>
         <DatadogRum />
         <ThemeInitScript />
         <SessionProvider session={session}>
