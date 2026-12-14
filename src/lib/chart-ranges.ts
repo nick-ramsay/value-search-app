@@ -1,7 +1,7 @@
-/** Pure helpers for the price chart's time-range selector (1W … Max) and its
+/** Pure helpers for the price chart's time-range selector (1W … Max, with 1Y and 2Y) and its
  * "nice" axis ticks. Kept free of React/DOM so the logic is easy to test. */
 
-export type ChartRange = "1W" | "1M" | "3M" | "6M" | "1Y" | "MAX";
+export type ChartRange = "1W" | "1M" | "3M" | "6M" | "1Y" | "2Y" | "MAX";
 
 export const CHART_RANGES: { key: ChartRange; label: string; title: string }[] = [
   { key: "1W", label: "1W", title: "Past week" },
@@ -9,6 +9,7 @@ export const CHART_RANGES: { key: ChartRange; label: string; title: string }[] =
   { key: "3M", label: "3M", title: "Past 3 months" },
   { key: "6M", label: "6M", title: "Past 6 months" },
   { key: "1Y", label: "1Y", title: "Past year" },
+  { key: "2Y", label: "2Y", title: "Past 2 years" },
   { key: "MAX", label: "Max", title: "All available history" },
 ];
 
@@ -38,6 +39,9 @@ export function rangeCutoffMs(latestDateIso: string, range: ChartRange): number 
       break;
     case "1Y":
       d.setUTCFullYear(d.getUTCFullYear() - 1);
+      break;
+    case "2Y":
+      d.setUTCFullYear(d.getUTCFullYear() - 2);
       break;
   }
   return d.getTime();
