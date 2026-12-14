@@ -8,6 +8,7 @@ import { useContainerWidth } from "@/app/monthly-balances/useContainerWidth";
 import {
   CHART_RANGES,
   defaultChartRange,
+  visibleChartRanges,
   formatCompactVolume,
   formatPriceTick,
   isChartRange,
@@ -1104,7 +1105,7 @@ function PriceHistoryChart({
           </span>
         </div>
         <div className="history-price-chart__ranges" role="group" aria-label="Chart time range">
-          {CHART_RANGES.map((r) => (
+          {visibleChartRanges(data).map((r) => (
             <button
               key={r.key}
               type="button"
