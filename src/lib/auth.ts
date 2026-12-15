@@ -5,16 +5,21 @@ import { connectDB } from "@/lib/mongoose-connect";
 import User from "@/models/User";
 import { GoogleSignInError, resolveGoogleUser, type GoogleProfileInput } from "@/lib/google-auth";
 
-// Google sign-in is switched on by setting both variables; without them the app is
-// email-and-password only and the Google buttons stay hidden.
+// Google sign-in is optional and off unless configured, so nothing changes without it (and the Google
+// buttons stay hidden). Two ways to switch it on:
+//  - GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET: a dedicated OAuth client, or
+//  - GOOGLE_SIGNIN_ENABLED=true: reuse the Gmail OAuth client already used for sending email
+//    (GMAIL_CLIENT_ID / GMAIL_CLIENT_SECRET). The explicit switch means having the mail variables
+//    set never turns sign-in on by accident.
+const googleClientId =
+  process.env.GOOGLE_CLIENT_ID ||
+  (process.env.GOOGLE_SIGNIN_ENABLED === "true" ? process.env.GMAIL_CLIENT_ID : undefined);
+const googleClientSecret =
+  process.env.GOOGLE_CLIENT_SECRET ||
+  (process.env.GOOGLE_SIGNIN_ENABLED === "true" ? process.env.GMAIL_CLIENT_SECRET : undefined);
 const googleProviders =
-  process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
-    ? [
-        GoogleProvider({
-          clientId: process.env.GOOGLE_CLIENT_ID,
-          clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-        }),
-      ]
+  googleClientId && googleClientSecret
+    ? [GoogleProvider({ clientId: googleClientId, clientSecret: googleClientSecret })]
     : [];
 
 export const authOptions: NextAuthOptions = {

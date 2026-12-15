@@ -61,12 +61,13 @@ The app's default collection names match what `value-search-pyworker` writes, bu
 | `GMAIL_CLIENT_ID` / `GMAIL_CLIENT_SECRET` / `GMAIL_REFRESH_TOKEN` | Alternative Gmail OAuth send path, if used instead of plain SMTP |
 | `NEXTAUTH_URL` | The public address of the site, for example `https://www.valuesearch.app`. NextAuth builds the Google callback address from it, so it must match the domain people actually use |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Optional. Setting both turns on Google sign-in and sign-up; leave them unset and the Google buttons stay hidden |
+| `GOOGLE_SIGNIN_ENABLED` | Optional. Set to `true` to turn on Google sign-in using the existing `GMAIL_CLIENT_ID` / `GMAIL_CLIENT_SECRET` instead of a dedicated client |
 | `CRON_SECRET` | Shared secret for `/api/revalidate/*` cron-triggered cache revalidation |
 
 ### Google sign-in (optional)
 
-1. In the Google Cloud Console, create an OAuth client (type **Web application**) and add the authorised redirect URI `<NEXTAUTH_URL>/api/auth/callback/google` (and `http://localhost:3000/api/auth/callback/google` for local development).
-2. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, and make sure `NEXTAUTH_URL` is the real site address.
+1. Use a Google OAuth client of type **Web application**: either the one already used for sending email (the Gmail OAuth client) or a new one. Add the authorised redirect URI `<NEXTAUTH_URL>/api/auth/callback/google` (and `http://localhost:3000/api/auth/callback/google` for local development).
+2. Either set `GOOGLE_SIGNIN_ENABLED=true` (reuses `GMAIL_CLIENT_ID` / `GMAIL_CLIENT_SECRET`) or set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, and make sure `NEXTAUTH_URL` is the real site address.
 3. How it behaves: "Continue with Google" signs in or signs up in one step. Only a Google-verified email is accepted. A first-time email creates a standard (never admin) account with no password; an existing account with the same email is linked to the Google identity and keeps its data and role. Google-only users can still set a password with **Reset password**. Accounts marked `disabled: true` are refused.
 
 ### Datadog RUM (optional, client-side)
