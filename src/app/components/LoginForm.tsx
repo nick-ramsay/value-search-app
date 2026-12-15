@@ -33,8 +33,8 @@ export default function LoginForm({
       if (result?.error) {
         if (result.error === "CredentialsSignin") {
           setError("Invalid email or password.");
-        } else if (result.error === "AccountNotApproved") {
-          setError("Your account is not yet approved. Please contact support.");
+        } else if (result.error === "AccountDisabled") {
+          setError("This account has been disabled.");
         } else {
           setError(result.error);
         }

@@ -9,6 +9,8 @@ export interface IUser extends mongoose.Document {
   firstname: string;
   lastname: string;
   approved: boolean;
+  /** Kill switch: set to true in the database to stop an account from signing in. */
+  disabled?: boolean;
   role: UserRole;
   comparePassword(candidatePassword: string): Promise<boolean>;
 }
@@ -38,6 +40,10 @@ const UserSchema = new mongoose.Schema<IUser>(
       trim: true,
     },
     approved: {
+      type: Boolean,
+      default: true,
+    },
+    disabled: {
       type: Boolean,
       default: false,
     },

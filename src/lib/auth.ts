@@ -18,8 +18,9 @@ export const authOptions: NextAuthOptions = {
           email: credentials.email.toLowerCase().trim(),
         });
         if (!user) return null;
-        if (user.approved !== true) {
-          throw new Error("AccountNotApproved");
+        // Sign-up is open and needs no approval; an account can still be switched off.
+        if (user.disabled === true) {
+          throw new Error("AccountDisabled");
         }
         const match = await user.comparePassword(credentials.password);
         if (!match) return null;

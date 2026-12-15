@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { signIn } from "next-auth/react";
 import Link from "next/link";
 
 const STORAGE_KEY = "valuesearch_create_account_email";
@@ -15,7 +15,6 @@ export default function CreateAccountPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const router = useRouter();
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -67,7 +66,14 @@ export default function CreateAccountPage() {
       if (typeof window !== "undefined") {
         localStorage.removeItem(STORAGE_KEY);
       }
-      router.push("/login");
+      // New accounts need no approval: sign straight in and land on the home page.
+      const signedIn = await signIn("credentials", {
+        email: email.trim().toLowerCase(),
+        password,
+        redirect: false,
+      });
+      window.location.assign(signedIn?.error ? "/login" : "/");
+      return;
     } catch {
       setError("Something went wrong. Please try again.");
     }

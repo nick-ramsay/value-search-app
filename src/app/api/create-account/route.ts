@@ -70,19 +70,24 @@ export async function POST(request: Request) {
       );
     }
 
+    // Anyone with a verified email can sign up and use the app straight away. Only the fields
+    // listed here are ever read from the request, and the role is pinned to "standard" in code:
+    // nothing a client sends can make an account an admin (admins are set directly in the
+    // database).
     await User.create({
       email: normalizedEmail,
       firstname: (firstname as string).trim(),
       lastname: (lastname as string).trim(),
       password: password as string,
-      approved: false,
+      approved: true,
+      role: "standard",
     });
 
     await UserCreationRequest.deleteOne({ email: normalizedEmail });
 
     return NextResponse.json({
       success: true,
-      message: "Account created successfully. Please log in after approval.",
+      message: "Account created successfully.",
     });
   } catch (error) {
     console.error("create-account error:", error);

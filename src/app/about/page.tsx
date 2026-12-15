@@ -172,7 +172,7 @@ export default function AboutPage() {
                   card and listed in a morning email on weekdays.
                 </p>
                 <p className="about-page-note mb-0">
-                  Account access is subject to approval before you can sign in.
+                  Anyone can create an account and use it straight away. A verified email address is all it takes.
                 </p>
               </section>
             </div>
