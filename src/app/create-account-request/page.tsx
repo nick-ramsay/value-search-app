@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import GoogleButton from "../components/GoogleButton";
 
 const STORAGE_KEY = "valuesearch_create_account_email";
 
@@ -51,6 +52,7 @@ export default function CreateAccountRequestPage() {
             <p className="glass-subheading mb-0">Request an account</p>
           </div>
           <form onSubmit={handleSubmit} className="glass-panel p-4 p-md-5">
+            <GoogleButton callbackUrl="/" label="Sign up with Google" />
             <div className="mb-4">
               <label
                 htmlFor="createAccountRequestEmail"

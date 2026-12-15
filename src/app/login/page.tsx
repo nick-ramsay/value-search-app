@@ -9,6 +9,7 @@ function LoginFormWrapper() {
   const searchParams = useSearchParams();
   const callbackUrl =
     searchParams.get("callbackUrl") || "/portfolio";
+  const authError = searchParams.get("error") || undefined;
 
   return (
     <div className="container py-5 d-flex justify-content-center align-items-center min-vh-100">
@@ -24,7 +25,7 @@ function LoginFormWrapper() {
             <h1 className="glass-heading mb-2">Sign in</h1>
             <p className="glass-subheading mb-0">Welcome back</p>
           </div>
-          <LoginForm callbackUrl={callbackUrl} />
+          <LoginForm callbackUrl={callbackUrl} initialError={authError} />
         </div>
       </div>
     </div>

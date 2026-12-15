@@ -3,21 +3,40 @@
 import React, { useState } from "react";
 import { signIn } from "next-auth/react";
 import Link from "next/link";
+import GoogleButton from "./GoogleButton";
 
 type LoginFormProps = {
   callbackUrl?: string;
   onSuccess?: () => void;
   compact?: boolean;
+  /** An error code from the URL (?error=...), for example after a failed Google sign-in. */
+  initialError?: string;
 };
+
+function messageForError(code: string): string {
+  switch (code) {
+    case "CredentialsSignin":
+      return "Invalid email or password.";
+    case "AccountDisabled":
+      return "This account has been disabled.";
+    case "GoogleEmailNotVerified":
+      return "Your Google email address isn't verified, so it can't be used to sign in.";
+    case "AccessDenied":
+      return "Google sign-in wasn't allowed. Please try again or use your email and password.";
+    default:
+      return "Sign-in failed. Please try again.";
+  }
+}
 
 export default function LoginForm({
   callbackUrl,
   onSuccess,
   compact = false,
+  initialError,
 }: LoginFormProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(initialError ? messageForError(initialError) : "");
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -31,13 +50,7 @@ export default function LoginForm({
         redirect: false,
       });
       if (result?.error) {
-        if (result.error === "CredentialsSignin") {
-          setError("Invalid email or password.");
-        } else if (result.error === "AccountDisabled") {
-          setError("This account has been disabled.");
-        } else {
-          setError(result.error);
-        }
+        setError(messageForError(result.error));
         setLoading(false);
         return;
       }
@@ -62,6 +75,7 @@ export default function LoginForm({
 
   return (
     <form onSubmit={handleSubmit} className={compact ? "" : "glass-panel p-4 p-md-5"}>
+      <GoogleButton callbackUrl={callbackUrl} />
       <div className="mb-3">
         <label htmlFor="loginEmail" className="form-label fw-medium">
           Email address

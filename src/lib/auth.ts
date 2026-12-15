@@ -1,10 +1,25 @@
 import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
+import GoogleProvider from "next-auth/providers/google";
 import { connectDB } from "@/lib/mongoose-connect";
 import User from "@/models/User";
+import { GoogleSignInError, resolveGoogleUser, type GoogleProfileInput } from "@/lib/google-auth";
+
+// Google sign-in is switched on by setting both variables; without them the app is
+// email-and-password only and the Google buttons stay hidden.
+const googleProviders =
+  process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
+    ? [
+        GoogleProvider({
+          clientId: process.env.GOOGLE_CLIENT_ID,
+          clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+        }),
+      ]
+    : [];
 
 export const authOptions: NextAuthOptions = {
   providers: [
+    ...googleProviders,
     CredentialsProvider({
       name: "Credentials",
       credentials: {
@@ -36,6 +51,20 @@ export const authOptions: NextAuthOptions = {
     }),
   ],
   callbacks: {
+    // Google sign-in: find or create the matching account (first use is sign-up), then replace the
+    // Google profile on `user` with our own record so the rest of the flow (token, session, the
+    // sign-in event) sees the database id and role, exactly as for a password sign-in.
+    async signIn({ user, account, profile }) {
+      if (account?.provider !== "google") return true;
+      try {
+        const dbUser = await resolveGoogleUser(profile as GoogleProfileInput);
+        Object.assign(user, dbUser);
+        return true;
+      } catch (e) {
+        // The error text is the code shown on the sign-in screen (/login?error=...).
+        throw new Error(e instanceof GoogleSignInError ? e.message : "GoogleSignInFailed");
+      }
+    },
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id ?? (token.id as string | undefined);
@@ -65,6 +94,8 @@ export const authOptions: NextAuthOptions = {
   },
   pages: {
     signIn: "/login",
+    // Failed sign-ins (including Google ones) come back to the sign-in screen with ?error=.
+    error: "/login",
   },
   events: {
     async signIn({ user }) {

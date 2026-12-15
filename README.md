@@ -24,7 +24,7 @@ Browse `stock-sector-industry-assessments` (written by `generate_sector_industry
 Track individual symbols against a personal status — `Avoid`, `Watch`, `Queued`, `Own`, `Hold` — plus per-symbol notes, backed by `/api/user-stocks-by-status`, `/api/user-stock-counts`, and `/api/user-stock-labels`.
 
 ### Authentication
-Email/password auth via NextAuth (`CredentialsProvider`), with account creation (`/create-account`, two-step via `/create-account-request`) and password reset (`/reset-password`, `/reset-password-request`) flows that send email through the configured SMTP/Gmail settings below. Monthly Balances and Portfolio are gated behind sign-in; the search/assessments/reports pages are open to everyone, with extra detail (research inputs, notes) unlocked once signed in.
+Email/password auth via NextAuth (`CredentialsProvider`), plus optional **Sign in / Sign up with Google** (`GoogleProvider`, see below), with account creation (`/create-account`, two-step via `/create-account-request`) and password reset (`/reset-password`, `/reset-password-request`) flows that send email through the configured SMTP/Gmail settings below. Monthly Balances and Portfolio are gated behind sign-in; the search/assessments/reports pages are open to everyone, with extra detail (research inputs, notes) unlocked once signed in.
 
 ---
 
@@ -59,7 +59,15 @@ The app's default collection names match what `value-search-pyworker` writes, bu
 | `NEXTAUTH_SECRET` | NextAuth session encryption secret |
 | `EMAIL_HOST` / `EMAIL_PORT` / `EMAIL_SECURE` / `EMAIL_USER` / `EMAIL_PASSWORD` / `EMAIL_FROM` | SMTP settings for account-creation/password-reset emails |
 | `GMAIL_CLIENT_ID` / `GMAIL_CLIENT_SECRET` / `GMAIL_REFRESH_TOKEN` | Alternative Gmail OAuth send path, if used instead of plain SMTP |
+| `NEXTAUTH_URL` | The public address of the site, for example `https://www.valuesearch.app`. NextAuth builds the Google callback address from it, so it must match the domain people actually use |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Optional. Setting both turns on Google sign-in and sign-up; leave them unset and the Google buttons stay hidden |
 | `CRON_SECRET` | Shared secret for `/api/revalidate/*` cron-triggered cache revalidation |
+
+### Google sign-in (optional)
+
+1. In the Google Cloud Console, create an OAuth client (type **Web application**) and add the authorised redirect URI `<NEXTAUTH_URL>/api/auth/callback/google` (and `http://localhost:3000/api/auth/callback/google` for local development).
+2. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, and make sure `NEXTAUTH_URL` is the real site address.
+3. How it behaves: "Continue with Google" signs in or signs up in one step. Only a Google-verified email is accepted. A first-time email creates a standard (never admin) account with no password; an existing account with the same email is linked to the Google identity and keeps its data and role. Google-only users can still set a password with **Reset password**. Accounts marked `disabled: true` are refused.
 
 ### Datadog RUM (optional, client-side)
 

@@ -11,6 +11,8 @@ export interface IUser extends mongoose.Document {
   approved: boolean;
   /** Kill switch: set to true in the database to stop an account from signing in. */
   disabled?: boolean;
+  /** Google account id (the "sub" claim), set once the user signs in with Google. */
+  googleId?: string;
   role: UserRole;
   comparePassword(candidatePassword: string): Promise<boolean>;
 }
@@ -24,10 +26,18 @@ const UserSchema = new mongoose.Schema<IUser>(
       lowercase: true,
       trim: true,
     },
+    // Accounts created through Google have no password (they can set one with "Reset password").
     password: {
       type: String,
-      required: true,
+      required: function (this: { googleId?: string }) {
+        return !this.googleId;
+      },
       minlength: 6,
+    },
+    googleId: {
+      type: String,
+      unique: true,
+      sparse: true,
     },
     firstname: {
       type: String,
@@ -71,6 +81,7 @@ UserSchema.pre("save", async function (next) {
 UserSchema.methods.comparePassword = async function (
   candidatePassword: string
 ): Promise<boolean> {
+  if (!this.password) return false;
   return bcrypt.compare(candidatePassword, this.password);
 };
 
