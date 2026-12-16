@@ -41,7 +41,7 @@ export default function LoginModal() {
         <div className="modal-content">
           <div className="modal-header border-0 pb-0">
             <h2 className="modal-title glass-heading mb-0" id="loginModalLabel">
-              Sign in
+              Sign In
             </h2>
             <button
               type="button"
@@ -52,13 +52,13 @@ export default function LoginModal() {
           </div>
           <div className="modal-body pt-2">
             <LoginForm compact />
-            <div className="d-flex align-items-center justify-content-center gap-3 flex-wrap mt-3">
-              <Link href="/create-account-request" className="glass-link">
-                Create account
-              </Link>
-              <Link href="/reset-password-request" className="glass-link">
-                Reset password
-              </Link>
+            <div className="auth-footer">
+              <span>
+                New to valuesearch.app?{" "}
+                <Link href="/create-account-request" className="glass-link">
+                  Create an account
+                </Link>
+              </span>
             </div>
           </div>
         </div>

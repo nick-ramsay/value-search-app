@@ -3,6 +3,8 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import AuthShell from "../components/AuthShell";
+import AuthField from "../components/AuthField";
 
 export default function ResetPasswordPage() {
   const [email, setEmail] = useState("");
@@ -53,81 +55,71 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div className="container py-5 d-flex justify-content-center align-items-center min-vh-100">
-      <div className="row justify-content-center w-100">
-        <div className="col-12 col-md-6 col-lg-5">
-          <div className="text-center mb-4">
-            <h1 className="glass-heading mb-2">valuesearch.app</h1>
-            <p className="glass-subheading mb-0">Reset password</p>
+    <AuthShell
+      title="Reset Your Password"
+      subtitle="Enter the code from your email and choose a new password."
+      footer={
+        <>
+          <Link href="/login" className="glass-link">
+            Back to sign in
+          </Link>
+          <Link href="/reset-password-request" className="glass-link">
+            Send a new code
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} className="auth-card">
+        <AuthField
+          id="reset-code"
+          label="Reset code"
+          code
+          autoComplete="one-time-code"
+          inputMode="numeric"
+          placeholder="Code from your email"
+          autoFocus
+          value={resetCode}
+          onChange={(e) => setResetCode(e.target.value)}
+          required
+        />
+        <AuthField
+          id="reset-email"
+          label="Email"
+          type="email"
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
+        <AuthField
+          id="reset-new-password"
+          label="New password"
+          type="password"
+          autoComplete="new-password"
+          hint="At least 6 characters."
+          value={newPassword}
+          onChange={(e) => setNewPassword(e.target.value)}
+          required
+          minLength={6}
+        />
+        <AuthField
+          id="reset-confirm-password"
+          label="Confirm new password"
+          type="password"
+          autoComplete="new-password"
+          value={confirmPassword}
+          onChange={(e) => setConfirmPassword(e.target.value)}
+          required
+        />
+        {error && (
+          <div className="glass-alert glass-alert-danger" role="alert">
+            {error}
           </div>
-          <form onSubmit={handleSubmit} className="glass-panel p-4 p-md-5">
-            <div className="mb-3">
-              <label className="form-label fw-medium">Reset code</label>
-              <input
-                type="text"
-                className="form-control"
-                placeholder="Code from your email"
-                value={resetCode}
-                onChange={(e) => setResetCode(e.target.value)}
-                required
-              />
-            </div>
-            <div className="mb-3">
-              <label className="form-label fw-medium">Email</label>
-              <input
-                type="email"
-                className="form-control"
-                placeholder="Your email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
-            <div className="mb-3">
-              <label className="form-label fw-medium">New password</label>
-              <input
-                type="password"
-                className="form-control"
-                placeholder="At least 6 characters"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                required
-                minLength={6}
-              />
-            </div>
-            <div className="mb-4">
-              <label className="form-label fw-medium">
-                Confirm new password
-              </label>
-              <input
-                type="password"
-                className="form-control"
-                placeholder="Confirm new password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                required
-              />
-            </div>
-            {error && (
-              <div className="glass-alert glass-alert-danger mb-3" role="alert">
-                {error}
-              </div>
-            )}
-            <button
-              type="submit"
-              className="glass-btn glass-btn-primary w-100"
-              disabled={loading}
-            >
-              {loading ? "Resetting…" : "Reset password"}
-            </button>
-          </form>
-          <div className="text-center mt-4">
-            <Link href="/login" className="glass-link">
-              Back to login
-            </Link>
-          </div>
-        </div>
-      </div>
-    </div>
+        )}
+        <button type="submit" className="glass-btn glass-btn-primary w-100 auth-submit" disabled={loading}>
+          {loading ? "Resetting…" : "Reset password"}
+        </button>
+      </form>
+    </AuthShell>
   );
 }

@@ -4,6 +4,8 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import GoogleButton from "../components/GoogleButton";
+import AuthShell from "../components/AuthShell";
+import AuthField from "../components/AuthField";
 
 const STORAGE_KEY = "valuesearch_create_account_email";
 
@@ -44,52 +46,44 @@ export default function CreateAccountRequestPage() {
   };
 
   return (
-    <div className="container py-5 d-flex justify-content-center align-items-center min-vh-100">
-      <div className="row justify-content-center w-100">
-        <div className="col-12 col-md-6 col-lg-5">
-          <div className="text-center mb-4">
-            <h1 className="glass-heading mb-2">valuesearch.app</h1>
-            <p className="glass-subheading mb-0">Request an account</p>
-          </div>
-          <form onSubmit={handleSubmit} className="glass-panel p-4 p-md-5">
-            <GoogleButton callbackUrl="/" label="Sign up with Google" />
-            <div className="mb-4">
-              <label
-                htmlFor="createAccountRequestEmail"
-                className="form-label fw-medium"
-              >
-                Email address
-              </label>
-              <input
-                type="email"
-                className="form-control"
-                id="createAccountRequestEmail"
-                placeholder="Enter your email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
-            {error && (
-              <div className="glass-alert glass-alert-danger mb-3" role="alert">
-                {error}
-              </div>
-            )}
-            <button
-              type="submit"
-              className="glass-btn glass-btn-primary w-100"
-              disabled={loading}
-            >
-              {loading ? "Sending…" : "Request verification code"}
-            </button>
-          </form>
-          <div className="text-center mt-4">
+    <AuthShell
+      title="Create an Account"
+      subtitle="Sign up with Google, or we'll email you a verification code."
+      footer={
+        <>
+          <span>
+            Already have an account?{" "}
             <Link href="/login" className="glass-link">
-              Back to login
+              Sign in
             </Link>
+          </span>
+          <Link href="/create-account" className="glass-link">
+            I have a code
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} className="auth-card">
+        <GoogleButton callbackUrl="/" label="Sign up with Google" />
+        <AuthField
+          id="createAccountRequestEmail"
+          label="Email address"
+          type="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
+        {error && (
+          <div className="glass-alert glass-alert-danger" role="alert">
+            {error}
           </div>
-        </div>
-      </div>
-    </div>
+        )}
+        <button type="submit" className="glass-btn glass-btn-primary w-100 auth-submit" disabled={loading}>
+          {loading ? "Sending…" : "Send verification code"}
+        </button>
+      </form>
+    </AuthShell>
   );
 }

@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 import { signIn } from "next-auth/react";
 import Link from "next/link";
 import GoogleButton from "./GoogleButton";
+import AuthField from "./AuthField";
 
 type LoginFormProps = {
   callbackUrl?: string;
@@ -11,6 +12,8 @@ type LoginFormProps = {
   compact?: boolean;
   /** An error code from the URL (?error=...), for example after a failed Google sign-in. */
   initialError?: string;
+  /** Put the cursor in the email field on load (the full page, not the pop-up). */
+  autoFocusEmail?: boolean;
 };
 
 function messageForError(code: string): string {
@@ -33,7 +36,9 @@ export default function LoginForm({
   onSuccess,
   compact = false,
   initialError,
+  autoFocusEmail = false,
 }: LoginFormProps) {
+  const uid = useId();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState(initialError ? messageForError(initialError) : "");
@@ -74,58 +79,40 @@ export default function LoginForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className={compact ? "" : "glass-panel p-4 p-md-5"}>
+    <form onSubmit={handleSubmit} className={`auth-card${compact ? " auth-card--bare" : ""}`}>
       <GoogleButton callbackUrl={callbackUrl} />
-      <div className="mb-3">
-        <label htmlFor="loginEmail" className="form-label fw-medium">
-          Email address
-        </label>
-        <input
-          type="email"
-          className="form-control"
-          id="loginEmail"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-          autoComplete="email"
-        />
-      </div>
-      <div className={compact ? "mb-3" : "mb-4"}>
-        <label htmlFor="loginPassword" className="form-label fw-medium">
-          Password
-        </label>
-        <input
-          type="password"
-          className="form-control"
-          id="loginPassword"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-          autoComplete="current-password"
-        />
-      </div>
-      <button
-        type="submit"
-        className="glass-btn glass-btn-primary w-100 mb-3"
-        disabled={loading}
-      >
-        {loading ? "Signing in…" : "Sign in"}
-      </button>
+      <AuthField
+        id={`${uid}-email`}
+        label="Email address"
+        type="email"
+        autoComplete="email"
+        autoFocus={autoFocusEmail}
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        required
+      />
+      <AuthField
+        id={`${uid}-password`}
+        label="Password"
+        type="password"
+        autoComplete="current-password"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        required
+        labelAside={
+          <Link href="/reset-password-request" className="glass-link auth-field__aside">
+            Forgot password?
+          </Link>
+        }
+      />
       {error && (
-        <div className="glass-alert glass-alert-danger mb-3" role="alert">
+        <div className="glass-alert glass-alert-danger" role="alert">
           {error}
         </div>
       )}
-      {!compact && (
-        <div className="d-flex align-items-center justify-content-center gap-3 flex-wrap mt-3">
-          <Link href="/create-account-request" className="glass-link">
-            Create account
-          </Link>
-          <Link href="/reset-password-request" className="glass-link">
-            Reset password
-          </Link>
-        </div>
-      )}
+      <button type="submit" className="glass-btn glass-btn-primary w-100 auth-submit" disabled={loading}>
+        {loading ? "Signing in…" : "Sign in"}
+      </button>
     </form>
   );
 }

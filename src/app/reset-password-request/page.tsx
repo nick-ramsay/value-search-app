@@ -2,6 +2,8 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import AuthShell from "../components/AuthShell";
+import AuthField from "../components/AuthField";
 
 export default function ResetPasswordRequestPage() {
   const [email, setEmail] = useState("");
@@ -38,62 +40,46 @@ export default function ResetPasswordRequestPage() {
   };
 
   return (
-    <div className="container py-5 d-flex justify-content-center align-items-center min-vh-100">
-      <div className="row justify-content-center w-100">
-        <div className="col-12 col-md-6 col-lg-5">
-          <div className="text-center mb-4">
-            <h1 className="glass-heading mb-2">valuesearch.app</h1>
-            <p className="glass-subheading mb-0">
-              Request a password reset
-            </p>
+    <AuthShell
+      title="Reset Your Password"
+      subtitle="We'll email you a code to choose a new one."
+      footer={
+        <>
+          <Link href="/reset-password" className="glass-link">
+            I have a code
+          </Link>
+          <Link href="/login" className="glass-link">
+            Back to sign in
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} className="auth-card">
+        <AuthField
+          id="resetRequestEmail"
+          label="Email address"
+          type="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+          autoFocus
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
+        {error && (
+          <div className="glass-alert glass-alert-danger" role="alert">
+            {error}
           </div>
-          <form onSubmit={handleSubmit} className="glass-panel p-4 p-md-5">
-            <div className="mb-4">
-              <label
-                htmlFor="resetRequestEmail"
-                className="form-label fw-medium"
-              >
-                Email address
-              </label>
-              <input
-                type="email"
-                className="form-control"
-                id="resetRequestEmail"
-                placeholder="Enter your email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
-            {error && (
-              <div className="glass-alert glass-alert-danger mb-3" role="alert">
-                {error}
-              </div>
-            )}
-            {success && (
-              <div className="glass-alert glass-alert-success mb-3">
-                Check your email for the reset code, then use the link below
-                to reset your password.
-              </div>
-            )}
-            <button
-              type="submit"
-              className="glass-btn glass-btn-primary w-100"
-              disabled={loading}
-            >
-              {loading ? "Sending…" : "Send reset code"}
-            </button>
-          </form>
-          <div className="text-center mt-4 d-flex justify-content-center gap-3 flex-wrap">
-            <Link href="/reset-password" className="glass-link">
-              Enter reset code
-            </Link>
-            <Link href="/login" className="glass-link">
-              Back to login
-            </Link>
+        )}
+        {success && (
+          <div className="glass-alert glass-alert-success" role="status">
+            Check your email for the reset code, then choose &ldquo;I have a code&rdquo; below.
           </div>
-        </div>
-      </div>
-    </div>
+        )}
+        <button type="submit" className="glass-btn glass-btn-primary w-100 auth-submit" disabled={loading}>
+          {loading ? "Sending…" : "Send reset code"}
+        </button>
+      </form>
+    </AuthShell>
   );
 }
