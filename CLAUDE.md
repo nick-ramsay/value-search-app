@@ -9,6 +9,7 @@ A Next.js 16 (webpack) + React 19 app styled with Bootstrap 5.3 and a design-tok
 - **Minimalist and calm.** Flat warm surfaces, hairline borders, almost no shadow, one violet accent. Prefer removing something to adding decoration.
 - **Avoid "AI-generated" tells:** no all-caps, letter-spaced labels, no emoji, no gradients on UI chrome, no accent bars on rounded cards. Use title case for headings and titles ("Important Disclaimer") and sentence case for labels and helper text.
 - **Colour carries meaning.** Green and red mean gain and loss (or good and bad). Do not use them for decoration. The accent marks the active or selected item. Trend tags are coloured text with a dot, not pills.
+- **Fields are rounded rectangles, not pills.** Text inputs, selects, search boxes and textareas use `var(--radius-input)` (10px). Pills are for buttons, chips, toggles and status badges, so a pill is never a place to type.
 - **Quiet over loud.** A secondary control (for example the Portfolio **Filters** button) is plain text with a chevron, not a pill, so it can't be mistaken for a status pill. Reserve pills for statuses (Avoid, Watch, Queued, Own, Hold) and verdicts (AI rating, score).
 
 ## Tokens and theming
