@@ -1127,19 +1127,7 @@ function PriceHistoryChart({
           <span className="history-price-chart__price">{lastPriceLabel}</span>
           <span className="history-price-chart__change">
             <i className={`bi ${up ? "bi-caret-up-fill" : "bi-caret-down-fill"}`} aria-hidden />
-            {changePct === null ? (
-              <span className="history-price-chart__change-abs">{sign}${Math.abs(change).toFixed(2)}</span>
-            ) : (
-              <>
-                <span className="history-price-chart__change-pct">
-                  {sign}
-                  {Math.abs(changePct).toFixed(2)}%
-                </span>
-                <span className="history-price-chart__change-abs">
-                  {sign}${Math.abs(change).toFixed(2)}
-                </span>
-              </>
-            )}
+            {changeLabel}
           </span>
           <span className="history-price-chart__period">
             {formatDateLabel(first.date)} – {formatDateLabel(last.date)}

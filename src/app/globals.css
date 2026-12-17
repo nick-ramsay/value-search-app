@@ -2383,20 +2383,6 @@ button.stock-card__user-pill-trigger[aria-expanded="true"] {
   font-size: 0.7em;
 }
 
-/* The range's % gain/loss is the headline figure; the dollar change is secondary. */
-.history-price-chart__change-pct {
-  font-size: 1.2rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-.history-price-chart__change-abs {
-  margin-left: 0.45rem;
-  font-size: 0.82rem;
-  font-weight: 500;
-  opacity: 0.8;
-}
-
 .history-price-chart__period {
   font-size: 0.75rem;
   color: var(--text-secondary);
