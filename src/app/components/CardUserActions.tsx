@@ -728,7 +728,7 @@ export default function CardUserActions({
             role="group"
             aria-label="Labels"
           >
-            {["KPP", "Motley Fool", "CNBC"].map((name) => {
+            {["KPP", "Motley Fool", "CNBC", "valuesearch.app"].map((name) => {
               const active = labels.includes(name);
               return (
                 <button
