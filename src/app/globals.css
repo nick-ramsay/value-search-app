@@ -2398,7 +2398,7 @@ button.stock-card__user-pill-trigger[aria-expanded="true"] {
   color: var(--text-secondary);
 }
 .history-price-chart__trend-value {
-  font-size: 1.05rem;
+  font-size: 0.85rem;
   font-weight: 700;
   letter-spacing: -0.01em;
 }
