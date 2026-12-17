@@ -1134,11 +1134,17 @@ function PriceHistoryChart({
           </span>
           {layout.trend && (
             <span
-              className="history-price-chart__period"
+              className={`history-price-chart__trend history-price-chart__trend--${layout.trend.up ? "up" : "down"}`}
               title="Dashed line: log-linear trend (steady % growth) fitted to the closes in this range"
             >
-              Trend {layout.trend.annualPct >= 0 ? "+" : "−"}
-              {Math.abs(layout.trend.annualPct).toFixed(layout.trend.annualPct > 99 ? 0 : 1)}%/yr
+              <svg width="20" height="8" viewBox="0 0 20 8" aria-hidden focusable="false">
+                <line x1="1" y1="4" x2="19" y2="4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeDasharray="4 3" />
+              </svg>
+              <span className="history-price-chart__trend-label">Trend</span>
+              <span className="history-price-chart__trend-value">
+                {layout.trend.annualPct >= 0 ? "+" : "−"}
+                {Math.abs(layout.trend.annualPct).toFixed(layout.trend.annualPct > 99 ? 0 : 1)}%/yr
+              </span>
             </span>
           )}
         </div>
