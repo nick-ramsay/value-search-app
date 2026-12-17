@@ -1,7 +1,7 @@
-/** Pure helpers for the price chart's time-range selector (1W … 1Y, 3Y, 5Y, Max) and its
+/** Pure helpers for the price chart's time-range selector (1W … 1Y, 3Y, 5Y, 10Y, Max) and its
  * "nice" axis ticks. Kept free of React/DOM so the logic is easy to test. */
 
-export type ChartRange = "1W" | "1M" | "3M" | "6M" | "1Y" | "3Y" | "5Y" | "MAX";
+export type ChartRange = "1W" | "1M" | "3M" | "6M" | "1Y" | "3Y" | "5Y" | "10Y" | "MAX";
 
 export const CHART_RANGES: { key: ChartRange; label: string; title: string }[] = [
   { key: "1W", label: "1W", title: "Past week" },
@@ -11,6 +11,7 @@ export const CHART_RANGES: { key: ChartRange; label: string; title: string }[] =
   { key: "1Y", label: "1Y", title: "Past year" },
   { key: "3Y", label: "3Y", title: "Past 3 years" },
   { key: "5Y", label: "5Y", title: "Past 5 years" },
+  { key: "10Y", label: "10Y", title: "Past 10 years" },
   { key: "MAX", label: "Max", title: "All available history" },
 ];
 
@@ -47,6 +48,9 @@ export function rangeCutoffMs(latestDateIso: string, range: ChartRange): number 
     case "5Y":
       d.setUTCFullYear(d.getUTCFullYear() - 5);
       break;
+    case "10Y":
+      d.setUTCFullYear(d.getUTCFullYear() - 10);
+      break;
   }
   return d.getTime();
 }
@@ -81,10 +85,10 @@ export function isRangeAvailable<T extends { date: string }>(data: T[], range: C
   return first <= cutoff + AVAILABILITY_SLACK_DAYS * 24 * 60 * 60 * 1000;
 }
 
-/** The ranges to show as chips. Max is hidden once 5Y is available, since the
- * app stores about five years, so the two would be the same view. */
+/** The ranges to show as chips. Max is hidden once 10Y is available, since the
+ * app stores about ten years, so the two would be the same view. */
 export function visibleChartRanges<T extends { date: string }>(data: T[]) {
-  const hideMax = isRangeAvailable(data, "5Y");
+  const hideMax = isRangeAvailable(data, "10Y");
   return CHART_RANGES.filter((r) => !(hideMax && r.key === "MAX"));
 }
 
