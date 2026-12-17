@@ -2403,6 +2403,32 @@ button.stock-card__user-pill-trigger[aria-expanded="true"] {
   letter-spacing: -0.01em;
 }
 
+.history-price-chart__support-label {
+  font-size: 10px;
+  font-weight: 600;
+  /* a halo in the page's field colour keeps the text readable over the price line */
+  paint-order: stroke;
+  stroke: var(--input-bg);
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+}
+
+.history-price-chart__support-toggle {
+  padding: 0.1rem 0.15rem;
+  border: none;
+  background: none;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  border-bottom: 1px dashed currentColor;
+  line-height: 1.2;
+}
+.history-price-chart__support-toggle:hover { color: var(--accent-fg); }
+.history-price-chart__support-toggle.is-on {
+  color: var(--status-blue-ink);
+  border-bottom-style: solid;
+}
+
 .history-price-chart__period {
   font-size: 0.75rem;
   color: var(--text-secondary);

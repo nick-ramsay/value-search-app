@@ -136,3 +136,54 @@ export function formatCompactVolume(value: number | null | undefined): string {
   if (abs >= 1e3) return `${(value / 1e3).toFixed(1).replace(/\.0$/, "")}K`;
   return String(Math.round(value));
 }
+
+/** Simple moving average of `values` with the given window; entries before a full window are null. */
+export function simpleMovingAverage(values: number[], window: number): (number | null)[] {
+  const out: (number | null)[] = new Array(values.length).fill(null);
+  if (window < 1 || values.length < window) return out;
+  let sum = 0;
+  for (let i = 0; i < values.length; i++) {
+    sum += values[i];
+    if (i >= window) sum -= values[i - window];
+    if (i >= window - 1) out[i] = sum / window;
+  }
+  return out;
+}
+
+export type SupportLevel = { price: number; touches: number };
+
+/** Support levels observed in the price series: swing lows (a close that is the lowest within
+ * `window` days either side) grouped when within `clusterPct` of each other. A level's strength is
+ * how many separate swing lows landed there. Only levels below `current` are returned (the
+ * strongest `max`, ties favouring the one nearest the price), lowest price first. These are places
+ * where the price has actually turned before, not a forecast. */
+export function swingLowSupport(
+  values: number[],
+  current: number,
+  opts: { window?: number; clusterPct?: number; max?: number } = {},
+): SupportLevel[] {
+  const { window = 8, clusterPct = 0.03, max = 3 } = opts;
+  const pivots: number[] = [];
+  for (let i = window; i < values.length - window; i++) {
+    let isLow = true;
+    for (let j = i - window; j <= i + window; j++) {
+      if (values[j] < values[i]) {
+        isLow = false;
+        break;
+      }
+    }
+    if (isLow) pivots.push(values[i]);
+  }
+  pivots.sort((a, b) => a - b);
+  const groups: number[][] = [];
+  for (const p of pivots) {
+    const g = groups[groups.length - 1];
+    if (g && p <= (g.reduce((a, b) => a + b, 0) / g.length) * (1 + clusterPct)) g.push(p);
+    else groups.push([p]);
+  }
+  const levels = groups
+    .map((g) => ({ price: g.reduce((a, b) => a + b, 0) / g.length, touches: g.length }))
+    .filter((l) => l.price < current * 0.995 && (l.touches >= 2 || l.price === Math.min(...values)));
+  levels.sort((a, b) => b.touches - a.touches || b.price - a.price);
+  return levels.slice(0, max).sort((a, b) => a.price - b.price);
+}

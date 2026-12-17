@@ -11,6 +11,8 @@ import {
   visibleChartRanges,
   formatCompactVolume,
   formatPriceTick,
+  simpleMovingAverage,
+  swingLowSupport,
   isChartRange,
   isRangeAvailable,
   niceTicks,
@@ -895,6 +897,24 @@ function formatPriceFull(value: number): string {
 const PRICE_CHART_HEIGHT = 300;
 const PRICE_VOLUME_HEIGHT = 48;
 const PRICE_RANGE_STORAGE_KEY = "valueSearch.priceChartRange";
+const PRICE_SUPPORT_STORAGE_KEY = "valueSearch.priceChartSupport";
+
+function readStoredSupport(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(PRICE_SUPPORT_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function storeSupport(on: boolean): void {
+  try {
+    window.localStorage.setItem(PRICE_SUPPORT_STORAGE_KEY, on ? "1" : "0");
+  } catch {
+    // remembering the choice is a convenience only
+  }
+}
 
 function readStoredRange(): ChartRange | null {
   if (typeof window === "undefined") return null;
@@ -931,6 +951,7 @@ function PriceHistoryChart({
 }) {
   const { ref, width } = useChartWidth();
   const [rangeChoice, setRangeChoice] = useState<ChartRange | null>(() => readStoredRange());
+  const [showSupport, setShowSupport] = useState<boolean>(() => readStoredSupport());
 
   const available = useMemo(
     () =>
@@ -1066,10 +1087,34 @@ function PriceHistoryChart({
       trend = { d: parts.join(" "), up: slope >= 0, annualPct: (Math.exp(slope * 252) - 1) * 100 };
     }
 
+    // Optional support overlay: swing-low levels in the visible range plus the 200-day average
+    // (computed on the full history so it is defined from the first visible day).
+    let support: { y: number; price: number; touches: number }[] = [];
+    let sma200: { d: string; lastY: number; lastV: number } | null = null;
+    if (showSupport) {
+      const lastValue = values[n - 1];
+      support = swingLowSupport(values, lastValue)
+        .filter((l) => l.price >= domainMin && l.price <= domainMax)
+        .map((l) => ({ y: yAt(l.price), price: l.price, touches: l.touches }));
+      const fullSma = simpleMovingAverage(data.map((d) => d.value), 200);
+      const offset = data.length - n;
+      const parts: string[] = [];
+      let lastV = 0;
+      for (let i = 0; i < n; i++) {
+        const v = fullSma[offset + i];
+        if (v == null || v < domainMin || v > domainMax) continue;
+        parts.push(`${parts.length === 0 ? "M" : "L"} ${axis.xs[i].toFixed(2)} ${yAt(v).toFixed(2)}`);
+        lastV = v;
+      }
+      if (parts.length > 1) sma200 = { d: parts.join(" "), lastY: yAt(lastV), lastV };
+    }
+
     return {
       points,
       lineD,
       areaD,
+      support,
+      sma200,
       trend,
       tickYs,
       bars,
@@ -1079,7 +1124,7 @@ function PriceHistoryChart({
       startY: yAt(visible[0].value),
       lastY: yAt(visible[n - 1].value),
     };
-  }, [visible, plotW, priceTop, priceH, priceBottom, volumeH, hasVolume, firedKind, width]);
+  }, [visible, data, showSupport, plotW, priceTop, priceH, priceBottom, volumeH, hasVolume, firedKind, width]);
 
   const xs = useMemo(() => layout?.points.map((p) => p.x) ?? [], [layout]);
   const hover = useChartHover(xs, marginLeft, marginLeft + plotW);
@@ -1147,6 +1192,20 @@ function PriceHistoryChart({
               </span>
             </span>
           )}
+          <button
+            type="button"
+            className={`history-price-chart__support-toggle${showSupport ? " is-on" : ""}`}
+            aria-pressed={showSupport}
+            title="Show support: past swing lows where the price has turned, and the 200-day average"
+            onClick={() => {
+              setShowSupport((v) => {
+                storeSupport(!v);
+                return !v;
+              });
+            }}
+          >
+            Support
+          </button>
         </div>
         <div className="history-price-chart__ranges" role="group" aria-label="Chart time range">
           {visibleChartRanges(data).map((r) => (
@@ -1283,6 +1342,61 @@ function PriceHistoryChart({
             strokeLinecap="round"
             strokeLinejoin="round"
           />
+
+          {showSupport && (
+            <g pointerEvents="none">
+              <clipPath id="price-support-clip">
+                <rect x={marginLeft} y={priceTop} width={plotW} height={priceH} />
+              </clipPath>
+              <g clipPath="url(#price-support-clip)">
+                {layout.sma200 && (
+                  <>
+                    <path d={layout.sma200.d} fill="none" style={{ stroke: "var(--status-orange)" }} strokeWidth={1.5} opacity={0.95} />
+                    <text
+                      x={marginLeft + plotW - 4}
+                      y={layout.sma200.lastY + 13}
+                      textAnchor="end"
+                      fill="currentColor"
+                      className="history-price-chart__support-label"
+                    >
+                      200-day avg {formatPriceFull(layout.sma200.lastV)}
+                    </text>
+                  </>
+                )}
+                {layout.support.map((l, idx, all) => (
+                  <g key={l.price}>
+                    <line
+                      x1={marginLeft}
+                      x2={marginLeft + plotW}
+                      y1={l.y}
+                      y2={l.y}
+                      style={{ stroke: "var(--status-blue)" }}
+                      strokeWidth={1.25}
+                      strokeDasharray="1.5 4"
+                      strokeLinecap="round"
+                    />
+                    {/* Lines closer than a label's height would print on top of each other; the
+                        strongest of such neighbours keeps its label, the rest keep just the line. */}
+                    {!all.some(
+                      (o, j) =>
+                        j !== idx &&
+                        Math.abs(o.y - l.y) < 13 &&
+                        (o.touches > l.touches || (o.touches === l.touches && j < idx)),
+                    ) && (
+                      <text
+                        x={marginLeft + 4}
+                        y={l.y - 4}
+                        fill="currentColor"
+                        className="history-price-chart__support-label"
+                      >
+                        Support {formatPriceFull(l.price)} · {l.touches}×
+                      </text>
+                    )}
+                  </g>
+                ))}
+              </g>
+            </g>
+          )}
 
           {layout.trend && (
             <g pointerEvents="none">
