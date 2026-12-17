@@ -460,7 +460,7 @@ export default function HomeToolbar({
                           Opening…
                         </span>
                       ) : current?.id === b.id ? (
-                        <span className="home-toolbar__viewing">Viewing</span>
+                        <span className="home-toolbar__viewing">Active</span>
                       ) : null}
                     </span>
                     {b.description ? <span className="home-toolbar__desc">{b.description}</span> : null}

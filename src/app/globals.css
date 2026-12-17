@@ -8993,6 +8993,20 @@ article.stock-card .stock-card__label-pill-text::before {
   color: var(--accent-text);
 }
 
+/* The open bookmark: a small green "Active" pill (the "Opening…" state keeps the plain text style). */
+.home-toolbar__viewing:not(.home-toolbar__viewing--loading) {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--success-glass);
+  color: var(--success);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  font-size: 0.7rem;
+  line-height: 1.4;
+  vertical-align: middle;
+}
+
 /* ── Toolbar loading state: shared navigation is pending ─────────────────────────────────────── */
 .home-toolbar {
   position: relative;
