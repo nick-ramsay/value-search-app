@@ -12,6 +12,7 @@ import AssessmentPillButton from "./AssessmentPillButton";
 import CardUserActions from "./CardUserActions";
 import CardNotes from "./CardComments";
 import StockRefreshButton from "./StockRefreshButton";
+import ClaudeCheckButton from "./ClaudeCheckButton";
 import NewsSummaryModalTrigger from "./NewsSummaryModalTrigger";
 import ReactMarkdown from "react-markdown";
 import { toParagraphs } from "@/lib/paragraphs";
@@ -419,6 +420,7 @@ export default function StockResultCard({
             />
           )}
           {item.symbol && <StockRefreshButton symbol={item.symbol} />}
+          {item.symbol && <ClaudeCheckButton symbol={item.symbol} />}
         </div>
         {(() => {
           const metaItems = (

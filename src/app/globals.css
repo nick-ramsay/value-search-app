@@ -10529,3 +10529,52 @@ input:-webkit-autofill:focus {
 .auth-card .auth-divider {
   margin: 0;
 }
+
+/* ── Claude Check (admin): button next to the refresh button, and the comparison dialog ─────────── */
+.stock-card__claude-btn {
+  border-color: color-mix(in srgb, #d97757 40%, transparent);
+  background: color-mix(in srgb, #d97757 12%, transparent);
+}
+.stock-card__claude-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, #d97757 22%, transparent);
+  border-color: color-mix(in srgb, #d97757 60%, transparent);
+}
+.stock-card__claude-btn--working svg {
+  animation: claudeCheckSpin 2.4s linear infinite;
+}
+.stock-card__claude-btn--done {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--status-green) 35%, transparent);
+}
+@keyframes claudeCheckSpin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stock-card__claude-btn--working svg { animation-duration: 6s; }
+}
+/* Light and dark both use the clay-tinted button above (the refresh button's dark blue is overridden). */
+[data-theme="dark"] .stock-card__claude-btn,
+:root:not([data-theme="light"]) .stock-card__claude-btn {
+  border-color: color-mix(in srgb, #d97757 50%, transparent);
+  background: color-mix(in srgb, #d97757 18%, transparent);
+}
+.claude-check__verdict {
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-input);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.claude-check__verdict.is-agree { background: var(--success-glass); color: var(--success); }
+.claude-check__verdict.is-differ { background: color-mix(in srgb, var(--status-yellow) 18%, transparent); color: var(--text-primary); }
+.claude-check__cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 1.25rem;
+}
+.claude-check__col-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.claude-check__col-title { margin: 0; font-weight: 600; }
+.claude-check__col-sub { margin: 0.15rem 0 0.75rem; font-size: 0.78rem; color: var(--text-tertiary); }
+.claude-check__section { margin-bottom: 0.9rem; }
+.claude-check__section-label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-tertiary); }
+.claude-check__section-text { margin: 0.2rem 0 0; font-size: 0.9rem; line-height: 1.55; white-space: pre-line; }
+.claude-check__note { margin: 0.5rem 0 0; font-size: 0.78rem; color: var(--text-tertiary); }

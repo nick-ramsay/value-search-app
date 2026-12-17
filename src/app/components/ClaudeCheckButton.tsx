@@ -1,0 +1,257 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { useSession } from "next-auth/react";
+import ClaudeMark from "@/app/components/ClaudeMark";
+import { getRatingBadgeClass } from "@/lib/ai-rating-display";
+import { useIsClient } from "@/lib/local-time";
+
+type Section = { key: string; label: string; text: string };
+
+type CheckRequest = {
+  id: string;
+  symbol: string;
+  status: "pending" | "processing" | "complete" | "error";
+  errorMessage: string | null;
+  createdAt: string;
+  completedAt: string | null;
+  claudeRating: string | null;
+  claudeSections: Section[] | null;
+  claudeModel: string | null;
+  ollamaRating: string | null;
+  ollamaSections: Section[] | null;
+  ollamaAssessedAt: string | null;
+  durationSeconds: number | null;
+};
+
+const POLL_INTERVAL_MS = 3000;
+
+function when(iso: string | null) {
+  if (!iso) return "unknown";
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? "unknown" : d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+}
+
+function modelName(alias: string | null) {
+  if (!alias) return "Claude";
+  return `Claude ${alias.charAt(0).toUpperCase()}${alias.slice(1)}`;
+}
+
+function RatingColumn({
+  title,
+  subtitle,
+  rating,
+  sections,
+}: {
+  title: string;
+  subtitle: string;
+  rating: string | null;
+  sections: Section[] | null;
+}) {
+  return (
+    <section className="claude-check__col" aria-label={title}>
+      <header className="claude-check__col-head">
+        <h6 className="claude-check__col-title">{title}</h6>
+        {rating ? <span className={getRatingBadgeClass(rating)}>{rating}</span> : <span className="text-muted small">No rating</span>}
+      </header>
+      <p className="claude-check__col-sub">{subtitle}</p>
+      {sections?.length ? (
+        sections.map((s) => (
+          <div key={s.key} className="claude-check__section">
+            <div className="claude-check__section-label">{s.label}</div>
+            <p className="claude-check__section-text">{s.text}</p>
+          </div>
+        ))
+      ) : (
+        <p className="text-muted small mb-0">No written assessment stored.</p>
+      )}
+    </section>
+  );
+}
+
+/**
+ * Admin-only "Claude Check", next to the manual refresh button: runs the stock's assessment prompt
+ * through Claude (on the Mac, via value-search-pyworker's claude_check.py) so the Ollama assessment can
+ * be compared with Claude's before acting on it. Click once to run; when it finishes (or if a previous
+ * check exists) the comparison opens. Read-only: nothing about the stored assessment changes.
+ */
+export default function ClaudeCheckButton({ symbol }: { symbol: string }) {
+  const { data: session, status: sessionStatus } = useSession();
+  const isAdmin = sessionStatus === "authenticated" && session?.user?.role === "admin";
+
+  const [latest, setLatest] = useState<CheckRequest | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [open, setOpen] = useState(false);
+  const mounted = useIsClient();
+  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const startedHereRef = useRef(false);
+
+  const fetchLatest = useCallback(async () => {
+    const r = await fetch(`/api/admin/claude-check?symbol=${encodeURIComponent(symbol)}`);
+    if (!r.ok) return null;
+    const data: { latestRequest: CheckRequest | null } = await r.json();
+    setLatest(data.latestRequest);
+    return data.latestRequest;
+  }, [symbol]);
+
+  useEffect(() => {
+    if (!isAdmin) return;
+    fetch(`/api/admin/claude-check?symbol=${encodeURIComponent(symbol)}`)
+      .then((r) => (r.ok ? (r.json() as Promise<{ latestRequest: CheckRequest | null }>) : null))
+      .then((data) => data && setLatest(data.latestRequest))
+      .catch(() => {});
+  }, [isAdmin, symbol]);
+
+  const inFlight = latest?.status === "pending" || latest?.status === "processing";
+
+  useEffect(() => {
+    if (!inFlight) return;
+    pollRef.current = setInterval(async () => {
+      const data = await fetchLatest().catch(() => null);
+      if (data?.status === "complete" && startedHereRef.current) {
+        startedHereRef.current = false;
+        setOpen(true);
+      }
+    }, POLL_INTERVAL_MS);
+    return () => {
+      if (pollRef.current !== null) clearInterval(pollRef.current);
+      pollRef.current = null;
+    };
+  }, [inFlight, fetchLatest]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  if (!isAdmin) return null;
+
+  const start = async () => {
+    if (submitting || inFlight) return;
+    setSubmitting(true);
+    try {
+      const r = await fetch("/api/admin/claude-check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ symbol }),
+      });
+      const data = await r.json();
+      if (!r.ok) {
+        setLatest(
+          data.request ?? {
+            id: "", symbol, status: "error", errorMessage: data.message ?? "Could not start the check",
+            createdAt: "", completedAt: null, claudeRating: null, claudeSections: null, claudeModel: null,
+            ollamaRating: null, ollamaSections: null, ollamaAssessedAt: null, durationSeconds: null,
+          },
+        );
+        return;
+      }
+      startedHereRef.current = true;
+      setLatest(data);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (inFlight || submitting) return;
+    if (latest?.status === "complete") setOpen(true);
+    else void start();
+  };
+
+  const working = submitting || inFlight;
+  const hasError = !working && latest?.status === "error";
+  const done = !working && latest?.status === "complete";
+  const title = working
+    ? `Claude is checking ${symbol}…`
+    : hasError
+      ? `${latest?.errorMessage || "Claude check failed"} — click to try again`
+      : done
+        ? `View Claude's check of ${symbol} (${latest?.claudeRating ?? ""})`
+        : `Claude Check: ask Claude for a second opinion on ${symbol}`;
+
+  const modal =
+    open && latest?.status === "complete" && mounted
+      ? createPortal(
+          <>
+            <div className="modal fade show d-block claude-check" role="dialog" aria-modal="true" aria-label={`Claude Check for ${symbol}`} onClick={() => setOpen(false)}>
+              <div className="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl" onClick={(e) => e.stopPropagation()}>
+                <div className="modal-content">
+                  <div className="modal-header">
+                    <h5 className="modal-title d-flex align-items-center gap-2">
+                      <ClaudeMark size={20} />
+                      Claude Check · {symbol}
+                    </h5>
+                    <button type="button" className="btn-close" aria-label="Close" onClick={() => setOpen(false)} />
+                  </div>
+                  <div className="modal-body">
+                    {latest.ollamaRating && latest.claudeRating && (
+                      <p className={`claude-check__verdict${latest.ollamaRating === latest.claudeRating ? " is-agree" : " is-differ"}`}>
+                        {latest.ollamaRating === latest.claudeRating
+                          ? `Claude agrees: both rate ${symbol} ${latest.claudeRating}.`
+                          : `Claude differs: Ollama says ${latest.ollamaRating}, Claude says ${latest.claudeRating}.`}
+                      </p>
+                    )}
+                    <div className="claude-check__cols">
+                      <RatingColumn
+                        title="Ollama (stored assessment)"
+                        subtitle={`Assessed ${when(latest.ollamaAssessedAt)}`}
+                        rating={latest.ollamaRating}
+                        sections={latest.ollamaSections}
+                      />
+                      <RatingColumn
+                        title={modelName(latest.claudeModel)}
+                        subtitle={`Checked ${when(latest.completedAt)}${latest.durationSeconds ? ` · ${latest.durationSeconds}s` : ""}`}
+                        rating={latest.claudeRating}
+                        sections={latest.claudeSections}
+                      />
+                    </div>
+                    <p className="claude-check__note">
+                      Same prompt and data as the Ollama assessment, run through Claude. Nothing stored for this stock was changed.
+                    </p>
+                  </div>
+                  <div className="modal-footer">
+                    <button
+                      type="button"
+                      className="glass-btn glass-btn-secondary"
+                      onClick={() => {
+                        setOpen(false);
+                        void start();
+                      }}
+                    >
+                      Run again
+                    </button>
+                    <button type="button" className="glass-btn glass-btn-primary" onClick={() => setOpen(false)}>
+                      Close
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="modal-backdrop fade show" />
+          </>,
+          document.body,
+        )
+      : null;
+
+  return (
+    <>
+      <button
+        type="button"
+        className={`stock-card__refresh-btn stock-card__claude-btn${working ? " stock-card__claude-btn--working" : ""}${hasError ? " stock-card__refresh-btn--error" : ""}${done ? " stock-card__claude-btn--done" : ""}`}
+        onClick={handleClick}
+        disabled={working}
+        aria-label={title}
+        title={title}
+      >
+        <ClaudeMark size={15} />
+      </button>
+      {modal}
+    </>
+  );
+}
