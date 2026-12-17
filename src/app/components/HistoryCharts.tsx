@@ -1194,9 +1194,10 @@ function PriceHistoryChart({
           )}
           <button
             type="button"
+            role="switch"
+            aria-checked={showSupport}
             className={`history-price-chart__support-toggle${showSupport ? " is-on" : ""}`}
-            aria-pressed={showSupport}
-            title="Show support: past swing lows where the price has turned, and the 200-day average"
+            title="Show support levels: past swing lows where the price has turned, and the 200-day average"
             onClick={() => {
               setShowSupport((v) => {
                 storeSupport(!v);
@@ -1204,7 +1205,10 @@ function PriceHistoryChart({
               });
             }}
           >
-            Support
+            <span>Support levels</span>
+            <span className="history-price-chart__switch" aria-hidden>
+              <span className="history-price-chart__switch-knob" />
+            </span>
           </button>
         </div>
         <div className="history-price-chart__ranges" role="group" aria-label="Chart time range">

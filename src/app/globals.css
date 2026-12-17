@@ -2413,20 +2413,59 @@ button.stock-card__user-pill-trigger[aria-expanded="true"] {
   stroke-linejoin: round;
 }
 
+/* "Support levels" on/off: a labelled switch, so it reads as a control you can flip. */
 .history-price-chart__support-toggle {
-  padding: 0.1rem 0.15rem;
-  border: none;
-  background: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.28rem 0.5rem 0.28rem 0.7rem;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-input);
+  background: transparent;
+  color: var(--text-secondary);
   font-size: 0.78rem;
   font-weight: 600;
-  color: var(--text-secondary);
-  border-bottom: 1px dashed currentColor;
   line-height: 1.2;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
 }
-.history-price-chart__support-toggle:hover { color: var(--accent-fg); }
+.history-price-chart__support-toggle:hover {
+  border-color: color-mix(in srgb, var(--status-blue) 50%, transparent);
+  color: var(--text-primary);
+}
+.history-price-chart__support-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
 .history-price-chart__support-toggle.is-on {
+  border-color: color-mix(in srgb, var(--status-blue) 55%, transparent);
+  background: color-mix(in srgb, var(--status-blue) 12%, transparent);
   color: var(--status-blue-ink);
-  border-bottom-style: solid;
+}
+.history-price-chart__switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 26px;
+  height: 15px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-tertiary) 45%, transparent);
+  transition: background-color var(--transition-fast);
+}
+.history-price-chart__switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: transform var(--transition-fast);
+}
+.history-price-chart__support-toggle.is-on .history-price-chart__switch {
+  background: var(--status-blue);
+}
+.history-price-chart__support-toggle.is-on .history-price-chart__switch-knob {
+  transform: translateX(11px);
 }
 
 .history-price-chart__period {
