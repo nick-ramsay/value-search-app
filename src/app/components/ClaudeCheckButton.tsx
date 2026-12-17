@@ -76,7 +76,14 @@ function RatingColumn({
  * be compared with Claude's before acting on it. Click once to run; when it finishes (or if a previous
  * check exists) the comparison opens. Read-only: nothing about the stored assessment changes.
  */
-export default function ClaudeCheckButton({ symbol }: { symbol: string }) {
+export default function ClaudeCheckButton({
+  symbol,
+  currentRating,
+}: {
+  symbol: string;
+  /** The rating valuesearch currently shows for this stock; Claude's is compared against it. */
+  currentRating?: string | null;
+}) {
   const { data: session, status: sessionStatus } = useSession();
   const isAdmin = sessionStatus === "authenticated" && session?.user?.role === "admin";
 
@@ -164,6 +171,14 @@ export default function ClaudeCheckButton({ symbol }: { symbol: string }) {
     else void start();
   };
 
+  const norm = (r: string | null | undefined) => (r ?? "").trim().toUpperCase();
+  const valuesearchRating = currentRating || latest?.ollamaRating || null;
+  const disagrees =
+    latest?.status === "complete" &&
+    !!latest.claudeRating &&
+    !!valuesearchRating &&
+    norm(latest.claudeRating) !== norm(valuesearchRating);
+
   const working = submitting || inFlight;
   const hasError = !working && latest?.status === "error";
   const done = !working && latest?.status === "complete";
@@ -172,7 +187,9 @@ export default function ClaudeCheckButton({ symbol }: { symbol: string }) {
     : hasError
       ? `${latest?.errorMessage || "Claude check failed"} — click to try again`
       : done
-        ? `View Claude's check of ${symbol} (${latest?.claudeRating ?? ""})`
+        ? disagrees
+          ? `Claude disagrees: ${latest?.claudeRating} vs valuesearch's ${valuesearchRating}. Click to view.`
+          : `View Claude's check of ${symbol} (${latest?.claudeRating ?? ""})`
         : `Claude Check: ask Claude for a second opinion on ${symbol}`;
 
   const modal =
@@ -190,11 +207,11 @@ export default function ClaudeCheckButton({ symbol }: { symbol: string }) {
                     <button type="button" className="btn-close" aria-label="Close" onClick={() => setOpen(false)} />
                   </div>
                   <div className="modal-body">
-                    {latest.ollamaRating && latest.claudeRating && (
-                      <p className={`claude-check__verdict${latest.ollamaRating === latest.claudeRating ? " is-agree" : " is-differ"}`}>
-                        {latest.ollamaRating === latest.claudeRating
-                          ? `Claude agrees: both rate ${symbol} ${latest.claudeRating}.`
-                          : `Claude differs: Ollama says ${latest.ollamaRating}, Claude says ${latest.claudeRating}.`}
+                    {valuesearchRating && latest.claudeRating && (
+                      <p className={`claude-check__verdict${disagrees ? " is-differ" : " is-agree"}`}>
+                        {disagrees
+                          ? `Claude differs: valuesearch says ${valuesearchRating}, Claude says ${latest.claudeRating}.`
+                          : `Claude agrees: both rate ${symbol} ${latest.claudeRating}.`}
                       </p>
                     )}
                     <div className="claude-check__cols">
@@ -243,13 +260,22 @@ export default function ClaudeCheckButton({ symbol }: { symbol: string }) {
     <>
       <button
         type="button"
-        className={`stock-card__refresh-btn stock-card__claude-btn${working ? " stock-card__claude-btn--working" : ""}${hasError ? " stock-card__refresh-btn--error" : ""}${done ? " stock-card__claude-btn--done" : ""}`}
+        className={`stock-card__refresh-btn stock-card__claude-btn${working ? " stock-card__claude-btn--working" : ""}${hasError ? " stock-card__refresh-btn--error" : ""}${done && !disagrees ? " stock-card__claude-btn--done" : ""}${disagrees ? " stock-card__claude-btn--differs" : ""}`}
         onClick={handleClick}
         disabled={working}
         aria-label={title}
         title={title}
       >
         <ClaudeMark size={15} />
+        {disagrees && (
+          <span className="stock-card__claude-flag" aria-hidden>
+            <svg width="14" height="14" viewBox="0 0 14 14" focusable="false">
+              <circle cx="7" cy="7" r="7" fill="currentColor" />
+              <rect x="6.1" y="3" width="1.8" height="5.2" rx="0.9" fill="#fff" />
+              <circle cx="7" cy="10.2" r="1" fill="#fff" />
+            </svg>
+          </span>
+        )}
       </button>
       {modal}
     </>

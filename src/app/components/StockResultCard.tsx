@@ -420,7 +420,7 @@ export default function StockResultCard({
             />
           )}
           {item.symbol && <StockRefreshButton symbol={item.symbol} />}
-          {item.symbol && <ClaudeCheckButton symbol={item.symbol} />}
+          {item.symbol && <ClaudeCheckButton symbol={item.symbol} currentRating={item.aiRating} />}
         </div>
         {(() => {
           const metaItems = (

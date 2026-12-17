@@ -10578,3 +10578,24 @@ input:-webkit-autofill:focus {
 .claude-check__section-label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-tertiary); }
 .claude-check__section-text { margin: 0.2rem 0 0; font-size: 0.9rem; line-height: 1.55; white-space: pre-line; }
 .claude-check__note { margin: 0.5rem 0 0; font-size: 0.78rem; color: var(--text-tertiary); }
+
+/* Red "!" on the Claude button when Claude's rating differs from valuesearch's. */
+.stock-card__claude-btn { position: relative; }
+.stock-card__claude-flag {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: inline-flex;
+  width: 14px;
+  height: 14px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--status-red);
+  line-height: 1;
+  pointer-events: none;
+}
+
+.stock-card__claude-btn--differs {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--status-red) 45%, transparent);
+}
