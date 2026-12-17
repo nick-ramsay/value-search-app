@@ -10557,27 +10557,104 @@ input:-webkit-autofill:focus {
   border-color: color-mix(in srgb, #d97757 50%, transparent);
   background: color-mix(in srgb, #d97757 18%, transparent);
 }
-.claude-check__verdict {
-  margin: 0 0 1rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: var(--radius-input);
-  font-size: 0.9rem;
+.claude-check .modal-dialog { max-width: 720px; }
+.claude-check__symbol {
+  font-weight: 500;
+  color: var(--text-tertiary);
+}
+.claude-check__ratings {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.9rem 1.1rem;
+}
+.claude-check__rating { display: flex; flex-direction: column; gap: 0.3rem; align-items: flex-start; }
+.claude-check__who {
+  font-size: 0.68rem;
   font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
 }
-.claude-check__verdict.is-agree { background: var(--success-glass); color: var(--success); }
-.claude-check__verdict.is-differ { background: color-mix(in srgb, var(--status-yellow) 18%, transparent); color: var(--text-primary); }
-.claude-check__cols {
+.claude-check__arrow { color: var(--text-tertiary); margin-top: 1rem; }
+.claude-check__none { font-size: 0.8rem; color: var(--text-tertiary); }
+.claude-check__verdict {
+  margin: 0.85rem 0 0;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+.claude-check__verdict::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 0.45rem;
+  border-radius: 50%;
+  vertical-align: 0.05em;
+  background: var(--status-green);
+}
+.claude-check__verdict.is-differ::before { background: var(--status-red); }
+.claude-check__sections { margin-top: 1.1rem; }
+.claude-check__section {
+  padding: 0.95rem 0;
+  border-top: 1px solid var(--glass-border-subtle);
+}
+.claude-check__section-label {
+  margin: 0 0 0.55rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-primary);
+}
+.claude-check__pair {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-  gap: 1.25rem;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem 1.5rem;
 }
-.claude-check__col-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
-.claude-check__col-title { margin: 0; font-weight: 600; }
-.claude-check__col-sub { margin: 0.15rem 0 0.75rem; font-size: 0.78rem; color: var(--text-tertiary); }
-.claude-check__section { margin-bottom: 0.9rem; }
-.claude-check__section-label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-tertiary); }
-.claude-check__section-text { margin: 0.2rem 0 0; font-size: 0.9rem; line-height: 1.55; white-space: pre-line; }
-.claude-check__note { margin: 0.5rem 0 0; font-size: 0.78rem; color: var(--text-tertiary); }
+.claude-check__pair p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+.claude-check__col-label {
+  margin-bottom: 0.2rem;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+/* Wide: the two column labels sit once above the sections. Narrow: columns stack, so each paragraph
+   carries its own label instead. */
+.claude-check__pair--head { padding-bottom: 0.1rem; }
+.claude-check__pair--head .claude-check__col-label { margin: 0; }
+.claude-check__section .claude-check__col-label { display: none; }
+@media (max-width: 575.98px) {
+  .claude-check__pair { grid-template-columns: 1fr; gap: 0.85rem; }
+  .claude-check__pair--head { display: none; }
+  .claude-check__section .claude-check__col-label { display: block; }
+}
+.claude-check__foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--glass-border-subtle);
+  font-size: 0.72rem;
+  color: var(--text-tertiary);
+}
+.claude-check__again {
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+.claude-check__again:hover { text-decoration: underline; }
 
 /* Red "!" on the Claude button when Claude's rating differs from valuesearch's. */
 .stock-card__claude-btn { position: relative; }

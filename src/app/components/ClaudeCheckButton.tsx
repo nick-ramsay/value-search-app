@@ -38,43 +38,44 @@ function modelName(alias: string | null) {
   return `Claude ${alias.charAt(0).toUpperCase()}${alias.slice(1)}`;
 }
 
-function RatingColumn({
-  title,
-  subtitle,
-  rating,
-  sections,
-}: {
-  title: string;
-  subtitle: string;
-  rating: string | null;
-  sections: Section[] | null;
-}) {
-  return (
-    <section className="claude-check__col" aria-label={title}>
-      <header className="claude-check__col-head">
-        <h6 className="claude-check__col-title">{title}</h6>
-        {rating ? <span className={getRatingBadgeClass(rating)}>{rating}</span> : <span className="text-muted small">No rating</span>}
-      </header>
-      <p className="claude-check__col-sub">{subtitle}</p>
-      {sections?.length ? (
-        sections.map((s) => (
-          <div key={s.key} className="claude-check__section">
-            <div className="claude-check__section-label">{s.label}</div>
-            <p className="claude-check__section-text">{s.text}</p>
-          </div>
-        ))
-      ) : (
-        <p className="text-muted small mb-0">No written assessment stored.</p>
-      )}
-    </section>
-  );
+const RATING_ORDER = ["STRONG BUY", "BUY", "NEUTRAL", "SELL", "STRONG SELL"];
+
+/** How Claude's rating sits relative to valuesearch's: more cautious, less cautious, or the same. */
+function verdictText(vs: string | null, claude: string | null) {
+  if (!vs || !claude) return null;
+  const steps = RATING_ORDER.indexOf(claude.toUpperCase()) - RATING_ORDER.indexOf(vs.toUpperCase());
+  if (Number.isNaN(steps)) return null;
+  if (steps === 0) return { tone: "agree", text: "Claude agrees with the valuesearch rating." };
+  const n = Math.abs(steps);
+  return {
+    tone: "differ",
+    text: `Claude is more ${steps > 0 ? "cautious" : "optimistic"}, ${n} step${n === 1 ? "" : "s"} ${steps > 0 ? "lower" : "higher"}.`,
+  };
+}
+
+/** The two assessments' written sections lined up by section, so each can be read against the other. */
+function alignSections(a: Section[] | null, b: Section[] | null) {
+  const rows: { key: string; label: string; left?: string; right?: string }[] = [];
+  const byKey = new Map<string, number>();
+  for (const [side, list] of [["left", a], ["right", b]] as const) {
+    for (const sec of list ?? []) {
+      let i = byKey.get(sec.key);
+      if (i === undefined) {
+        i = rows.length;
+        byKey.set(sec.key, i);
+        rows.push({ key: sec.key, label: sec.label });
+      }
+      rows[i][side] = sec.text;
+    }
+  }
+  return rows;
 }
 
 /**
  * Admin-only "Claude Check", next to the manual refresh button: runs the stock's assessment prompt
  * through Claude (on the Mac, via value-search-pyworker's claude_check.py) so the Ollama assessment can
- * be compared with Claude's before acting on it. Click once to run; when it finishes (or if a previous
- * check exists) the comparison opens. Read-only: nothing about the stored assessment changes.
+ * be compared with Claude's before acting on it. Click once to run; when it finishes the button shows the
+ * outcome (a red ! if Claude disagrees) and a click opens the comparison. Read-only: nothing about the stored assessment changes.
  */
 export default function ClaudeCheckButton({
   symbol,
@@ -92,7 +93,6 @@ export default function ClaudeCheckButton({
   const [open, setOpen] = useState(false);
   const mounted = useIsClient();
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const startedHereRef = useRef(false);
 
   const fetchLatest = useCallback(async () => {
     const r = await fetch(`/api/admin/claude-check?symbol=${encodeURIComponent(symbol)}`);
@@ -115,11 +115,7 @@ export default function ClaudeCheckButton({
   useEffect(() => {
     if (!inFlight) return;
     pollRef.current = setInterval(async () => {
-      const data = await fetchLatest().catch(() => null);
-      if (data?.status === "complete" && startedHereRef.current) {
-        startedHereRef.current = false;
-        setOpen(true);
-      }
+      await fetchLatest().catch(() => null);
     }, POLL_INTERVAL_MS);
     return () => {
       if (pollRef.current !== null) clearInterval(pollRef.current);
@@ -156,7 +152,6 @@ export default function ClaudeCheckButton({
         );
         return;
       }
-      startedHereRef.current = true;
       setLatest(data);
     } finally {
       setSubmitting(false);
@@ -192,60 +187,82 @@ export default function ClaudeCheckButton({
           : `View Claude's check of ${symbol} (${latest?.claudeRating ?? ""})`
         : `Claude Check: ask Claude for a second opinion on ${symbol}`;
 
+  const verdict = latest ? verdictText(valuesearchRating, latest.claudeRating) : null;
+  const rows = latest ? alignSections(latest.ollamaSections, latest.claudeSections) : [];
+
   const modal =
     open && latest?.status === "complete" && mounted
       ? createPortal(
           <>
-            <div className="modal fade show d-block claude-check" role="dialog" aria-modal="true" aria-label={`Claude Check for ${symbol}`} onClick={() => setOpen(false)}>
-              <div className="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl" onClick={(e) => e.stopPropagation()}>
+            <div
+              className="modal fade show d-block score-breakdown-modal claude-check"
+              role="dialog"
+              aria-modal="true"
+              aria-label={`Claude Check for ${symbol}`}
+              onClick={() => setOpen(false)}
+            >
+              <div className="modal-dialog modal-dialog-centered modal-dialog-scrollable" onClick={(e) => e.stopPropagation()}>
                 <div className="modal-content">
                   <div className="modal-header">
                     <h5 className="modal-title d-flex align-items-center gap-2">
-                      <ClaudeMark size={20} />
-                      Claude Check · {symbol}
+                      <ClaudeMark size={18} />
+                      Claude Check
+                      <span className="claude-check__symbol">{symbol}</span>
                     </h5>
                     <button type="button" className="btn-close" aria-label="Close" onClick={() => setOpen(false)} />
                   </div>
                   <div className="modal-body">
-                    {valuesearchRating && latest.claudeRating && (
-                      <p className={`claude-check__verdict${disagrees ? " is-differ" : " is-agree"}`}>
-                        {disagrees
-                          ? `Claude differs: valuesearch says ${valuesearchRating}, Claude says ${latest.claudeRating}.`
-                          : `Claude agrees: both rate ${symbol} ${latest.claudeRating}.`}
-                      </p>
-                    )}
-                    <div className="claude-check__cols">
-                      <RatingColumn
-                        title="Ollama (stored assessment)"
-                        subtitle={`Assessed ${when(latest.ollamaAssessedAt)}`}
-                        rating={latest.ollamaRating}
-                        sections={latest.ollamaSections}
-                      />
-                      <RatingColumn
-                        title={modelName(latest.claudeModel)}
-                        subtitle={`Checked ${when(latest.completedAt)}${latest.durationSeconds ? ` · ${latest.durationSeconds}s` : ""}`}
-                        rating={latest.claudeRating}
-                        sections={latest.claudeSections}
-                      />
+                    <div className="claude-check__ratings">
+                      <div className="claude-check__rating">
+                        <span className="claude-check__who">valuesearch</span>
+                        {valuesearchRating ? <span className={getRatingBadgeClass(valuesearchRating)}>{valuesearchRating}</span> : <span className="claude-check__none">None</span>}
+                      </div>
+                      <i className="bi bi-arrow-right claude-check__arrow" aria-hidden />
+                      <div className="claude-check__rating">
+                        <span className="claude-check__who">{modelName(latest.claudeModel)}</span>
+                        {latest.claudeRating ? <span className={getRatingBadgeClass(latest.claudeRating)}>{latest.claudeRating}</span> : <span className="claude-check__none">None</span>}
+                      </div>
                     </div>
-                    <p className="claude-check__note">
-                      Same prompt and data as the Ollama assessment, run through Claude. Nothing stored for this stock was changed.
-                    </p>
-                  </div>
-                  <div className="modal-footer">
-                    <button
-                      type="button"
-                      className="glass-btn glass-btn-secondary"
-                      onClick={() => {
-                        setOpen(false);
-                        void start();
-                      }}
-                    >
-                      Run again
-                    </button>
-                    <button type="button" className="glass-btn glass-btn-primary" onClick={() => setOpen(false)}>
-                      Close
-                    </button>
+                    {verdict && <p className={`claude-check__verdict is-${verdict.tone}`}>{verdict.text}</p>}
+
+                    <div className="claude-check__sections">
+                      <div className="claude-check__pair claude-check__pair--head" aria-hidden>
+                        <div className="claude-check__col-label">valuesearch</div>
+                        <div className="claude-check__col-label">Claude</div>
+                      </div>
+                      {rows.map((r) => (
+                        <section key={r.key} className="claude-check__section">
+                          <h6 className="claude-check__section-label">{r.label}</h6>
+                          <div className="claude-check__pair">
+                            <div>
+                              <div className="claude-check__col-label">valuesearch</div>
+                              <p>{r.left ?? "—"}</p>
+                            </div>
+                            <div>
+                              <div className="claude-check__col-label">Claude</div>
+                              <p>{r.right ?? "—"}</p>
+                            </div>
+                          </div>
+                        </section>
+                      ))}
+                    </div>
+
+                    <footer className="claude-check__foot">
+                      <span>
+                        Assessed {when(latest.ollamaAssessedAt)} · Claude checked {when(latest.completedAt)}
+                        {latest.durationSeconds ? ` · ${latest.durationSeconds}s` : ""}. Nothing stored was changed.
+                      </span>
+                      <button
+                        type="button"
+                        className="claude-check__again"
+                        onClick={() => {
+                          setOpen(false);
+                          void start();
+                        }}
+                      >
+                        <i className="bi bi-arrow-repeat" aria-hidden /> Run again
+                      </button>
+                    </footer>
                   </div>
                 </div>
               </div>
