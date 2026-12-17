@@ -1038,10 +1038,39 @@ function PriceHistoryChart({
       };
     }
 
+    // Trend line: least-squares fit of ln(close) against trading-day index over the visible
+    // range (log-linear, i.e. a constant % growth rate). Prices compound, so a straight line
+    // through dollar prices drifts away from the data on multi-year ranges; this one doesn't.
+    // Drawn as a gently curved segment from the first to the last point.
+    let trend: { d: string; up: boolean; annualPct: number } | null = null;
+    if (n >= 3 && values.every((v) => v > 0)) {
+      const logs = values.map((v) => Math.log(v));
+      const meanX = (n - 1) / 2;
+      const meanY = logs.reduce((a, b) => a + b, 0) / n;
+      let num = 0;
+      let den = 0;
+      for (let i = 0; i < n; i++) {
+        num += (i - meanX) * (logs[i] - meanY);
+        den += (i - meanX) ** 2;
+      }
+      const slope = den ? num / den : 0;
+      const at = (i: number) => Math.exp(meanY + slope * (i - meanX));
+      const steps = Math.min(n - 1, 48);
+      const parts: string[] = [];
+      for (let k = 0; k <= steps; k++) {
+        const i = (k / steps) * (n - 1);
+        const x = axis.xs[0] + (i / (n - 1)) * (axis.xs[n - 1] - axis.xs[0]);
+        parts.push(`${k === 0 ? "M" : "L"} ${x.toFixed(2)} ${yAt(at(i)).toFixed(2)}`);
+      }
+      // ~252 trading days a year
+      trend = { d: parts.join(" "), up: slope >= 0, annualPct: (Math.exp(slope * 252) - 1) * 100 };
+    }
+
     return {
       points,
       lineD,
       areaD,
+      trend,
       tickYs,
       bars,
       barW,
@@ -1103,6 +1132,15 @@ function PriceHistoryChart({
           <span className="history-price-chart__period">
             {formatDateLabel(first.date)} – {formatDateLabel(last.date)}
           </span>
+          {layout.trend && (
+            <span
+              className="history-price-chart__period"
+              title="Dashed line: log-linear trend (steady % growth) fitted to the closes in this range"
+            >
+              Trend {layout.trend.annualPct >= 0 ? "+" : "−"}
+              {Math.abs(layout.trend.annualPct).toFixed(layout.trend.annualPct > 99 ? 0 : 1)}%/yr
+            </span>
+          )}
         </div>
         <div className="history-price-chart__ranges" role="group" aria-label="Chart time range">
           {visibleChartRanges(data).map((r) => (
@@ -1239,6 +1277,23 @@ function PriceHistoryChart({
             strokeLinecap="round"
             strokeLinejoin="round"
           />
+
+          {layout.trend && (
+            <g pointerEvents="none">
+              <clipPath id="price-trend-clip">
+                <rect x={marginLeft} y={priceTop} width={plotW} height={priceH} />
+              </clipPath>
+              <path
+                clipPath="url(#price-trend-clip)"
+                d={layout.trend.d}
+                fill="none"
+                style={{ stroke: layout.trend.up ? "var(--pc-up)" : "var(--pc-down)" }}
+                strokeWidth={1.75}
+                strokeDasharray="6 4"
+                strokeLinecap="round"
+              />
+            </g>
+          )}
 
           {layout.bars.map((b, i) => (
             <rect
