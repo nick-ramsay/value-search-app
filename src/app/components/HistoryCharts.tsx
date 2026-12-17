@@ -898,19 +898,20 @@ const PRICE_CHART_HEIGHT = 300;
 const PRICE_VOLUME_HEIGHT = 48;
 const PRICE_RANGE_STORAGE_KEY = "valueSearch.priceChartRange";
 const PRICE_SUPPORT_STORAGE_KEY = "valueSearch.priceChartSupport";
+const PRICE_MA200_STORAGE_KEY = "valueSearch.priceChartMa200";
 
-function readStoredSupport(): boolean {
+function readStoredFlag(key: string): boolean {
   if (typeof window === "undefined") return false;
   try {
-    return window.localStorage.getItem(PRICE_SUPPORT_STORAGE_KEY) === "1";
+    return window.localStorage.getItem(key) === "1";
   } catch {
     return false;
   }
 }
 
-function storeSupport(on: boolean): void {
+function storeFlag(key: string, on: boolean): void {
   try {
-    window.localStorage.setItem(PRICE_SUPPORT_STORAGE_KEY, on ? "1" : "0");
+    window.localStorage.setItem(key, on ? "1" : "0");
   } catch {
     // remembering the choice is a convenience only
   }
@@ -951,7 +952,8 @@ function PriceHistoryChart({
 }) {
   const { ref, width } = useChartWidth();
   const [rangeChoice, setRangeChoice] = useState<ChartRange | null>(() => readStoredRange());
-  const [showSupport, setShowSupport] = useState<boolean>(() => readStoredSupport());
+  const [showSupport, setShowSupport] = useState<boolean>(() => readStoredFlag(PRICE_SUPPORT_STORAGE_KEY));
+  const [showMa, setShowMa] = useState<boolean>(() => readStoredFlag(PRICE_MA200_STORAGE_KEY));
 
   const available = useMemo(
     () =>
@@ -1096,6 +1098,8 @@ function PriceHistoryChart({
       support = swingLowSupport(values, lastValue)
         .filter((l) => l.price >= domainMin && l.price <= domainMax)
         .map((l) => ({ y: yAt(l.price), price: l.price, touches: l.touches }));
+    }
+    if (showMa) {
       const fullSma = simpleMovingAverage(data.map((d) => d.value), 200);
       const offset = data.length - n;
       const parts: string[] = [];
@@ -1124,10 +1128,27 @@ function PriceHistoryChart({
       startY: yAt(visible[0].value),
       lastY: yAt(visible[n - 1].value),
     };
-  }, [visible, data, showSupport, plotW, priceTop, priceH, priceBottom, volumeH, hasVolume, firedKind, width]);
+  }, [visible, data, showSupport, showMa, plotW, priceTop, priceH, priceBottom, volumeH, hasVolume, firedKind, width]);
 
   const xs = useMemo(() => layout?.points.map((p) => p.x) ?? [], [layout]);
   const hover = useChartHover(xs, marginLeft, marginLeft + plotW);
+
+  // Overlay values are tagged on the price axis, like the latest-price tag, instead of printing text
+  // over the plot. A tag is dropped when it would sit on top of a stronger one (the latest price wins).
+  const axisTags = useMemo(() => {
+    if (!layout) return [] as { y: number; label: string; color: string }[];
+    const wanted: { y: number; label: string; color: string; rank: number }[] = [];
+    for (const l of layout.support) wanted.push({ y: l.y, label: formatPriceFull(l.price), color: "var(--status-blue)", rank: 1 + l.touches });
+    if (layout.sma200) wanted.push({ y: layout.sma200.lastY, label: formatPriceFull(layout.sma200.lastV), color: "var(--status-orange)", rank: 1 });
+    wanted.sort((a, b) => b.rank - a.rank);
+    const kept: { y: number; label: string; color: string }[] = [];
+    for (const t of wanted) {
+      if (Math.abs(t.y - layout.lastY) < 18) continue;
+      if (kept.some((k) => Math.abs(k.y - t.y) < 18)) continue;
+      kept.push({ y: t.y, label: t.label, color: t.color });
+    }
+    return kept;
+  }, [layout]);
 
   if (!data.length || !layout) {
     return (
@@ -1177,39 +1198,6 @@ function PriceHistoryChart({
           <span className="history-price-chart__period">
             {formatDateLabel(first.date)} – {formatDateLabel(last.date)}
           </span>
-          {layout.trend && (
-            <span
-              className={`history-price-chart__trend history-price-chart__trend--${layout.trend.up ? "up" : "down"}`}
-              title="Dashed line: log-linear trend (steady % growth) fitted to the closes in this range"
-            >
-              <svg width="20" height="8" viewBox="0 0 20 8" aria-hidden focusable="false">
-                <line x1="1" y1="4" x2="19" y2="4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeDasharray="4 3" />
-              </svg>
-              <span className="history-price-chart__trend-label">Trend</span>
-              <span className="history-price-chart__trend-value">
-                {layout.trend.annualPct >= 0 ? "+" : "−"}
-                {Math.abs(layout.trend.annualPct).toFixed(layout.trend.annualPct > 99 ? 0 : 1)}%/yr
-              </span>
-            </span>
-          )}
-          <button
-            type="button"
-            role="switch"
-            aria-checked={showSupport}
-            className={`history-price-chart__support-toggle${showSupport ? " is-on" : ""}`}
-            title="Show support levels: past swing lows where the price has turned, and the 200-day average"
-            onClick={() => {
-              setShowSupport((v) => {
-                storeSupport(!v);
-                return !v;
-              });
-            }}
-          >
-            <span>Support levels</span>
-            <span className="history-price-chart__switch" aria-hidden>
-              <span className="history-price-chart__switch-knob" />
-            </span>
-          </button>
         </div>
         <div className="history-price-chart__ranges" role="group" aria-label="Chart time range">
           {visibleChartRanges(data).map((r) => (
@@ -1310,7 +1298,7 @@ function PriceHistoryChart({
               />
               {/* The latest-price tag covers this spot — drop the label instead of
                   letting the two overlap into unreadable text. */}
-              {Math.abs(t.y - layout.lastY) >= 12 && (
+              {Math.abs(t.y - layout.lastY) >= 12 && !axisTags.some((a) => Math.abs(a.y - t.y) < 12) && (
                 <text
                   x={width - edgeInset - 4}
                   y={t.y}
@@ -1347,29 +1335,19 @@ function PriceHistoryChart({
             strokeLinejoin="round"
           />
 
-          {showSupport && (
+          {(showSupport || showMa) && (
             <g pointerEvents="none">
               <clipPath id="price-support-clip">
                 <rect x={marginLeft} y={priceTop} width={plotW} height={priceH} />
               </clipPath>
               <g clipPath="url(#price-support-clip)">
-                {layout.sma200 && (
-                  <>
-                    <path d={layout.sma200.d} fill="none" style={{ stroke: "var(--status-orange)" }} strokeWidth={1.5} opacity={0.95} />
-                    <text
-                      x={marginLeft + plotW - 4}
-                      y={layout.sma200.lastY + 13}
-                      textAnchor="end"
-                      fill="currentColor"
-                      className="history-price-chart__support-label"
-                    >
-                      200-day avg {formatPriceFull(layout.sma200.lastV)}
-                    </text>
-                  </>
+                {showMa && layout.sma200 && (
+                  <path d={layout.sma200.d} fill="none" style={{ stroke: "var(--status-orange)" }} strokeWidth={1.5} opacity={0.95} />
                 )}
-                {layout.support.map((l, idx, all) => (
-                  <g key={l.price}>
+                {showSupport &&
+                  layout.support.map((l) => (
                     <line
+                      key={l.price}
                       x1={marginLeft}
                       x2={marginLeft + plotW}
                       y1={l.y}
@@ -1379,25 +1357,7 @@ function PriceHistoryChart({
                       strokeDasharray="1.5 4"
                       strokeLinecap="round"
                     />
-                    {/* Lines closer than a label's height would print on top of each other; the
-                        strongest of such neighbours keeps its label, the rest keep just the line. */}
-                    {!all.some(
-                      (o, j) =>
-                        j !== idx &&
-                        Math.abs(o.y - l.y) < 13 &&
-                        (o.touches > l.touches || (o.touches === l.touches && j < idx)),
-                    ) && (
-                      <text
-                        x={marginLeft + 4}
-                        y={l.y - 4}
-                        fill="currentColor"
-                        className="history-price-chart__support-label"
-                      >
-                        Support {formatPriceFull(l.price)} · {l.touches}×
-                      </text>
-                    )}
-                  </g>
-                ))}
+                  ))}
               </g>
             </g>
           )}
@@ -1429,6 +1389,22 @@ function PriceHistoryChart({
               style={{ fill: b.up ? "var(--pc-up)" : "var(--pc-down)" }}
               opacity={0.38}
             />
+          ))}
+
+          {axisTags.map((t) => (
+            <g key={`${t.color}-${t.y}`} pointerEvents="none">
+              <rect x={width - edgeInset - tagW} y={t.y - 8} width={tagW} height={16} rx={4} style={{ fill: t.color }} opacity={0.92} />
+              <text
+                x={width - edgeInset - tagW / 2}
+                y={t.y}
+                textAnchor="middle"
+                dominantBaseline="middle"
+                fill="#fff"
+                style={{ fontSize: "10px", fontWeight: 700 }}
+              >
+                {t.label}
+              </text>
+            </g>
           ))}
 
           {/* Latest-price tag on the axis, like a finance app's last-trade marker. */}
@@ -1497,6 +1473,49 @@ function PriceHistoryChart({
             extra={hasVolume ? `Vol ${formatCompactVolume(hoverPoint.volume)}` : undefined}
           />
         )}
+      </div>
+
+      <div className="history-price-chart__legend">
+        {layout.trend && (
+          <span
+            className={`history-price-chart__legend-item history-price-chart__legend-item--trend history-price-chart__trend--${layout.trend.up ? "up" : "down"}`}
+            title="The dashed line on the chart: a steady percentage growth rate fitted to the closes in this range"
+          >
+            <svg width="22" height="8" viewBox="0 0 22 8" aria-hidden focusable="false">
+              <line x1="1" y1="4" x2="21" y2="4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeDasharray="4 3" />
+            </svg>
+            Trend <strong>{layout.trend.annualPct >= 0 ? "+" : "−"}{Math.abs(layout.trend.annualPct).toFixed(layout.trend.annualPct > 99 ? 0 : 1)}%/yr</strong>
+          </span>
+        )}
+        <span className="history-price-chart__legend-spacer" aria-hidden />
+        <button
+          type="button"
+          className={`history-price-chart__legend-toggle${showSupport ? " is-on" : ""}`}
+          aria-pressed={showSupport}
+          title="Support: past price levels where the stock has repeatedly turned back up. Descriptive, not a prediction."
+          onClick={() => setShowSupport((v) => (storeFlag(PRICE_SUPPORT_STORAGE_KEY, !v), !v))}
+          style={{ ["--ov" as string]: "var(--status-blue)" }}
+        >
+          <svg width="18" height="8" viewBox="0 0 18 8" aria-hidden focusable="false">
+            <line x1="1" y1="4" x2="17" y2="4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeDasharray="1.5 3.5" />
+          </svg>
+          Support
+          {showSupport && <span className="history-price-chart__legend-count">{layout.support.length}</span>}
+        </button>
+        <button
+          type="button"
+          className={`history-price-chart__legend-toggle${showMa ? " is-on" : ""}`}
+          aria-pressed={showMa}
+          title="200-day average: the average close of the last 200 trading days. Often acts as support in an uptrend."
+          onClick={() => setShowMa((v) => (storeFlag(PRICE_MA200_STORAGE_KEY, !v), !v))}
+          style={{ ["--ov" as string]: "var(--status-orange)" }}
+        >
+          <svg width="18" height="8" viewBox="0 0 18 8" aria-hidden focusable="false">
+            <line x1="1" y1="4" x2="17" y2="4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+          200-day avg
+          {showMa && layout.sma200 && <span className="history-price-chart__legend-count">{formatPriceFull(layout.sma200.lastV)}</span>}
+        </button>
       </div>
     </div>
   );

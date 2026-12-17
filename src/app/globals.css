@@ -2383,89 +2383,70 @@ button.stock-card__user-pill-trigger[aria-expanded="true"] {
   font-size: 0.7em;
 }
 
-.history-price-chart__trend {
+/* Legend row under the chart: the trend stat on the left, and the two optional overlays as small
+   toggles on the right. Each toggle carries a swatch of its line, so the chart is its own key. */
+.history-price-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.5rem;
+  margin-top: 0.55rem;
+}
+.history-price-chart__legend-spacer { flex: 1 1 0; }
+.history-price-chart__legend-item {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.history-price-chart__trend--up { color: var(--pc-up); }
-.history-price-chart__trend--down { color: var(--pc-down); }
-.history-price-chart__trend-label {
+  gap: 0.4rem;
   font-size: 0.78rem;
   font-weight: 500;
   color: var(--text-secondary);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
-.history-price-chart__trend-value {
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
+.history-price-chart__legend-item strong { font-weight: 700; }
+.history-price-chart__trend--up { color: var(--pc-up); }
+.history-price-chart__trend--down { color: var(--pc-down); }
+.history-price-chart__legend-item--trend { color: var(--text-secondary); }
+.history-price-chart__legend-item--trend strong,
+.history-price-chart__legend-item--trend svg { color: inherit; }
+.history-price-chart--up .history-price-chart__legend-item--trend strong,
+.history-price-chart--up .history-price-chart__legend-item--trend svg { color: var(--pc-up); }
+.history-price-chart--down .history-price-chart__legend-item--trend strong,
+.history-price-chart--down .history-price-chart__legend-item--trend svg { color: var(--pc-down); }
 
-.history-price-chart__support-label {
-  font-size: 10px;
-  font-weight: 600;
-  /* a halo in the page's field colour keeps the text readable over the price line */
-  paint-order: stroke;
-  stroke: var(--input-bg);
-  stroke-width: 2.5px;
-  stroke-linejoin: round;
-}
-
-/* "Support levels" on/off: a labelled switch, so it reads as a control you can flip. */
-.history-price-chart__support-toggle {
+.history-price-chart__legend-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.28rem 0.5rem 0.28rem 0.7rem;
+  gap: 0.4rem;
+  padding: 0.25rem 0.6rem;
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-input);
   background: transparent;
-  color: var(--text-secondary);
-  font-size: 0.78rem;
+  color: var(--text-tertiary);
+  font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.2;
   transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
 }
-.history-price-chart__support-toggle:hover {
-  border-color: color-mix(in srgb, var(--status-blue) 50%, transparent);
+.history-price-chart__legend-toggle svg { color: var(--text-tertiary); opacity: 0.7; }
+.history-price-chart__legend-toggle:hover {
+  border-color: color-mix(in srgb, var(--ov) 55%, transparent);
   color: var(--text-primary);
 }
-.history-price-chart__support-toggle:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
+.history-price-chart__legend-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.history-price-chart__legend-toggle.is-on {
+  border-color: color-mix(in srgb, var(--ov) 55%, transparent);
+  background: color-mix(in srgb, var(--ov) 12%, transparent);
+  color: var(--text-primary);
 }
-.history-price-chart__support-toggle.is-on {
-  border-color: color-mix(in srgb, var(--status-blue) 55%, transparent);
-  background: color-mix(in srgb, var(--status-blue) 12%, transparent);
-  color: var(--status-blue-ink);
-}
-.history-price-chart__switch {
-  position: relative;
-  flex-shrink: 0;
-  width: 26px;
-  height: 15px;
+.history-price-chart__legend-toggle.is-on svg { color: var(--ov); opacity: 1; }
+.history-price-chart__legend-count {
+  min-width: 1.1rem;
+  padding: 0 0.25rem;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--text-tertiary) 45%, transparent);
-  transition: background-color var(--transition-fast);
-}
-.history-price-chart__switch-knob {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-  transition: transform var(--transition-fast);
-}
-.history-price-chart__support-toggle.is-on .history-price-chart__switch {
-  background: var(--status-blue);
-}
-.history-price-chart__support-toggle.is-on .history-price-chart__switch-knob {
-  transform: translateX(11px);
+  background: color-mix(in srgb, var(--ov) 22%, transparent);
+  font-size: 0.68rem;
+  text-align: center;
 }
 
 .history-price-chart__period {
