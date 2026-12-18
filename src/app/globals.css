@@ -10763,32 +10763,71 @@ input:-webkit-autofill:focus {
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--status-red) 45%, transparent);
 }
 
-/* ── Portfolio Advisor (Portfolio page): a manual AI review of the Own and Hold items ─────────── */
+/* ── Portfolio Advisor (Portfolio page): one quiet row that opens into the review ─────────────── */
 .portfolio-advisor {
   margin-top: 0.75rem;
-  padding: 1rem 1.1rem 1.1rem;
+  padding: 0;
 }
-.portfolio-advisor__top {
-  display: flex;
-  align-items: flex-start;
+.portfolio-advisor--locked {
+  flex-direction: row;
+  align-items: center;
   justify-content: space-between;
-  gap: 0.75rem 1rem;
-  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.7rem 1rem;
 }
+.portfolio-advisor__header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.7rem 1rem;
+  border: none;
+  border-radius: inherit;
+  background: transparent;
+  text-align: left;
+}
+.portfolio-advisor__header:hover { background: var(--accent-glass); }
+.portfolio-advisor__header:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .portfolio-advisor__title {
   margin: 0;
-  font-size: 1rem;
+  font-size: 0.9375rem;
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--text-primary);
+  white-space: nowrap;
 }
-.portfolio-advisor__sub {
-  margin: 0.15rem 0 0;
-  font-size: 0.8125rem;
+.portfolio-advisor__peek {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  flex: 1 1 auto;
+  justify-content: flex-end;
+  font-size: 0.78rem;
   color: var(--text-secondary);
+  text-align: right;
 }
+.portfolio-advisor--locked .portfolio-advisor__peek { flex: 0 1 auto; }
+/* Phones: the title and chevron share the first line, the one-line summary sits under the title. */
+@media (max-width: 575.98px) {
+  .portfolio-advisor__header { flex-wrap: wrap; row-gap: 0.1rem; }
+  .portfolio-advisor__title { flex: 1 1 auto; }
+  .portfolio-advisor__chevron { order: 2; }
+  .portfolio-advisor__header .portfolio-advisor__peek { order: 3; flex: 1 1 100%; justify-content: flex-start; text-align: left; }
+}
+.portfolio-advisor__chevron { flex-shrink: 0; font-size: 0.8rem; color: var(--text-tertiary); }
+.portfolio-advisor__body { padding: 0 1rem 1rem; border-top: 1px solid var(--glass-border-subtle); }
+.portfolio-advisor__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  flex-wrap: wrap;
+  padding-top: 0.75rem;
+}
+.portfolio-advisor__sub { margin: 0; font-size: 0.8125rem; color: var(--text-secondary); flex: 1 1 14rem; }
 .portfolio-advisor__run {
-  padding: 0.35rem 0.85rem;
+  padding: 0.3rem 0.8rem;
   border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
   border-radius: 999px;
   background: transparent;
@@ -10821,7 +10860,7 @@ input:-webkit-autofill:focus {
 }
 @keyframes portfolioAdvisorSpin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .portfolio-advisor__spinner { animation-duration: 3s; } }
-.portfolio-advisor__result { margin-top: 0.9rem; border-top: 1px solid var(--glass-border-subtle); padding-top: 0.85rem; }
+.portfolio-advisor__result { margin-top: 0.8rem; }
 .portfolio-advisor__meta { margin: 0 0 0.6rem; font-size: 0.75rem; color: var(--text-tertiary); }
 .portfolio-advisor__stale { color: var(--status-yellow-ink); }
 .portfolio-advisor__summary { margin: 0 0 0.6rem; font-size: 0.9rem; line-height: 1.6; color: var(--text-primary); }

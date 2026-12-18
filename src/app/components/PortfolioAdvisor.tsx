@@ -18,7 +18,7 @@ const POLL_MS = 5000;
 
 const GROUPS: { action: AdvisorAction; title: string; hint: string; openByDefault: boolean }[] = [
   { action: "CONSIDER_SELLING", title: "Worth considering selling", hint: "The case for holding has weakened.", openByDefault: true },
-  { action: "WATCH", title: "Keep, but watch", hint: "Fine for now, with a specific concern.", openByDefault: true },
+  { action: "WATCH", title: "Keep, but watch", hint: "Fine for now, with a specific concern.", openByDefault: false },
   { action: "KEEP", title: "Continue holding", hint: "The case for holding is intact.", openByDefault: false },
 ];
 
@@ -79,6 +79,7 @@ export default function PortfolioAdvisor() {
   const [review, setReview] = useState<Review | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
+  const [open, setOpen] = useState(false);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const load = useCallback(async () => {
@@ -135,13 +136,11 @@ export default function PortfolioAdvisor() {
   if (access === null) return null; // nothing to show until we know the account's tier
   if (access === false) {
     return (
-      <section className="card glass-card portfolio-advisor" aria-labelledby="portfolio-advisor-title">
+      <section className="card glass-card portfolio-advisor portfolio-advisor--locked" aria-labelledby="portfolio-advisor-title">
         <h2 className="portfolio-advisor__title" id="portfolio-advisor-title">
           Portfolio Advisor
         </h2>
-        <p className="portfolio-advisor__sub">
-          An AI review of your Own and Hold items against their industries and the economy. Part of the Pro tier.
-        </p>
+        <span className="portfolio-advisor__peek">Part of the Pro tier</span>
       </section>
     );
   }
@@ -150,53 +149,80 @@ export default function PortfolioAdvisor() {
   const nothingToReview = holdingCount === 0;
   const errored = review?.status === "error";
 
+  const counts = (a: AdvisorAction) => result?.holdings.filter((h) => h.action === a).length ?? 0;
+  let peek = "Not run yet";
+  if (nothingToReview) peek = "Nothing marked Own or Hold yet";
+  else if (errored) peek = "The last review didn't finish";
+  else if (result) {
+    const sell = counts("CONSIDER_SELLING");
+    const watch = counts("WATCH");
+    peek = [sell ? `${sell} to consider selling` : "", watch ? `${watch} to watch` : ""].filter(Boolean).join(" · ") || "All holdings look fine";
+    if (review?.stale) peek += " · holdings changed";
+  }
+
   return (
     <section className="card glass-card portfolio-advisor" aria-labelledby="portfolio-advisor-title">
-      <div className="portfolio-advisor__top">
-        <div>
-          <h2 className="portfolio-advisor__title" id="portfolio-advisor-title">
-            Portfolio Advisor
-          </h2>
-          <p className="portfolio-advisor__sub">
-            Reviews your Own and Hold items against their industries and the economy.
-          </p>
-        </div>
-        <button
-          type="button"
-          className="portfolio-advisor__run"
-          onClick={start}
-          disabled={starting || running || nothingToReview || holdingCount === null}
-        >
-          {running ? "Reviewing…" : result || errored ? "Review again" : "Run review"}
-        </button>
-      </div>
-
-      {nothingToReview && <p className="portfolio-advisor__status">Mark a stock as Own or Hold to review it here.</p>}
-      {running && (
-        <p className="portfolio-advisor__status" role="status">
-          <span className="portfolio-advisor__spinner" aria-hidden />
-          Reviewing {holdingCount ?? "your"} holdings. This usually takes around ten minutes, and you can leave this page.
-        </p>
-      )}
-      {!running && errored && (
-        <p className="portfolio-advisor__status is-error">{review?.errorMessage || "The review did not finish. Please try again."}</p>
-      )}
-      {error && <p className="portfolio-advisor__status is-error">{error}</p>}
-
-      {result && !running && (
-        <div className="portfolio-advisor__result">
-          <p className="portfolio-advisor__meta">
-            Reviewed {when(review?.completedAt)} · {result.holdingCount} holdings · {minutes(result.durationSeconds)}
-            {review?.stale && <span className="portfolio-advisor__stale"> · Your holdings have changed since this review</span>}
-          </p>
-          <p className="portfolio-advisor__summary">{result.summary}</p>
-          {result.observations.length > 0 && (
-            <ul className="portfolio-advisor__observations">
-              {result.observations.map((o, i) => (
-                <li key={i}>{o}</li>
-              ))}
-            </ul>
+      <button
+        type="button"
+        className="portfolio-advisor__header"
+        aria-expanded={open}
+        aria-controls="portfolio-advisor-body"
+        onClick={() => setOpen((v) => !v)}
+      >
+        <span className="portfolio-advisor__title" id="portfolio-advisor-title">
+          Portfolio Advisor
+        </span>
+        <span className="portfolio-advisor__peek">
+          {running ? (
+            <>
+              <span className="portfolio-advisor__spinner" aria-hidden />
+              Reviewing…
+            </>
+          ) : (
+            peek
           )}
+        </span>
+        <i className={`bi ${open ? "bi-chevron-up" : "bi-chevron-down"} portfolio-advisor__chevron`} aria-hidden />
+      </button>
+
+      {open && (
+        <div className="portfolio-advisor__body" id="portfolio-advisor-body">
+          <div className="portfolio-advisor__top">
+            <p className="portfolio-advisor__sub">Reviews your Own and Hold items against their industries and the economy.</p>
+            <button
+              type="button"
+              className="portfolio-advisor__run"
+              onClick={start}
+              disabled={starting || running || nothingToReview || holdingCount === null}
+            >
+              {running ? "Reviewing…" : result || errored ? "Review again" : "Run review"}
+            </button>
+          </div>
+
+          {running && (
+            <p className="portfolio-advisor__status" role="status">
+              Reviewing {holdingCount ?? "your"} holdings. This usually takes around ten minutes, and you can leave this page.
+            </p>
+          )}
+          {!running && errored && (
+            <p className="portfolio-advisor__status is-error">{review?.errorMessage || "The review did not finish. Please try again."}</p>
+          )}
+          {error && <p className="portfolio-advisor__status is-error">{error}</p>}
+
+          {result && !running && (
+            <div className="portfolio-advisor__result">
+              <p className="portfolio-advisor__meta">
+                Reviewed {when(review?.completedAt)} · {result.holdingCount} holdings · {minutes(result.durationSeconds)}
+                {review?.stale && <span className="portfolio-advisor__stale"> · Your holdings have changed since this review</span>}
+              </p>
+              <p className="portfolio-advisor__summary">{result.summary}</p>
+              {result.observations.length > 0 && (
+                <ul className="portfolio-advisor__observations">
+                  {result.observations.map((o, i) => (
+                    <li key={i}>{o}</li>
+                  ))}
+                </ul>
+              )}
           {GROUPS.map((g) => {
             const items = result.holdings.filter((h) => h.action === g.action);
             if (items.length === 0) return null;
@@ -219,6 +245,8 @@ export default function PortfolioAdvisor() {
             An assessment tool, not personalised financial advice. It uses the app&apos;s AI assessments, the industry and economy
             assessments, and your position details.
           </p>
+            </div>
+          )}
         </div>
       )}
     </section>
