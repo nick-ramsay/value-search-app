@@ -42,11 +42,16 @@ export default function AboutPage() {
                   How it works
                 </h2>
                 <p>
-                  Each stock is assessed by a locally run AI model (
-                  <code className="about-page-code">gemma4:31b</code>) using current
-                  quote data, fundamentals (such as Price-to-Earnings, moving averages,
+                  Each stock is assessed by locally run AI models: a fast model (
+                  <code className="about-page-code">gemma4:26b-mlx</code>) rates every
+                  stock, and a larger one (
+                  <code className="about-page-code">gemma4:31b-mlx</code>) double-checks
+                  its more optimistic ratings. They use current quote data,
+                  fundamentals (such as Price-to-Earnings, moving averages,
                   Price-to-Sales and Price-to-Book), a summary of recent news, and the
-                  sector, industry and economy assessments for its market.
+                  sector, industry and economy assessments for its market. Ratings are
+                  calibrated to be cautious: a good company is not automatically a good
+                  investment at today&apos;s price.
                 </p>
                 <p className="mb-0">
                   The market-wide write-ups (sector and industry outlooks, the economy
