@@ -80,7 +80,7 @@ export const authOptions: NextAuthOptions = {
           token.firstname = (user as { firstname?: string }).firstname;
           token.lastname = (user as { lastname?: string }).lastname;
         }
-        token.role = (user as { role?: "admin" | "standard" }).role;
+        token.role = (user as { role?: "admin" | "pro" | "free" | "standard" }).role;
       }
       return token;
     },
@@ -91,8 +91,8 @@ export const authOptions: NextAuthOptions = {
           token.firstname as string;
         (session.user as { lastname?: string }).lastname =
           token.lastname as string;
-        (session.user as { role?: "admin" | "standard" }).role =
-          token.role as "admin" | "standard";
+        (session.user as { role?: "admin" | "pro" | "free" | "standard" }).role =
+          token.role as "admin" | "pro" | "free" | "standard";
       }
       return session;
     },

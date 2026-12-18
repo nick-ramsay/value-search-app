@@ -1,7 +1,8 @@
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 
-export type UserRole = "admin" | "standard";
+// "standard" is the pre-tier value; see src/lib/tier.ts (it counts as free).
+export type UserRole = "admin" | "pro" | "free" | "standard";
 
 export interface IUser extends mongoose.Document {
   email: string;
@@ -59,8 +60,8 @@ const UserSchema = new mongoose.Schema<IUser>(
     },
     role: {
       type: String,
-      enum: ["admin", "standard"],
-      default: "standard",
+      enum: ["admin", "pro", "free", "standard"],
+      default: "free",
       required: true,
     },
   },

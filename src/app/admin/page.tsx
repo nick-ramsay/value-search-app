@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth";
 import AppNavbar from "../components/AppNavbar";
 import EconomyAssessmentRefreshButton from "../components/EconomyAssessmentRefreshButton";
 import UndervaluedPicksRefreshButton from "../components/UndervaluedPicksRefreshButton";
+import AdminAccounts from "../components/AdminAccounts";
 
 export const metadata = { title: "Admin" };
 
@@ -42,13 +43,23 @@ export default async function AdminPage() {
               </div>
             </section>
 
-            <section className="card glass-card admin-tool-card mt-4 mb-4" aria-label="Undervalued picks">
+            <section className="card glass-card admin-tool-card mt-4" aria-label="Undervalued picks">
               <div className="card-body">
                 <h3 className="h6 admin-tool-card__title">Undervalued Picks</h3>
                 <UndervaluedPicksRefreshButton />
               </div>
             </section>
 
+
+            <section className="card glass-card admin-tool-card mt-4 mb-4" aria-label="Accounts and tiers">
+              <div className="card-body">
+                <h3 className="h6 admin-tool-card__title">Accounts &amp; Tiers</h3>
+                <p className="admin-accounts__counts">
+                  Free is the default for new accounts. Pro adds the Portfolio Advisor. Admin has everything.
+                </p>
+                <AdminAccounts />
+              </div>
+            </section>
           </div>
         </div>
       </main>

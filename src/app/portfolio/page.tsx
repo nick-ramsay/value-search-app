@@ -2,6 +2,7 @@ import AppNavbar from "../components/AppNavbar";
 import ScoreExplanationModal from "../components/ScoreExplanationModal";
 import PortfolioStatusTabs from "../components/PortfolioStatusTabs";
 import PortfolioCurrentSelection from "../components/PortfolioCurrentSelection";
+import PortfolioAdvisor from "../components/PortfolioAdvisor";
 import { getValueBySymbol } from "@/lib/value-search";
 
 export const metadata = { title: "Portfolio" };
@@ -45,6 +46,7 @@ export default async function PortfolioPage({
               initialSymbol={symbol}
               initialStock={stock}
             />
+            <PortfolioAdvisor />
             <PortfolioStatusTabs />
           </div>
         </div>

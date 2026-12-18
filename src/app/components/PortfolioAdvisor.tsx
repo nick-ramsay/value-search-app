@@ -1,0 +1,226 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { getRatingBadgeClass, toTitleCase } from "@/lib/ai-rating-display";
+import type { AdvisorAction, AdvisorHolding, AdvisorResult } from "@/models/PortfolioAdvisorRequest";
+
+type Review = {
+  id: string;
+  status: "pending" | "processing" | "complete" | "error";
+  errorMessage: string | null;
+  createdAt: string;
+  completedAt: string | null;
+  result: AdvisorResult | null;
+  stale: boolean;
+};
+
+const POLL_MS = 5000;
+
+const GROUPS: { action: AdvisorAction; title: string; hint: string; openByDefault: boolean }[] = [
+  { action: "CONSIDER_SELLING", title: "Worth considering selling", hint: "The case for holding has weakened.", openByDefault: true },
+  { action: "WATCH", title: "Keep, but watch", hint: "Fine for now, with a specific concern.", openByDefault: true },
+  { action: "KEEP", title: "Continue holding", hint: "The case for holding is intact.", openByDefault: false },
+];
+
+function when(iso: string | null | undefined) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+}
+
+function minutes(seconds: number | undefined) {
+  if (!seconds) return "";
+  const m = Math.max(1, Math.round(seconds / 60));
+  return `${m} min`;
+}
+
+function HoldingRow({ h }: { h: AdvisorHolding }) {
+  const gain = typeof h.pnlPct === "number" ? h.pnlPct : null;
+  return (
+    <li className="portfolio-advisor__holding">
+      <div className="portfolio-advisor__holding-head">
+        <span className="portfolio-advisor__symbol">{h.symbol}</span>
+        <span className="portfolio-advisor__name">{h.name}</span>
+        {h.aiRating && <span className={`${getRatingBadgeClass(h.aiRating)} stock-card__badge`}>{toTitleCase(h.aiRating)}</span>}
+        {gain !== null && (
+          <span className={`portfolio-advisor__pnl ${gain >= 0 ? "is-up" : "is-down"}`}>
+            {gain >= 0 ? "+" : "−"}
+            {Math.abs(gain).toFixed(1)}%
+          </span>
+        )}
+      </div>
+      <p className="portfolio-advisor__rationale">{h.rationale}</p>
+      {(h.risks || h.watchFor) && (
+        <details className="portfolio-advisor__more">
+          <summary>Risks and what to watch</summary>
+          {h.risks && (
+            <p>
+              <strong>Main risk.</strong> {h.risks}
+            </p>
+          )}
+          {h.watchFor && (
+            <p>
+              <strong>What would change this view.</strong> {h.watchFor}
+            </p>
+          )}
+        </details>
+      )}
+    </li>
+  );
+}
+
+/**
+ * Portfolio Advisor: a manual AI review of everything the user has marked Own or Hold. One click starts it; the
+ * pyworker on the Mac does the work (about ten minutes for a few dozen holdings) and the result appears here.
+ */
+export default function PortfolioAdvisor() {
+  const [access, setAccess] = useState<boolean | null>(null);
+  const [holdingCount, setHoldingCount] = useState<number | null>(null);
+  const [review, setReview] = useState<Review | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [starting, setStarting] = useState(false);
+  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const load = useCallback(async () => {
+    const r = await fetch("/api/portfolio-advisor");
+    if (!r.ok) return null;
+    const data: { access: boolean; holdingCount: number; latest: Review | null } = await r.json();
+    setAccess(data.access);
+    setHoldingCount(data.holdingCount);
+    setReview(data.latest);
+    return data.latest;
+  }, []);
+
+  useEffect(() => {
+    fetch("/api/portfolio-advisor")
+      .then((r) => (r.ok ? (r.json() as Promise<{ access: boolean; holdingCount: number; latest: Review | null }>) : null))
+      .then((data) => {
+        if (!data) return;
+        setAccess(data.access);
+        setHoldingCount(data.holdingCount);
+        setReview(data.latest);
+      })
+      .catch(() => {});
+  }, []);
+
+  const running = review?.status === "pending" || review?.status === "processing";
+
+  useEffect(() => {
+    if (!running) return;
+    pollRef.current = setInterval(() => void load().catch(() => {}), POLL_MS);
+    return () => {
+      if (pollRef.current !== null) clearInterval(pollRef.current);
+      pollRef.current = null;
+    };
+  }, [running, load]);
+
+  const start = async () => {
+    if (starting || running) return;
+    setStarting(true);
+    setError(null);
+    try {
+      const r = await fetch("/api/portfolio-advisor", { method: "POST" });
+      const data = await r.json();
+      if (!r.ok) {
+        setError(data.message ?? "Could not start the review.");
+        if (data.request) setReview(data.request);
+        return;
+      }
+      setReview(data);
+    } finally {
+      setStarting(false);
+    }
+  };
+
+  if (access === null) return null; // nothing to show until we know the account's tier
+  if (access === false) {
+    return (
+      <section className="card glass-card portfolio-advisor" aria-labelledby="portfolio-advisor-title">
+        <h2 className="portfolio-advisor__title" id="portfolio-advisor-title">
+          Portfolio Advisor
+        </h2>
+        <p className="portfolio-advisor__sub">
+          An AI review of your Own and Hold items against their industries and the economy. Part of the Pro tier.
+        </p>
+      </section>
+    );
+  }
+
+  const result = review?.status === "complete" ? review.result : null;
+  const nothingToReview = holdingCount === 0;
+  const errored = review?.status === "error";
+
+  return (
+    <section className="card glass-card portfolio-advisor" aria-labelledby="portfolio-advisor-title">
+      <div className="portfolio-advisor__top">
+        <div>
+          <h2 className="portfolio-advisor__title" id="portfolio-advisor-title">
+            Portfolio Advisor
+          </h2>
+          <p className="portfolio-advisor__sub">
+            Reviews your Own and Hold items against their industries and the economy.
+          </p>
+        </div>
+        <button
+          type="button"
+          className="portfolio-advisor__run"
+          onClick={start}
+          disabled={starting || running || nothingToReview || holdingCount === null}
+        >
+          {running ? "Reviewing…" : result || errored ? "Review again" : "Run review"}
+        </button>
+      </div>
+
+      {nothingToReview && <p className="portfolio-advisor__status">Mark a stock as Own or Hold to review it here.</p>}
+      {running && (
+        <p className="portfolio-advisor__status" role="status">
+          <span className="portfolio-advisor__spinner" aria-hidden />
+          Reviewing {holdingCount ?? "your"} holdings. This usually takes around ten minutes, and you can leave this page.
+        </p>
+      )}
+      {!running && errored && (
+        <p className="portfolio-advisor__status is-error">{review?.errorMessage || "The review did not finish. Please try again."}</p>
+      )}
+      {error && <p className="portfolio-advisor__status is-error">{error}</p>}
+
+      {result && !running && (
+        <div className="portfolio-advisor__result">
+          <p className="portfolio-advisor__meta">
+            Reviewed {when(review?.completedAt)} · {result.holdingCount} holdings · {minutes(result.durationSeconds)}
+            {review?.stale && <span className="portfolio-advisor__stale"> · Your holdings have changed since this review</span>}
+          </p>
+          <p className="portfolio-advisor__summary">{result.summary}</p>
+          {result.observations.length > 0 && (
+            <ul className="portfolio-advisor__observations">
+              {result.observations.map((o, i) => (
+                <li key={i}>{o}</li>
+              ))}
+            </ul>
+          )}
+          {GROUPS.map((g) => {
+            const items = result.holdings.filter((h) => h.action === g.action);
+            if (items.length === 0) return null;
+            return (
+              <details key={g.action} className="portfolio-advisor__group" open={g.openByDefault}>
+                <summary>
+                  <span className="portfolio-advisor__group-title">{g.title}</span>
+                  <span className="portfolio-advisor__count">{items.length}</span>
+                  <span className="portfolio-advisor__group-hint">{g.hint}</span>
+                </summary>
+                <ul className="portfolio-advisor__list">
+                  {items.map((h) => (
+                    <HoldingRow key={h.symbol} h={h} />
+                  ))}
+                </ul>
+              </details>
+            );
+          })}
+          <p className="portfolio-advisor__note">
+            An assessment tool, not personalised financial advice. It uses the app&apos;s AI assessments, the industry and economy
+            assessments, and your position details.
+          </p>
+        </div>
+      )}
+    </section>
+  );
+}

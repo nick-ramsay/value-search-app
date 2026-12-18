@@ -35,6 +35,13 @@ A Next.js 16 (webpack) + React 19 app styled with Bootstrap 5.3 and a design-tok
 - **Locks and warnings:** editing is locked by default on Monthly Balances. The Unlocked state pulses red (`.mb-bar__item--unlocked`) and respects `prefers-reduced-motion`. Destructive actions on Monthly Balances (deleting a month, archiving an account) confirm in a modal.
 - **Charts:** hand-rolled SVG, no grey plot box, soft gradient area, only the latest point drawn (every point keeps a hover target), always fitted to width, 1Y / 3Y / All range chips.
 
+## Account tiers
+
+- Every account has a tier, stored on the user as `role`: **free** (the default for every new account, including Google sign-ups), **pro** (everything free has, plus the Portfolio Advisor) and **admin** (everything, including all admin tools). The old value `standard` counts as free. Anything unrecognised counts as free, never admin.
+- Logic lives in `src/lib/tier.ts` (`normalizeTier`, `tierAllows(role, feature)`). To put a feature behind a tier, add it to `FEATURE_TIERS` there and check it on the **server** against the tier stored now (not the token), so a change applies without signing in again. The UI should hide or lock the feature, but never be the only check.
+- Admin tools stay admin only. An admin changes tiers in Admin, Accounts & Tiers (`/api/admin/users`); an admin cannot change their own tier.
+- Free accounts see a locked, one-paragraph card for paid features, never a dead button.
+
 ## Phones (390px is the reference width)
 
 - Check every page at 390px and about 1100px. There must be no horizontal page scroll.

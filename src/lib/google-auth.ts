@@ -17,7 +17,7 @@ export type GoogleSignInUser = {
   name: string;
   firstname: string;
   lastname: string;
-  role: "admin" | "standard";
+  role: "admin" | "pro" | "free" | "standard";
 };
 
 /** Thrown for a refusal the sign-in screen can explain (the message is the error code). */
@@ -66,7 +66,7 @@ export async function resolveGoogleUser(profile: GoogleProfileInput): Promise<Go
       lastname,
       googleId,
       approved: true,
-      role: "standard",
+      role: "free",
     });
   }
 

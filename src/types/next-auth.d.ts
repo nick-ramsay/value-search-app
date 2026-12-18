@@ -5,7 +5,7 @@ declare module "next-auth" {
     id?: string;
     firstname?: string;
     lastname?: string;
-    role?: "admin" | "standard";
+    role?: "admin" | "pro" | "free" | "standard";
   }
 
   interface Session {
@@ -13,7 +13,7 @@ declare module "next-auth" {
       id?: string;
       firstname?: string;
       lastname?: string;
-      role?: "admin" | "standard";
+      role?: "admin" | "pro" | "free" | "standard";
     };
   }
 }
@@ -23,6 +23,6 @@ declare module "next-auth/jwt" {
     id?: string;
     firstname?: string;
     lastname?: string;
-    role?: "admin" | "standard";
+    role?: "admin" | "pro" | "free" | "standard";
   }
 }
