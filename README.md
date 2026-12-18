@@ -9,7 +9,7 @@ The home page lists every symbol with an AI assessment (`stock-ai-assessments`),
 - **Recently bottomed** — `priceTrend.bottoming.isBottoming` (fell over recent weeks, shows signs of finding a bottom)
 - **Topping / choppy** — `priceTrend.toppingChop.isToppingChop` (rallied then stalled into a sideways range)
 
-Each result renders as a card (`StockResultCard`) showing price, AI rating, value-score badge (click for the full point breakdown), the bottoming/toppingChop pills above when they fire, and expandable panels for the full AI assessment, a "View trends" panel with three charts (value score over time, AI rating over time, and daily price history with the bottoming/toppingChop window shaded when applicable — `HistoryCharts.tsx`, backed by `/api/value-history`), the raw quote/fundamentals data used to generate the assessment (signed in only), and notes/status tracking (signed in only).
+Each result renders as a card (`StockResultCard`) showing price, AI rating, value-score badge (click for the full point breakdown), the bottoming/toppingChop pills above when they fire, and expandable panels for the full AI assessment, a "View trends" panel with three charts (value score over time, AI rating over time, and daily price history (1W to 10Y ranges, a fitted trend line with its %/yr, the percentage move for the range, and optional Support and 200-day average overlays) with the bottoming/toppingChop window shaded when applicable — `HistoryCharts.tsx`, backed by `/api/value-history`), the raw quote/fundamentals data used to generate the assessment (signed in only), and notes/status tracking (signed in only).
 
 ### Undervalued Picks (`/undervalued-picks`)
 Renders the weekly AI-ranked shortlist from `stock-undervalued-reports` (`_id: "current"`, written by the pyworker's `generate_undervalued_report.py`): each pick shows its thesis/catalyst/bear case plus screening-signal chips — sector/market cap, country (tinted by market tier), any size/liquidity or value-trap warnings that survived selection, and a bottoming/topping-chop price-signal chip when one fired (display only — the pyworker doesn't let this retroactively change which stocks were picked).
@@ -22,6 +22,15 @@ Browse `stock-sector-industry-assessments` (written by `generate_sector_industry
 
 ### Portfolio (`/portfolio`, signed in)
 Track individual symbols against a personal status — `Avoid`, `Watch`, `Queued`, `Own`, `Hold` — plus per-symbol notes, backed by `/api/user-stocks-by-status`, `/api/user-stock-counts`, and `/api/user-stock-labels`.
+
+#### Portfolio Advisor (Pro and Admin tiers)
+A card on the Portfolio page (`PortfolioAdvisor.tsx`, a slim accordion row that opens into the review). **Run review** reviews every Own and Hold item against its own AI assessment, its industry assessment and the economy assessment, plus the position itself (gain or loss against the price paid, sell target, price-trend signals, support levels, notes), and returns Keep / Keep but watch / Worth considering selling for each holding with reasons, a portfolio summary and observations. It is manual: `POST /api/portfolio-advisor` only inserts a request into `portfolio-advisor-requests`; the pyworker's request daemon runs `portfolio_advisor.py` on the local `gemma4:31b-mlx` model (about 8 minutes for ~35 holdings) and writes the result back onto that document, and the card polls `GET /api/portfolio-advisor`. Free accounts see a locked card and get no data; access is checked on the server against the stored tier. Non-admins are limited to 3 reviews a day, 10 minutes apart.
+
+### Account tiers
+Every account has a tier (stored as `role`): **free** (default for new accounts, including Google sign-ups), **pro** (adds the Portfolio Advisor) and **admin** (everything, including the admin tools). `src/lib/tier.ts` is the single place that maps features to tiers (`tierAllows`); the old value `standard` counts as free. Admins change tiers in **Admin, Accounts & Tiers** (`/api/admin/users`); an admin cannot change their own tier.
+
+### Admin tools (`/admin` and the stock card)
+Admin only. Manual refreshes for the economy assessment, undervalued picks and a single stock (the refresh button on a stock card), each a request document the pyworker daemon picks up. **Claude Check** (the Claude button next to the refresh button, `ClaudeCheckButton.tsx`, `/api/admin/claude-check`) runs a stock's assessment prompt through Claude on the Mac and shows it beside the stored Ollama assessment; a red "!" marks a disagreement. Read-only: nothing stored about the stock changes.
 
 ### Authentication
 Email/password auth via NextAuth (`CredentialsProvider`), plus optional **Sign in / Sign up with Google** (`GoogleProvider`, see below), with account creation (`/create-account`, two-step via `/create-account-request`) and password reset (`/reset-password`, `/reset-password-request`) flows that send email through the configured SMTP/Gmail settings below. Monthly Balances and Portfolio are gated behind sign-in; the search/assessments/reports pages are open to everyone, with extra detail (research inputs, notes) unlocked once signed in.
@@ -50,7 +59,7 @@ The app's default collection names match what `value-search-pyworker` writes, bu
 | `MONGODB_SECTOR_INDUSTRIES_COLLECTION` | `stock-sector-industries` | Industry picker narrowed by selected sector(s) |
 | `MONGODB_SCORE_HISTORY_COLLECTION` | `stock-score-history` | "Value score over time" chart |
 | `MONGODB_AI_ASSESSMENTS_HISTORY_COLLECTION` | `stock-ai-assessment-history` | "AI rating over time" chart |
-| `MONGODB_PRICE_HISTORY_COLLECTION` | `stock-price-history` | "Price history" chart + bottoming/toppingChop chart annotations |
+| `MONGODB_PRICE_HISTORY_COLLECTION` | `stock-price-history` | "Price history" chart (about 10 years of daily closes; also holds the stored `supportLevels`) + bottoming/toppingChop chart annotations |
 
 ### Auth & email (for account creation / password reset)
 
@@ -68,7 +77,7 @@ The app's default collection names match what `value-search-pyworker` writes, bu
 
 1. Use a Google OAuth client of type **Web application**: either the one already used for sending email (the Gmail OAuth client) or a new one. Add the authorised redirect URI `<NEXTAUTH_URL>/api/auth/callback/google` (and `http://localhost:3000/api/auth/callback/google` for local development).
 2. Either set `GOOGLE_SIGNIN_ENABLED=true` (reuses `GMAIL_CLIENT_ID` / `GMAIL_CLIENT_SECRET`) or set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, and make sure `NEXTAUTH_URL` is the real site address.
-3. How it behaves: "Continue with Google" signs in or signs up in one step. Only a Google-verified email is accepted. A first-time email creates a standard (never admin) account with no password; an existing account with the same email is linked to the Google identity and keeps its data and role. Google-only users can still set a password with **Reset password**. Accounts marked `disabled: true` are refused.
+3. How it behaves: "Continue with Google" signs in or signs up in one step. Only a Google-verified email is accepted. A first-time email creates a free-tier (never admin) account with no password; an existing account with the same email is linked to the Google identity and keeps its data and role. Google-only users can still set a password with **Reset password**. Accounts marked `disabled: true` are refused.
 
 ### Datadog RUM (optional, client-side)
 
