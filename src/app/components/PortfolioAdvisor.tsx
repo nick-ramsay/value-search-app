@@ -16,10 +16,10 @@ type Review = {
 
 const POLL_MS = 5000;
 
-const GROUPS: { action: AdvisorAction; title: string; hint: string; openByDefault: boolean }[] = [
-  { action: "CONSIDER_SELLING", title: "Worth considering selling", hint: "The case for holding has weakened.", openByDefault: true },
-  { action: "WATCH", title: "Keep, but watch", hint: "Fine for now, with a specific concern.", openByDefault: false },
-  { action: "KEEP", title: "Continue holding", hint: "The case for holding is intact.", openByDefault: false },
+const GROUPS: { action: AdvisorAction; title: string; hint: string; openByDefault: boolean; tone: "sell" | "watch" | "keep" }[] = [
+  { action: "CONSIDER_SELLING", title: "Worth considering selling", hint: "The case for holding has weakened.", openByDefault: true, tone: "sell" },
+  { action: "WATCH", title: "Keep, but watch", hint: "Fine for now, with a specific concern.", openByDefault: false, tone: "watch" },
+  { action: "KEEP", title: "Continue holding", hint: "The case for holding is intact.", openByDefault: false, tone: "keep" },
 ];
 
 function when(iso: string | null | undefined) {
@@ -52,17 +52,24 @@ function HoldingRow({ h }: { h: AdvisorHolding }) {
       <p className="portfolio-advisor__rationale">{h.rationale}</p>
       {(h.risks || h.watchFor) && (
         <details className="portfolio-advisor__more">
-          <summary>Risks and what to watch</summary>
-          {h.risks && (
-            <p>
-              <strong>Main risk.</strong> {h.risks}
-            </p>
-          )}
-          {h.watchFor && (
-            <p>
-              <strong>What would change this view.</strong> {h.watchFor}
-            </p>
-          )}
+          <summary>
+            Risks and what to watch
+            <i className="bi bi-chevron-down" aria-hidden />
+          </summary>
+          <dl>
+            {h.risks && (
+              <>
+                <dt>Main risk</dt>
+                <dd>{h.risks}</dd>
+              </>
+            )}
+            {h.watchFor && (
+              <>
+                <dt>What would change the view</dt>
+                <dd>{h.watchFor}</dd>
+              </>
+            )}
+          </dl>
         </details>
       )}
     </li>
@@ -160,6 +167,14 @@ export default function PortfolioAdvisor() {
     if (review?.stale) peek += " · holdings changed";
   }
 
+  const total = result?.holdings.length ?? 0;
+  const parts = (["CONSIDER_SELLING", "WATCH", "KEEP"] as AdvisorAction[]).map((a, i) => ({
+    key: a,
+    n: counts(a),
+    tone: (["sell", "watch", "keep"] as const)[i],
+    label: ["worth considering selling", "to watch", "to keep"][i],
+  }));
+
   return (
     <section className="card glass-card portfolio-advisor" aria-labelledby="portfolio-advisor-title">
       <button
@@ -169,6 +184,7 @@ export default function PortfolioAdvisor() {
         aria-controls="portfolio-advisor-body"
         onClick={() => setOpen((v) => !v)}
       >
+        <i className="bi bi-stars portfolio-advisor__ai" aria-hidden />
         <span className="portfolio-advisor__title" id="portfolio-advisor-title">
           Portfolio Advisor
         </span>
@@ -195,6 +211,7 @@ export default function PortfolioAdvisor() {
               onClick={start}
               disabled={starting || running || nothingToReview || holdingCount === null}
             >
+              <i className="bi bi-stars" aria-hidden />
               {running ? "Reviewing…" : result || errored ? "Review again" : "Run review"}
             </button>
           </div>
@@ -211,40 +228,69 @@ export default function PortfolioAdvisor() {
 
           {result && !running && (
             <div className="portfolio-advisor__result">
-              <p className="portfolio-advisor__meta">
-                Reviewed {when(review?.completedAt)} · {result.holdingCount} holdings · {minutes(result.durationSeconds)}
-                {review?.stale && <span className="portfolio-advisor__stale"> · Your holdings have changed since this review</span>}
-              </p>
-              <p className="portfolio-advisor__summary">{result.summary}</p>
+              <div className="portfolio-advisor__overview">
+                <p className="portfolio-advisor__meta">
+                  Reviewed {when(review?.completedAt)} · {result.holdingCount} holdings · {minutes(result.durationSeconds)}
+                  {review?.stale && <span className="portfolio-advisor__stale"> · Your holdings have changed since this review</span>}
+                </p>
+                <p className="portfolio-advisor__summary">{result.summary}</p>
+                {total > 0 && (
+                  <>
+                    <div className="portfolio-advisor__split" role="img" aria-label={parts.map((p) => `${p.n} ${p.label}`).join(", ")}>
+                      {parts.map((p) =>
+                        p.n > 0 ? <span key={p.key} className={`portfolio-advisor__split-seg is-${p.tone}`} style={{ flexGrow: p.n }} /> : null,
+                      )}
+                    </div>
+                    <ul className="portfolio-advisor__legend">
+                      {parts.map((p) => (
+                        <li key={p.key}>
+                          <span className={`portfolio-advisor__dot is-${p.tone}`} aria-hidden />
+                          <strong>{p.n}</strong> {p.label}
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </div>
+
               {result.observations.length > 0 && (
-                <ul className="portfolio-advisor__observations">
-                  {result.observations.map((o, i) => (
-                    <li key={i}>{o}</li>
-                  ))}
-                </ul>
+                <div className="portfolio-advisor__block">
+                  <h3 className="portfolio-advisor__block-title">Worth knowing</h3>
+                  <ul className="portfolio-advisor__observations">
+                    {result.observations.map((o, i) => (
+                      <li key={i}>{o}</li>
+                    ))}
+                  </ul>
+                </div>
               )}
-          {GROUPS.map((g) => {
-            const items = result.holdings.filter((h) => h.action === g.action);
-            if (items.length === 0) return null;
-            return (
-              <details key={g.action} className="portfolio-advisor__group" open={g.openByDefault}>
-                <summary>
-                  <span className="portfolio-advisor__group-title">{g.title}</span>
-                  <span className="portfolio-advisor__count">{items.length}</span>
-                  <span className="portfolio-advisor__group-hint">{g.hint}</span>
-                </summary>
-                <ul className="portfolio-advisor__list">
-                  {items.map((h) => (
-                    <HoldingRow key={h.symbol} h={h} />
-                  ))}
-                </ul>
-              </details>
-            );
-          })}
-          <p className="portfolio-advisor__note">
-            An assessment tool, not personalised financial advice. It uses the app&apos;s AI assessments, the industry and economy
-            assessments, and your position details.
-          </p>
+
+              <div className="portfolio-advisor__groups">
+                {GROUPS.map((g) => {
+                  const items = result.holdings.filter((h) => h.action === g.action);
+                  if (items.length === 0) return null;
+                  return (
+                    <details key={g.action} className="portfolio-advisor__group" open={g.openByDefault}>
+                      <summary>
+                        <span className={`portfolio-advisor__dot is-${g.tone}`} aria-hidden />
+                        <span className="portfolio-advisor__group-title">{g.title}</span>
+                        <span className="portfolio-advisor__count">{items.length}</span>
+                        <span className="portfolio-advisor__group-hint">{g.hint}</span>
+                        <i className="bi bi-chevron-down portfolio-advisor__group-chevron" aria-hidden />
+                      </summary>
+                      <ul className="portfolio-advisor__list">
+                        {items.map((h) => (
+                          <HoldingRow key={h.symbol} h={h} />
+                        ))}
+                      </ul>
+                    </details>
+                  );
+                })}
+              </div>
+
+              <p className="portfolio-advisor__note">
+                An assessment tool, not personalised financial advice. It draws on the app&apos;s AI assessments, the industry and
+                economy assessments, and your position details.
+              </p>
             </div>
           )}
         </div>
