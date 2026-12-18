@@ -12,7 +12,9 @@ import {
   formatCompactVolume,
   formatPriceTick,
   simpleMovingAverage,
+  storedSupportForRange,
   swingLowSupport,
+  type StoredSupportLevels,
   isChartRange,
   isRangeAvailable,
   niceTicks,
@@ -57,6 +59,8 @@ type HistoryResponse = {
   priceHistory: HistoryPoint[];
   priceTrend: PriceTrendSummary;
   signalHistory: SignalHistoryEntry[];
+  /** Stored support levels (pyworker support_levels.py); null until computed for this symbol. */
+  supportLevels?: StoredSupportLevels | null;
 };
 
 const SIGNAL_META: Record<string, { label: string; pillClass: string; icon: string }> = {
@@ -946,9 +950,11 @@ function storeRange(range: ChartRange): void {
 function PriceHistoryChart({
   data,
   priceTrend,
+  storedSupport,
 }: {
   data: HistoryPoint[];
   priceTrend: PriceTrendSummary;
+  storedSupport?: StoredSupportLevels | null;
 }) {
   const { ref, width } = useChartWidth();
   const [rangeChoice, setRangeChoice] = useState<ChartRange | null>(() => readStoredRange());
@@ -1095,9 +1101,11 @@ function PriceHistoryChart({
     let sma200: { d: string; lastY: number; lastV: number } | null = null;
     if (showSupport) {
       const lastValue = values[n - 1];
-      support = swingLowSupport(values, lastValue)
-        .filter((l) => l.price >= domainMin && l.price <= domainMax)
-        .map((l) => ({ y: yAt(l.price), price: l.price, touches: l.touches }));
+      // Prefer the levels the pyworker stored; compute from the visible points only if none exist.
+      const levels =
+        storedSupportForRange(storedSupport, range, lastValue, domainMin, domainMax) ??
+        swingLowSupport(values, lastValue).filter((l) => l.price >= domainMin && l.price <= domainMax);
+      support = levels.map((l) => ({ y: yAt(l.price), price: l.price, touches: l.touches }));
     }
     if (showMa) {
       const fullSma = simpleMovingAverage(data.map((d) => d.value), 200);
@@ -1128,7 +1136,7 @@ function PriceHistoryChart({
       startY: yAt(visible[0].value),
       lastY: yAt(visible[n - 1].value),
     };
-  }, [visible, data, showSupport, showMa, plotW, priceTop, priceH, priceBottom, volumeH, hasVolume, firedKind, width]);
+  }, [visible, data, storedSupport, range, showSupport, showMa, plotW, priceTop, priceH, priceBottom, volumeH, hasVolume, firedKind, width]);
 
   const xs = useMemo(() => layout?.points.map((p) => p.x) ?? [], [layout]);
   const hover = useChartHover(xs, marginLeft, marginLeft + plotW);
@@ -1771,6 +1779,7 @@ export function HistoryChartsPanel({
                 <PriceHistoryChart
                   data={state.data.priceHistory}
                   priceTrend={state.data.priceTrend}
+                  storedSupport={state.data.supportLevels}
                 />
               </div>
             )}

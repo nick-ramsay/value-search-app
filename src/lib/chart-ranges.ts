@@ -187,3 +187,36 @@ export function swingLowSupport(
   levels.sort((a, b) => b.touches - a.touches || b.price - a.price);
   return levels.slice(0, max).sort((a, b) => a.price - b.price);
 }
+
+/** The support levels the pyworker stores on each stock-price-history document (support_levels.py):
+ * swing-low levels over fixed look-backs ("1Y" = last 252 trading days, "5Y" = last 1260), plus the
+ * 200-day average. The chart prefers these to recomputing them in the browser. */
+export type StoredSupportLevels = {
+  asOf?: string;
+  windows: Partial<Record<"1Y" | "5Y", { price: number; touches: number; distancePct?: number }[]>>;
+  sma200?: number;
+  sma200DistancePct?: number;
+};
+
+/** From stored levels, the few the chart should draw for the range being viewed: the look-back that
+ * covers the range, only levels below `current` and inside the plotted price span, the `max` nearest
+ * to the price (each already a repeat-touch level, see support_levels.py), lowest price first. Returns null when nothing is stored
+ * for that look-back, so the caller can fall back to computing from the visible points. */
+export function storedSupportForRange(
+  stored: StoredSupportLevels | null | undefined,
+  range: ChartRange,
+  current: number,
+  domainMin: number,
+  domainMax: number,
+  max = 3,
+): SupportLevel[] | null {
+  const key = range === "1W" || range === "1M" || range === "3M" || range === "6M" || range === "1Y" ? "1Y" : "5Y";
+  const levels = stored?.windows?.[key];
+  if (!levels) return null;
+  return levels
+    .filter((l) => l.price < current * 0.995 && l.price >= domainMin && l.price <= domainMax)
+    .sort((a, b) => b.price - a.price) // nearest below the price first: the most actionable levels
+    .slice(0, max)
+    .sort((a, b) => a.price - b.price)
+    .map((l) => ({ price: l.price, touches: l.touches }));
+}

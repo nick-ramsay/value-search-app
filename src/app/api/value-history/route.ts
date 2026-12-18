@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 
 import clientPromise from "@/lib/mongodb";
+import type { StoredSupportLevels } from "@/lib/chart-ranges";
 
 type RawDoc = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -66,11 +67,35 @@ type HistoryResponse = {
   priceTrend: PriceTrendSummary;
   /** Every episode of every signal for this symbol (price_signal_history.py), newest first. */
   signalHistory: SignalHistoryEntry[];
+  /** Stored support levels and 200-day average (support_levels.py), or null when not computed yet. */
+  supportLevels: StoredSupportLevels | null;
 };
 
 type PriceHistoryDoc = {
   prices?: { date?: unknown; close?: unknown; volume?: unknown }[];
+  supportLevels?: unknown;
 };
+
+/** Keeps only well-formed numbers from the stored `supportLevels` field; null if nothing usable. */
+function cleanSupportLevels(raw: unknown): StoredSupportLevels | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as { asOf?: unknown; windows?: Record<string, unknown>; sma200?: unknown; sma200DistancePct?: unknown };
+  const windows: StoredSupportLevels["windows"] = {};
+  for (const key of ["1Y", "5Y"] as const) {
+    const list = r.windows?.[key];
+    if (!Array.isArray(list)) continue;
+    windows[key] = list
+      .map((l) => ({ price: toNumber((l as { price?: unknown }).price), touches: toNumber((l as { touches?: unknown }).touches) }))
+      .filter((l): l is { price: number; touches: number } => l.price !== null && l.touches !== null);
+  }
+  if (!windows["1Y"] && !windows["5Y"]) return null;
+  return {
+    asOf: typeof r.asOf === "string" ? r.asOf : undefined,
+    windows,
+    sma200: toNumber(r.sma200) ?? undefined,
+    sma200DistancePct: toNumber(r.sma200DistancePct) ?? undefined,
+  };
+}
 
 type AssessmentPriceTrendDoc = {
   priceTrend?: {
@@ -384,6 +409,7 @@ export async function GET(request: Request) {
     priceHistory,
     priceTrend,
     signalHistory,
+    supportLevels: cleanSupportLevels(priceHistoryDoc?.supportLevels),
   };
 
   return NextResponse.json(response, { status: 200 });
