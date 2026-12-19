@@ -18,6 +18,7 @@ import {
   DEBT_ACCOUNT_TYPES,
   defaultUnvestedRsuVestingDateIso,
   formatMonthKey,
+  homeEquityUsdForMonth,
   isRealEstateAsset,
   isUnvestedRsuAsset,
   monthKeyCompareDesc,
@@ -1520,6 +1521,11 @@ export default function MonthlyBalancesClient() {
           shortLabel,
           kind: "ok" as const,
           netUsd: summary.net,
+          homeEquityUsd: homeEquityUsdForMonth(
+            accounts,
+            (id) => getSignedLocal(row.monthKey, id),
+            usdRates,
+          ),
         };
       }
       if (summary.kind === "empty") {

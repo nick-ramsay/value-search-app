@@ -62,6 +62,39 @@ export function isRealEstateAsset(
   return kind === "Asset" && accountType === "Real Estate";
 }
 
+export function isMortgageDebt(
+  kind: BalanceAccountKind,
+  accountType: string,
+): boolean {
+  return kind === "Debt" && accountType === "Mortgage";
+}
+
+/**
+ * Home equity for one month, in USD: Real Estate assets plus Mortgage debts (debts are stored as negative balances),
+ * for non-exempt accounts, converted with the same rates as Net (USD). Undefined when no Real Estate or Mortgage account
+ * has a balance that month. Mortgage Offset accounts are cash, so they stay in "everything else". Call only when the
+ * month's Net (USD) is computable (every rate present); a missing rate returns undefined rather than a wrong number.
+ */
+export function homeEquityUsdForMonth(
+  accounts: { id: string; kind: BalanceAccountKind; accountType: string; currency?: string; exemptFromNetWorth?: boolean }[],
+  getSigned: (accountId: string) => number | undefined,
+  usdRates: Record<string, number>,
+): number | undefined {
+  let total = 0;
+  let had = false;
+  for (const a of accounts) {
+    if (a.exemptFromNetWorth) continue;
+    if (!isRealEstateAsset(a.kind, a.accountType) && !isMortgageDebt(a.kind, a.accountType)) continue;
+    const v = getSigned(a.id);
+    if (typeof v !== "number" || !Number.isFinite(v)) continue;
+    const rate = usdRates[(a.currency ?? "USD").toUpperCase()];
+    if (rate === undefined || !Number.isFinite(rate) || rate <= 0) return undefined;
+    had = true;
+    total += v * rate;
+  }
+  return had ? total : undefined;
+}
+
 export function formatMonthKey(date: Date): string {
   const y = date.getFullYear();
   const m = date.getMonth() + 1;
