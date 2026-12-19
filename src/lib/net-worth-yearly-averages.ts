@@ -91,7 +91,7 @@ export function latestMonthNetUsdFromSheet(
 export async function syncUserYearlyNetWorthFromBalanceSheet(
   userId: string,
   sheet: BalanceSheetLike,
-): Promise<void> {
+): Promise<Record<string, number>> {
   await connectDB();
   await ensureAustralianDollarSeed();
 
@@ -159,24 +159,68 @@ export async function syncUserYearlyNetWorthFromBalanceSheet(
   } catch (e) {
     console.error("[monthly-balances] net worth trend/projection upsert failed", e);
   }
+  return usdRates;
+}
+
+/** Currencies of the accounts that count towards Net (USD), upper-cased and de-duplicated. */
+function netCurrencies(accounts: IBalanceAccount[]): string[] {
+  return [
+    ...new Set(
+      accountsForNetUsd(accounts)
+        .filter((a) => !a.exemptFromNetWorth)
+        .map((a) => (typeof a.currency === "string" ? a.currency : "USD").toUpperCase()),
+    ),
+  ]
+    .filter((c) => c !== "USD")
+    .sort();
 }
 
 /**
- * Runs {@link syncUserYearlyNetWorthFromBalanceSheet} only when the sheet document says
- * yearly aggregates are out of date (`yearlyNetWorthAveragesMatchSheet !== true`), then sets the flag true.
+ * Fingerprint of the FX rates the stored yearly averages and projections were computed with,
+ * e.g. `AUD:0.661`. Three decimals, so day-to-day noise below ~0.15% does not trigger a recompute.
+ */
+export function yearlyFxStamp(
+  accounts: IBalanceAccount[],
+  usdRates: Record<string, number>,
+): string {
+  return netCurrencies(accounts)
+    .map((c) => {
+      const r = usdRates[c];
+      return `${c}:${typeof r === "number" && Number.isFinite(r) ? r.toFixed(3) : "?"}`;
+    })
+    .join(",");
+}
+
+/**
+ * Runs {@link syncUserYearlyNetWorthFromBalanceSheet} when the stored yearly aggregates are out of
+ * date: the sheet changed (`yearlyNetWorthAveragesMatchSheet !== true`) or today's FX rates moved
+ * since they were computed (`yearlyNetWorthAveragesFxStamp` differs). Then records both.
  */
 export async function syncYearlyNetWorthIfStaleFromSheetDoc(
   userId: string,
   doc: HydratedDocument<IUserMonthlyBalanceSheet>,
 ): Promise<void> {
-  if (doc.yearlyNetWorthAveragesMatchSheet === true) return;
+  const accounts = doc.accounts ?? [];
+  if (doc.yearlyNetWorthAveragesMatchSheet === true) {
+    const currencies = netCurrencies(accounts);
+    if (currencies.length === 0) return;
+    try {
+      await refreshStaleExchangeRates(currencies);
+      const rates = await getUsdPerUnitRatesForCurrencies(currencies);
+      if (doc.yearlyNetWorthAveragesFxStamp === yearlyFxStamp(accounts, rates)) return;
+    } catch (e) {
+      console.error("[monthly-balances] FX staleness check failed", e);
+      return;
+    }
+  }
   try {
-    await syncUserYearlyNetWorthFromBalanceSheet(userId, {
-      accounts: doc.accounts ?? [],
+    const usdRates = await syncUserYearlyNetWorthFromBalanceSheet(userId, {
+      accounts,
       monthRows: doc.monthRows ?? [],
       hiddenColumnIds: doc.hiddenColumnIds ?? [],
     });
     doc.yearlyNetWorthAveragesMatchSheet = true;
+    doc.yearlyNetWorthAveragesFxStamp = yearlyFxStamp(accounts, usdRates);
     await doc.save();
   } catch (e) {
     console.error("[monthly-balances] yearly net worth sync failed", e);

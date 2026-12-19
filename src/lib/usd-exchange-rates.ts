@@ -27,7 +27,9 @@ export async function ensureAustralianDollarSeed(): Promise<void> {
   await CurrencyUsdExchangeRate.findOneAndUpdate(
     { currency: "AUD" },
     { $setOnInsert: { currency: "AUD" } },
-    { upsert: true },
+    // timestamps: false — otherwise every call bumps `updatedAt`, which is what the 24-hour
+    // staleness check reads, and the rate would never refresh for a regularly visited sheet.
+    { upsert: true, timestamps: false },
   );
 }
 
@@ -45,7 +47,7 @@ export async function ensureCurrenciesTracked(currencyCodes: string[]): Promise<
     await CurrencyUsdExchangeRate.findOneAndUpdate(
       { currency },
       { $setOnInsert: { currency } },
-      { upsert: true },
+      { upsert: true, timestamps: false }, // see ensureAustralianDollarSeed
     );
   }
 }

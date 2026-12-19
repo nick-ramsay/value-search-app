@@ -11029,3 +11029,58 @@ input:-webkit-autofill:focus {
 .portfolio-advisor__overlap-list li:first-child { border-top: none; }
 .portfolio-advisor__overlap-list .portfolio-advisor__symbol { min-width: 3.6rem; font-size: 0.875rem; }
 .portfolio-advisor__overlap-text { flex: 1 1 14rem; font-size: 0.82rem; line-height: 1.55; color: var(--text-secondary); }
+
+/* ── Monthly Balances: exchange-rate toggle (Rate at the time · Today's rate) ─────────────────── */
+.mb-fx-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+}
+
+.mb-fx-toggle {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 2px;
+  padding: 2px;
+  background: var(--glass-bg-subtle);
+  border: 1px solid var(--glass-border-subtle);
+  border-radius: var(--radius-input);
+}
+
+.mb-fx-toggle__btn {
+  padding: 0.3rem 0.7rem;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+
+.mb-fx-toggle__btn:hover:not(.is-active),
+.mb-fx-toggle__btn:focus-visible {
+  color: var(--text-primary);
+  background: var(--glass-bg);
+  outline: none;
+}
+
+.mb-fx-toggle__btn.is-active {
+  color: var(--accent-text);
+  background: var(--glass-bg-strong);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.mb-fx-row__note {
+  flex: 1 1 14rem;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}

@@ -23,6 +23,7 @@ import {
   refreshStaleExchangeRates,
   getUsdPerUnitRatesForCurrencies,
 } from "@/lib/usd-exchange-rates";
+import { getMonthlyUsdRates } from "@/lib/monthly-fx-rates";
 import { syncYearlyNetWorthIfStaleFromSheetDoc } from "@/lib/net-worth-yearly-averages";
 import UserMonthlyBalanceSheet, {
   type IBalanceAccount,
@@ -180,7 +181,12 @@ async function monthlyBalancesPayload(doc: MonthlyBalancesDoc | null) {
   const rates = await getUsdPerUnitRatesForCurrencies(
     currencies.length > 0 ? currencies : ["USD"],
   );
-  return { ...base, rates };
+  // Month-end rates for completed months ("Rate at the time" view); the current month uses `rates`.
+  const ratesByMonth = await getMonthlyUsdRates(
+    currencies,
+    base.monthRows.map((r) => r.monthKey),
+  );
+  return { ...base, rates, ratesByMonth };
 }
 
 async function getOrCreateSheet(userId: string) {

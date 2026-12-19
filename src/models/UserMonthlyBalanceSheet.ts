@@ -32,6 +32,11 @@ export interface IUserMonthlyBalanceSheet extends mongoose.Document {
    * Set false on any sheet mutation that can change yearly Net; GET runs sync only while false.
    */
   yearlyNetWorthAveragesMatchSheet?: boolean;
+  /**
+   * Today's FX rates (see `yearlyFxStamp`) the yearly averages and projections were computed with.
+   * When the rates move, GET recomputes them even if the sheet has not changed.
+   */
+  yearlyNetWorthAveragesFxStamp?: string;
 }
 
 const BalanceAccountSchema = new mongoose.Schema<IBalanceAccount>(
@@ -64,6 +69,7 @@ const UserMonthlyBalanceSheetSchema = new mongoose.Schema<IUserMonthlyBalanceShe
     monthRows: { type: [MonthBalanceRowSchema], default: [] },
     hiddenColumnIds: { type: [String], default: [] },
     yearlyNetWorthAveragesMatchSheet: { type: Boolean, default: false },
+    yearlyNetWorthAveragesFxStamp: { type: String, default: "" },
   },
   { timestamps: true },
 );

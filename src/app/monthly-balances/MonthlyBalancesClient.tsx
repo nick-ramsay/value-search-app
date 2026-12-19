@@ -47,6 +47,9 @@ const MB_DELETE_MONTH_MODAL_ID = "mb-delete-month-modal";
 const ARCHIVE_CONFIRM_PHRASE = "Delete";
 /** Persisted preference: monthly sheet vs yearly averages vs projections (`sheet` | `yearly` | `projections`). */
 const MB_TABLE_VIEW_STORAGE_KEY = "value-search-mb-table-view";
+/** "historical" = each month at its own month-end rate; "today" = every month at today's rate. */
+const MB_FX_MODE_STORAGE_KEY = "value-search-mb-fx-mode";
+type MbFxMode = "historical" | "today";
 
 type MbTableView = "sheet" | "yearly" | "projections";
 
@@ -189,6 +192,18 @@ function normalizeUsdRates(raw: unknown): Record<string, number> {
   return out;
 }
 
+/** monthKey → normalised USD-per-unit rates for that month's end. */
+function normalizeRatesByMonth(raw: unknown): Record<string, Record<string, number>> {
+  const out: Record<string, Record<string, number>> = {};
+  if (!raw || typeof raw !== "object") return out;
+  for (const [mk, rates] of Object.entries(raw as Record<string, unknown>)) {
+    if (!/^\d{4}-\d{2}$/.test(mk)) continue;
+    const norm = normalizeUsdRates(rates);
+    if (Object.keys(norm).length > 1) out[mk] = norm;
+  }
+  return out;
+}
+
 /** Net is the sum of all non-exempt account cell values converted to USD using `usdRates`. Column visibility does not affect Net. */
 function netSummaryForMonth(
   monthKey: string,
@@ -268,6 +283,47 @@ export default function MonthlyBalancesClient() {
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [monthRows, setMonthRows] = useState<MonthRow[]>([]);
   const [usdRates, setUsdRates] = useState<Record<string, number>>({ USD: 1 });
+  const [ratesByMonth, setRatesByMonth] = useState<
+    Record<string, Record<string, number>>
+  >({});
+  const [fxMode, setFxMode] = useState<MbFxMode>("historical");
+  /**
+   * Rates used to convert one month to USD: that month's end rate in "Rate at the time" mode
+   * (falling back to today's rate for the current month or when history is unavailable),
+   * otherwise today's rate.
+   */
+  const ratesForMonth = useCallback(
+    (monthKey: string): Record<string, number> => {
+      if (fxMode !== "historical") return usdRates;
+      const hist = ratesByMonth[monthKey];
+      return hist ? { ...usdRates, ...hist } : usdRates;
+    },
+    [fxMode, usdRates, ratesByMonth],
+  );
+  /** Non-USD currencies that count towards Net (USD); the rate toggle only matters when there are any. */
+  const foreignCurrencies = useMemo(
+    () =>
+      [
+        ...new Set(
+          accounts
+            .filter((a) => !a.exemptFromNetWorth)
+            .map((a) => (a.currency ?? "USD").toUpperCase()),
+        ),
+      ]
+        .filter((c) => c !== "USD")
+        .sort(),
+    [accounts],
+  );
+  const hasForeignCurrency = foreignCurrencies.length > 0;
+  const todayRateLabel = useMemo(
+    () =>
+      foreignCurrencies
+        .filter((c) => usdRates[c])
+        .slice(0, 2)
+        .map((c) => `1 ${c} = US$${usdRates[c].toFixed(3)}`)
+        .join(", "),
+    [foreignCurrencies, usdRates],
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [newName, setNewName] = useState("");
@@ -396,11 +452,16 @@ export default function MonthlyBalancesClient() {
       accounts?: Account[];
       monthRows?: unknown;
       rates?: unknown;
+      ratesByMonth?: unknown;
       hiddenColumnIds?: unknown;
     }) => {
       setAccounts(data.accounts ?? []);
       setMonthRows(normalizeMonthRows(data.monthRows));
       setUsdRates(normalizeUsdRates(data.rates));
+      // PATCH responses may omit history; keep what we have rather than dropping to today's rate.
+      if (data.ratesByMonth !== undefined) {
+        setRatesByMonth(normalizeRatesByMonth(data.ratesByMonth));
+      }
       if (
         Array.isArray(data.hiddenColumnIds) &&
         data.hiddenColumnIds.every((x) => typeof x === "string")
@@ -430,6 +491,26 @@ export default function MonthlyBalancesClient() {
         // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: initialises state from localStorage, which is unavailable during SSR/hydration
         setTableView(v);
       }
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  useLayoutEffect(() => {
+    try {
+      if (localStorage.getItem(MB_FX_MODE_STORAGE_KEY) === "today") {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: initialises state from localStorage, which is unavailable during SSR/hydration
+        setFxMode("today");
+      }
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  const setFxModePersisted = useCallback((next: MbFxMode) => {
+    setFxMode(next);
+    try {
+      localStorage.setItem(MB_FX_MODE_STORAGE_KEY, next);
     } catch {
       /* ignore */
     }
@@ -1509,7 +1590,7 @@ export default function MonthlyBalancesClient() {
         row.monthKey,
         accounts,
         getSignedLocal,
-        usdRates,
+        ratesForMonth(row.monthKey),
       );
       const d = parseMonthKey(row.monthKey);
       const shortLabel =
@@ -1524,7 +1605,7 @@ export default function MonthlyBalancesClient() {
           homeEquityUsd: homeEquityUsdForMonth(
             accounts,
             (id) => getSignedLocal(row.monthKey, id),
-            usdRates,
+            ratesForMonth(row.monthKey),
           ),
         };
       }
@@ -1533,7 +1614,7 @@ export default function MonthlyBalancesClient() {
       }
       return { monthKey: row.monthKey, shortLabel, kind: "mixed" as const };
     });
-  }, [monthRows, accounts, usdRates]);
+  }, [monthRows, accounts, ratesForMonth]);
 
   /** Net-worth change versus the previous recorded month (rows are newest first). */
   const netChangeByMonth = useMemo(() => {
@@ -1546,7 +1627,7 @@ export default function MonthlyBalancesClient() {
           const v = monthRows.find((r) => r.monthKey === m)?.balances?.[id];
           return typeof v === "number" && Number.isFinite(v) ? v : undefined;
         },
-        usdRates,
+        ratesForMonth(row.monthKey),
       );
       return s.kind === "ok" ? s.net : null;
     });
@@ -1564,7 +1645,7 @@ export default function MonthlyBalancesClient() {
       );
     });
     return out;
-  }, [monthRows, accounts, usdRates]);
+  }, [monthRows, accounts, ratesForMonth]);
 
   /** Headline figures for the summary strip: latest net worth, its change, and assets / debts. */
   const summaryStats = useMemo(() => {
@@ -1584,11 +1665,12 @@ export default function MonthlyBalancesClient() {
     let assets = 0;
     let debts = 0;
     const row = monthRows.find((r) => r.monthKey === latest.monthKey);
+    const latestRates = ratesForMonth(latest.monthKey);
     for (const a of accounts) {
       if (a.exemptFromNetWorth) continue;
       const v = row?.balances?.[a.id];
       if (typeof v !== "number" || !Number.isFinite(v)) continue;
-      const rate = usdRates[(a.currency ?? "USD").toUpperCase()];
+      const rate = latestRates[(a.currency ?? "USD").toUpperCase()];
       if (!rate) continue;
       if (a.kind === "Debt") debts += Math.abs(v) * rate;
       else assets += v * rate;
@@ -1601,7 +1683,33 @@ export default function MonthlyBalancesClient() {
       assets,
       debts,
     };
-  }, [netUsdBarChartPoints, monthRows, accounts, usdRates]);
+  }, [netUsdBarChartPoints, monthRows, accounts, ratesForMonth]);
+
+  /**
+   * Year averages for the chart. The stored rows use today's rate; in "Rate at the time" mode
+   * they are recomputed here from the monthly points, which already use month-end rates.
+   */
+  const yearlyRowsForView = useMemo((): YearlyAverageRow[] => {
+    if (fxMode !== "historical" || !hasForeignCurrency) return yearlyRows;
+    const byYear = new Map<number, { sum: number; count: number }>();
+    for (const pt of netUsdBarChartPoints) {
+      if (pt.kind !== "ok") continue;
+      const year = Number.parseInt(pt.monthKey.slice(0, 4), 10);
+      if (!Number.isFinite(year)) continue;
+      const agg = byYear.get(year) ?? { sum: 0, count: 0 };
+      agg.sum += pt.netUsd;
+      agg.count += 1;
+      byYear.set(year, agg);
+    }
+    if (byYear.size === 0) return yearlyRows;
+    return [...byYear.entries()]
+      .sort((a, b) => a[0] - b[0])
+      .map(([year, { sum, count }]) => ({
+        year,
+        averageNetUsd: Math.round((sum / count) * 100) / 100,
+        monthCount: count,
+      }));
+  }, [fxMode, hasForeignCurrency, yearlyRows, netUsdBarChartPoints]);
 
   const isDesktopTable = useMediaMinMd();
 
@@ -1803,6 +1911,38 @@ export default function MonthlyBalancesClient() {
                 </div>
               </div>
 
+              {hasForeignCurrency && tableView !== "projections" ? (
+                <div className="mb-fx-row mb-3">
+                  <div
+                    className="mb-fx-toggle"
+                    role="group"
+                    aria-label="Exchange rate used to convert balances to USD"
+                  >
+                    {(
+                      [
+                        ["historical", "Rate at the time"],
+                        ["today", "Today\u2019s rate"],
+                      ] as const
+                    ).map(([key, label]) => (
+                      <button
+                        key={key}
+                        type="button"
+                        className={`mb-fx-toggle__btn${fxMode === key ? " is-active" : ""}`}
+                        aria-pressed={fxMode === key}
+                        onClick={() => setFxModePersisted(key)}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="mb-fx-row__note">
+                    {fxMode === "historical"
+                      ? "Each month is converted at its month-end rate, so USD totals include currency moves."
+                      : `Every month is converted at today\u2019s rate${todayRateLabel ? ` (${todayRateLabel})` : ""}, so changes reflect balances only.`}
+                  </p>
+                </div>
+              ) : null}
+
             {tableView === "sheet" ? (
               accounts.length === 0 && monthRows.length === 0 ? null : (
                 <>
@@ -1969,7 +2109,7 @@ export default function MonthlyBalancesClient() {
                   page.
                 </p>
               ) : (
-                <YearlyNetUsdBarChart rows={yearlyRows} />
+                <YearlyNetUsdBarChart rows={yearlyRowsForView} />
               )}
               {yearlyRows.length > 0 && !yearlyLoading && !yearlyError ? (
                 <p className="small text-secondary monthly-balances-footnote mb-0 mt-3">
@@ -2654,7 +2794,7 @@ export default function MonthlyBalancesClient() {
                           row.monthKey,
                           accounts,
                           getSigned,
-                          usdRates,
+                          ratesForMonth(row.monthKey),
                         );
                         const netText =
                           summary.kind === "ok"
@@ -2760,7 +2900,7 @@ export default function MonthlyBalancesClient() {
                         row.monthKey,
                         accounts,
                         getSigned,
-                        usdRates,
+                        ratesForMonth(row.monthKey),
                       );
                       const netText =
                         summary.kind === "ok"
