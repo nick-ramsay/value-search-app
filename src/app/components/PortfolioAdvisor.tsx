@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getRatingBadgeClass, toTitleCase } from "@/lib/ai-rating-display";
 import type { AdvisorAction, AdvisorHolding, AdvisorResult } from "@/models/PortfolioAdvisorRequest";
+import type { EtfOverlapResult } from "@/lib/etf-overlap";
 
 type Review = {
   id: string;
@@ -76,6 +77,87 @@ function HoldingRow({ h }: { h: AdvisorHolding }) {
   );
 }
 
+function EtfOverlapSection({ data }: { data: EtfOverlapResult }) {
+  if (data.etfCount === 0) return null;
+  const hit = data.etfs.length;
+  const pctText = (n: number) => `${n.toFixed(1)}%`;
+  return (
+    <div className="portfolio-advisor__groups portfolio-advisor__overlap-wrap">
+      <details className="portfolio-advisor__group">
+        <summary>
+          <span className="portfolio-advisor__dot is-neutral" aria-hidden />
+          <span className="portfolio-advisor__group-title">ETF overlap</span>
+          <span className="portfolio-advisor__count">{hit}</span>
+          <span className="portfolio-advisor__group-hint">
+            {hit === 0
+              ? `None of your ${data.etfCount} ETFs hold stocks you own directly`
+              : `${hit} of your ${data.etfCount} ETFs hold stocks you also own directly`}
+          </span>
+          <i className="bi bi-chevron-down portfolio-advisor__group-chevron" aria-hidden />
+        </summary>
+        <div className="portfolio-advisor__overlap">
+          <p className="portfolio-advisor__overlap-note">
+            Based on each fund&apos;s top 10 holdings, so the real overlap is at least this much.
+          </p>
+
+          {data.doubleExposure.length > 0 && (
+            <div className="portfolio-advisor__block">
+              <h3 className="portfolio-advisor__block-title">Owned directly and through ETFs</h3>
+              <ul className="portfolio-advisor__overlap-list">
+                {data.doubleExposure.map((d) => (
+                  <li key={d.symbol}>
+                    <span className="portfolio-advisor__symbol">{d.symbol}</span>
+                    <span className="portfolio-advisor__overlap-text">
+                      also in {d.viaEtfs.map((v) => `${v.symbol} (${pctText(v.weightPct)})`).join(", ")}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {data.etfs.length > 0 && (
+            <div className="portfolio-advisor__block">
+              <h3 className="portfolio-advisor__block-title">By ETF</h3>
+              <ul className="portfolio-advisor__overlap-list">
+                {data.etfs.map((e) => (
+                  <li key={e.symbol}>
+                    <span className="portfolio-advisor__symbol">{e.symbol}</span>
+                    <span className="portfolio-advisor__overlap-text">
+                      {pctText(e.overlapPct)} of the fund is in {e.overlaps.map((o) => `${o.symbol} (${pctText(o.weightPct)})`).join(", ")}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              {data.etfsWithoutOverlap.length > 0 && (
+                <p className="portfolio-advisor__overlap-note">No overlap: {data.etfsWithoutOverlap.join(", ")}.</p>
+              )}
+            </div>
+          )}
+
+          {data.etfPairs.length > 0 && (
+            <div className="portfolio-advisor__block">
+              <h3 className="portfolio-advisor__block-title">ETFs that overlap each other</h3>
+              <ul className="portfolio-advisor__overlap-list">
+                {data.etfPairs.map((p) => (
+                  <li key={`${p.a}-${p.b}`}>
+                    <span className="portfolio-advisor__symbol">
+                      {p.a} + {p.b}
+                    </span>
+                    <span className="portfolio-advisor__overlap-text">
+                      share {p.shared.map((x) => x.ticker).join(", ")} (overlap of about {pctText(p.sharedPct)})
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </details>
+    </div>
+  );
+}
+
 /**
  * Portfolio Advisor: a manual AI review of everything the user has marked Own or Hold. One click starts it; the
  * pyworker on the Mac does the work (about ten minutes for a few dozen holdings) and the result appears here.
@@ -83,6 +165,7 @@ function HoldingRow({ h }: { h: AdvisorHolding }) {
 export default function PortfolioAdvisor() {
   const [access, setAccess] = useState<boolean | null>(null);
   const [holdingCount, setHoldingCount] = useState<number | null>(null);
+  const [etfOverlap, setEtfOverlap] = useState<EtfOverlapResult | null>(null);
   const [review, setReview] = useState<Review | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
@@ -92,8 +175,9 @@ export default function PortfolioAdvisor() {
   const load = useCallback(async () => {
     const r = await fetch("/api/portfolio-advisor");
     if (!r.ok) return null;
-    const data: { access: boolean; holdingCount: number; latest: Review | null } = await r.json();
+    const data: { access: boolean; holdingCount: number; latest: Review | null; etfOverlap?: EtfOverlapResult | null } = await r.json();
     setAccess(data.access);
+    setEtfOverlap(data.etfOverlap ?? null);
     setHoldingCount(data.holdingCount);
     setReview(data.latest);
     return data.latest;
@@ -101,10 +185,11 @@ export default function PortfolioAdvisor() {
 
   useEffect(() => {
     fetch("/api/portfolio-advisor")
-      .then((r) => (r.ok ? (r.json() as Promise<{ access: boolean; holdingCount: number; latest: Review | null }>) : null))
+      .then((r) => (r.ok ? (r.json() as Promise<{ access: boolean; holdingCount: number; latest: Review | null; etfOverlap?: EtfOverlapResult | null }>) : null))
       .then((data) => {
         if (!data) return;
         setAccess(data.access);
+        setEtfOverlap(data.etfOverlap ?? null);
         setHoldingCount(data.holdingCount);
         setReview(data.latest);
       })
@@ -293,6 +378,8 @@ export default function PortfolioAdvisor() {
               </p>
             </div>
           )}
+
+          {etfOverlap && !running && <EtfOverlapSection data={etfOverlap} />}
         </div>
       )}
     </section>

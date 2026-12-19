@@ -6,6 +6,8 @@ import PortfolioAdvisorRequest from "@/models/PortfolioAdvisorRequest";
 import UserStockData from "@/models/UserStockData";
 import User from "@/models/User";
 import { normalizeTier, tierAllows } from "@/lib/tier";
+import { computeEtfOverlap, type EtfHolding } from "@/lib/etf-overlap";
+import mongoose from "mongoose";
 
 /** Non-admins: at most this many reviews in a rolling 24 hours, and a pause between reviews. */
 const DAILY_LIMIT = 3;
@@ -80,6 +82,37 @@ export async function POST() {
   return NextResponse.json(serialize(doc, symbols));
 }
 
+/**
+ * ETF overlap for the user's Own and Hold items: which of their ETFs hold stocks they also own directly. Computed fresh on
+ * every read from the stored top holdings of each fund (stock-quotes `holdings`), so it needs no review run and never goes
+ * stale. Null when the database handle is unavailable.
+ */
+async function etfOverlapFor(symbols: string[]) {
+  const db = mongoose.connection.db;
+  if (!db || symbols.length === 0) return null;
+  const assessments = await db
+    .collection(process.env.MONGODB_AI_ASSESSMENTS_COLLECTION ?? "stock-ai-assessments")
+    .find({ symbol: { $in: symbols } }, { projection: { symbol: 1, name: 1, isEtf: 1 } })
+    .toArray();
+  const byAssessment = new Map(assessments.map((a) => [String(a.symbol).toUpperCase(), a]));
+  const etfSymbols = symbols.filter((s) => byAssessment.get(s)?.isEtf === true);
+  const stocks = symbols
+    .filter((s) => !etfSymbols.includes(s))
+    .map((s) => ({ symbol: s, name: String(byAssessment.get(s)?.name ?? s) }));
+  if (etfSymbols.length === 0) return computeEtfOverlap({ stocks, etfs: [] });
+  const quotes = await db
+    .collection(process.env.MONGODB_STOCK_QUOTES_COLLECTION ?? "stock-quotes")
+    .find({ symbol: { $in: etfSymbols } }, { projection: { symbol: 1, holdings: 1 } })
+    .toArray();
+  const holdingsBySymbol = new Map(quotes.map((q) => [String(q.symbol).toUpperCase(), Array.isArray(q.holdings) ? (q.holdings as EtfHolding[]) : []]));
+  const etfs = etfSymbols.map((s) => ({
+    symbol: s,
+    name: String(byAssessment.get(s)?.name ?? s),
+    holdings: holdingsBySymbol.get(s) ?? [],
+  }));
+  return computeEtfOverlap({ stocks, etfs });
+}
+
 /** The signed-in user's latest review (any status) and how many Own/Hold items they have now. */
 export async function GET() {
   const session = await getServerSession(authOptions);
@@ -92,5 +125,6 @@ export async function GET() {
   }
   const symbols = await currentHoldingSymbols(session.user.id);
   const latest = await PortfolioAdvisorRequest.findOne({ userId: session.user.id }).sort({ createdAt: -1 });
-  return NextResponse.json({ access: true, holdingCount: symbols.length, latest: latest ? serialize(latest, symbols) : null });
+  const etfOverlap = await etfOverlapFor(symbols.map((x) => x.toUpperCase())).catch(() => null);
+  return NextResponse.json({ access: true, holdingCount: symbols.length, latest: latest ? serialize(latest, symbols) : null, etfOverlap });
 }
