@@ -15,6 +15,10 @@
   --glass-bg: #faf4f2;
   --glass-bg-strong: #fefaf9;
   --glass-bg-subtle: #e0dad9;
+  /* Hover fills for tabs, toolbar segments and table rows: a light accent tint, so the hovered
+     item stands apart from the card instead of blending into it. */
+  --hover-bg: rgba(112, 88, 190, 0.11);
+  --row-hover-bg: rgba(112, 88, 190, 0.07);
   --glass-border: rgba(41, 36, 42, 0.14);
   --glass-border-subtle: rgba(41, 36, 42, 0.09);
   --glass-shadow: 0 1px 2px rgba(40, 30, 15, 0.04), 0 2px 10px rgba(40, 30, 15, 0.04);
@@ -106,6 +110,8 @@
     --glass-bg: #2d2a2e;
     --glass-bg-strong: #403e41;
     --glass-bg-subtle: #221f22;
+    --hover-bg: rgba(171, 157, 242, 0.16);
+    --row-hover-bg: rgba(171, 157, 242, 0.1);
     --glass-border: rgba(252, 252, 250, 0.11);
     --glass-border-subtle: rgba(252, 252, 250, 0.07);
     --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 10px rgba(0, 0, 0, 0.22);
@@ -168,6 +174,8 @@
   --glass-bg: #2d2a2e;
   --glass-bg-strong: #403e41;
   --glass-bg-subtle: #221f22;
+  --hover-bg: rgba(171, 157, 242, 0.16);
+  --row-hover-bg: rgba(171, 157, 242, 0.1);
   --glass-border: rgba(252, 252, 250, 0.11);
   --glass-border-subtle: rgba(252, 252, 250, 0.07);
   --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 10px rgba(0, 0, 0, 0.22);
@@ -6699,7 +6707,7 @@ a:hover {
 .monthly-balances-table tbody tr:hover th,
 .monthly-balances-table tbody tr:hover td {
   background-image:
-    linear-gradient(0deg, var(--glass-bg-subtle), var(--glass-bg-subtle)),
+    linear-gradient(0deg, var(--row-hover-bg), var(--row-hover-bg)),
     linear-gradient(0deg, var(--mb-sticky-bg), var(--mb-sticky-bg));
 }
 
@@ -8494,7 +8502,7 @@ article.stock-card .stock-card__label-pill-text::before {
 .home-toolbar__tab:hover,
 .home-toolbar__tab:focus-visible {
   color: var(--text-primary);
-  background: var(--glass-bg-subtle);
+  background: var(--hover-bg);
   outline: none;
 }
 
@@ -9584,7 +9592,7 @@ article.stock-card .stock-card__label-pill-text::before {
 .mb-bar__item:focus-visible,
 .mb-bar__item[aria-expanded="true"] {
   color: var(--text-primary);
-  background: var(--glass-bg-subtle);
+  background: var(--hover-bg);
   outline: none;
 }
 
@@ -9598,7 +9606,7 @@ article.stock-card .stock-card__label-pill-text::before {
 }
 
 .mb-bar__item.is-active:hover {
-  background: var(--glass-bg-subtle);
+  background: var(--hover-bg);
 }
 
 .mb-bar__item:disabled {
@@ -9635,7 +9643,7 @@ article.stock-card .stock-card__label-pill-text::before {
 
 .mb-bar__menu .dropdown-item:hover,
 .mb-bar__menu .dropdown-item:focus {
-  background: var(--glass-bg-subtle);
+  background: var(--hover-bg);
   color: var(--text-primary);
 }
 
@@ -11066,7 +11074,7 @@ input:-webkit-autofill:focus {
 .mb-fx-toggle__btn:hover:not(.is-active),
 .mb-fx-toggle__btn:focus-visible {
   color: var(--text-primary);
-  background: var(--glass-bg);
+  background: var(--hover-bg);
   outline: none;
 }
 

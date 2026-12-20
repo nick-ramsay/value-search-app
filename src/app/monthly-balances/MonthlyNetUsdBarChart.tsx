@@ -5,6 +5,7 @@ import { formatMoneyAmount } from "@/lib/iso4217-currencies";
 import { parseMonthKey } from "@/lib/monthly-balances";
 import { buildAreaPath, buildLinePath, computeLabelStep, shouldShowLabel, toLineSegments } from "./areaLineChartMath";
 import { useContainerWidth } from "./useContainerWidth";
+import { formatAxisMoney, useDisplayCurrency } from "./displayCurrency";
 
 export type NetUsdBarPoint = {
   monthKey: string;
@@ -19,21 +20,6 @@ export type NetUsdBarPoint = {
   | { kind: "empty" }
   | { kind: "mixed" }
 );
-
-function formatAxisUsd(n: number): string {
-  try {
-    return new Intl.NumberFormat(undefined, {
-      notation: "compact",
-      compactDisplay: "short",
-      style: "currency",
-      currency: "USD",
-      currencyDisplay: "narrowSymbol",
-      maximumFractionDigits: 1,
-    }).format(n);
-  } catch {
-    return `$${n.toFixed(0)}`;
-  }
-}
 
 /** Full month name + year for tooltips and screen readers (matches table row wording). */
 function formatMonthFull(monthKey: string): string {
@@ -91,6 +77,7 @@ const MIN_FIT_PLOT_W = 160;
  * drawn, every month still has a hover target with its full date and amount.
  */
 export default function MonthlyNetUsdBarChart({ points: allPoints }: MonthlyNetUsdBarChartProps) {
+  const currency = useDisplayCurrency();
   const gradId = useId().replace(/:/g, "");
   const wrapRef = useRef<HTMLDivElement>(null);
   const [range, setRange] = useState<RangeKey>("All");
@@ -134,7 +121,7 @@ export default function MonthlyNetUsdBarChart({ points: allPoints }: MonthlyNetU
   if (allPoints.length === 0) {
     return (
       <p className="small text-secondary mb-0">
-        Add month rows to see your net worth (USD) trend.
+        Add month rows to see your net worth ({currency}) trend.
       </p>
     );
   }
@@ -159,7 +146,7 @@ export default function MonthlyNetUsdBarChart({ points: allPoints }: MonthlyNetU
   if (okVals.length === 0) {
     return (
       <p className="small text-secondary mb-0">
-        The net worth (USD) line appears when at least one month has a computable total (entered
+        The net worth ({currency}) line appears when at least one month has a computable total (entered
         balances and valid FX rates).
       </p>
     );
@@ -190,8 +177,8 @@ export default function MonthlyNetUsdBarChart({ points: allPoints }: MonthlyNetU
       const label = formatMonthFull(p.monthKey);
       if (p.kind === "ok") {
         return p.homeEquityUsd !== undefined
-          ? `${label}: ${formatMoneyAmount(p.netUsd, "USD")}, of which home equity ${formatMoneyAmount(p.homeEquityUsd, "USD")}`
-          : `${label}: ${formatMoneyAmount(p.netUsd, "USD")}`;
+          ? `${label}: ${formatMoneyAmount(p.netUsd, currency)}, of which home equity ${formatMoneyAmount(p.homeEquityUsd, currency)}`
+          : `${label}: ${formatMoneyAmount(p.netUsd, currency)}`;
       }
       return `${label}: unavailable`;
     })
@@ -317,7 +304,7 @@ export default function MonthlyNetUsdBarChart({ points: allPoints }: MonthlyNetU
               className="monthly-balances-net-chart-axis-label"
               fontSize={10}
             >
-              {formatAxisUsd(maxV)}
+              {formatAxisMoney(currency, maxV)}
             </text>
             <text
               x={PAD_L - 8}
@@ -326,7 +313,7 @@ export default function MonthlyNetUsdBarChart({ points: allPoints }: MonthlyNetU
               className="monthly-balances-net-chart-axis-label"
               fontSize={10}
             >
-              {formatAxisUsd((maxV + minV) / 2)}
+              {formatAxisMoney(currency, (maxV + minV) / 2)}
             </text>
             <text
               x={PAD_L - 8}
@@ -335,7 +322,7 @@ export default function MonthlyNetUsdBarChart({ points: allPoints }: MonthlyNetU
               className="monthly-balances-net-chart-axis-label"
               fontSize={10}
             >
-              {formatAxisUsd(minV)}
+              {formatAxisMoney(currency, minV)}
             </text>
           </g>
 
@@ -442,8 +429,8 @@ export default function MonthlyNetUsdBarChart({ points: allPoints }: MonthlyNetU
                   <title>
                     {p.kind === "ok"
                       ? p.homeEquityUsd !== undefined && hasHomeEquity
-                        ? `${fullMonth}: ${formatMoneyAmount(p.netUsd, "USD")} net worth, of which ${formatMoneyAmount(p.homeEquityUsd, "USD")} home equity`
-                        : `${fullMonth}: ${formatMoneyAmount(p.netUsd, "USD")}`
+                        ? `${fullMonth}: ${formatMoneyAmount(p.netUsd, currency)} net worth, of which ${formatMoneyAmount(p.homeEquityUsd, currency)} home equity`
+                        : `${fullMonth}: ${formatMoneyAmount(p.netUsd, currency)}`
                       : `${fullMonth}: Net unavailable${p.kind === "mixed" ? " (missing FX rate or invalid rate)" : ""}`}
                   </title>
                 </circle>

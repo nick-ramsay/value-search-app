@@ -4,6 +4,7 @@ import { useId, useMemo, useRef, useState } from "react";
 import { formatMoneyAmount } from "@/lib/iso4217-currencies";
 import { buildAreaPath, computeLabelStep, shouldShowLabel, toLineSegments } from "./areaLineChartMath";
 import { useContainerWidth } from "./useContainerWidth";
+import { formatAxisMoney, useDisplayCurrency } from "./displayCurrency";
 import FitToScreenToggle from "./FitToScreenToggle";
 
 export type YearlyNetUsdBarRow = {
@@ -11,21 +12,6 @@ export type YearlyNetUsdBarRow = {
   averageNetUsd: number;
   monthCount: number;
 };
-
-function formatAxisUsd(n: number): string {
-  try {
-    return new Intl.NumberFormat(undefined, {
-      notation: "compact",
-      compactDisplay: "short",
-      style: "currency",
-      currency: "USD",
-      currencyDisplay: "narrowSymbol",
-      maximumFractionDigits: 1,
-    }).format(n);
-  } catch {
-    return `$${n.toFixed(0)}`;
-  }
-}
 
 type YearlyNetUsdBarChartProps = {
   rows: YearlyNetUsdBarRow[];
@@ -47,6 +33,7 @@ const MIN_FIT_PLOT_W = 160;
  * Matches {@link MonthlyNetUsdBarChart}'s styling and "fit to screen" behavior.
  */
 export default function YearlyNetUsdBarChart({ rows }: YearlyNetUsdBarChartProps) {
+  const currency = useDisplayCurrency();
   const gradId = useId().replace(/:/g, "");
   const wrapRef = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState(true);
@@ -105,7 +92,7 @@ export default function YearlyNetUsdBarChart({ rows }: YearlyNetUsdBarChartProps
   const xBaselineY = H - 36;
   const ariaSummary = points
     .map((p) => {
-      const amt = formatMoneyAmount(p.averageNetUsd, "USD");
+      const amt = formatMoneyAmount(p.averageNetUsd, currency);
       return `${p.year}: ${amt} (${p.monthCount} month${p.monthCount === 1 ? "" : "s"})`;
     })
     .join("; ");
@@ -186,7 +173,7 @@ export default function YearlyNetUsdBarChart({ rows }: YearlyNetUsdBarChartProps
               className="monthly-balances-net-chart-axis-label"
               fontSize={10}
             >
-              {formatAxisUsd(maxV)}
+              {formatAxisMoney(currency, maxV)}
             </text>
             <text
               x={PAD_L - 8}
@@ -195,7 +182,7 @@ export default function YearlyNetUsdBarChart({ rows }: YearlyNetUsdBarChartProps
               className="monthly-balances-net-chart-axis-label"
               fontSize={10}
             >
-              {formatAxisUsd((maxV + minV) / 2)}
+              {formatAxisMoney(currency, (maxV + minV) / 2)}
             </text>
             <text
               x={PAD_L - 8}
@@ -204,7 +191,7 @@ export default function YearlyNetUsdBarChart({ rows }: YearlyNetUsdBarChartProps
               className="monthly-balances-net-chart-axis-label"
               fontSize={10}
             >
-              {formatAxisUsd(minV)}
+              {formatAxisMoney(currency, minV)}
             </text>
           </g>
 
@@ -249,7 +236,7 @@ export default function YearlyNetUsdBarChart({ rows }: YearlyNetUsdBarChartProps
             {points.map((p, i) => {
               const cx = PAD_L + i * slotW + slotW / 2;
               const v = p.averageNetUsd;
-              const tip = `${p.year}: ${formatMoneyAmount(v, "USD")} (avg of ${p.monthCount} month${p.monthCount === 1 ? "" : "s"})`;
+              const tip = `${p.year}: ${formatMoneyAmount(v, currency)} (avg of ${p.monthCount} month${p.monthCount === 1 ? "" : "s"})`;
               return (
                 <circle
                   key={p.year}

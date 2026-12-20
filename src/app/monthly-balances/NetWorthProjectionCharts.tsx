@@ -6,22 +6,8 @@ import type { MonteCarloYearSummaryJson } from "@/lib/monte-carlo-simulation-typ
 import type { TrendAndProjectionPayload } from "@/lib/net-worth-projection";
 import { buildAreaPath, computeLabelStep, shouldShowLabel, toLineSegments } from "./areaLineChartMath";
 import { useContainerWidth } from "./useContainerWidth";
+import { formatAxisMoney, useDisplayCurrency } from "./displayCurrency";
 import FitToScreenToggle from "./FitToScreenToggle";
-
-function formatAxisUsd(n: number): string {
-  try {
-    return new Intl.NumberFormat(undefined, {
-      notation: "compact",
-      compactDisplay: "short",
-      style: "currency",
-      currency: "USD",
-      currencyDisplay: "narrowSymbol",
-      maximumFractionDigits: 1,
-    }).format(n);
-  } catch {
-    return `$${n.toFixed(0)}`;
-  }
-}
 
 type ScalarPoint = { year: number; value: number };
 
@@ -43,6 +29,7 @@ function ScalarUsdAreaChart({
   points: ScalarPoint[];
   ariaSummaryPrefix: string;
 }) {
+  const currency = useDisplayCurrency();
   const gradId = useId().replace(/:/g, "");
   const wrapRef = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState(true);
@@ -91,7 +78,7 @@ function ScalarUsdAreaChart({
 
   const monthBaselineY = H - 34;
   const ariaSummary = points
-    .map((p) => `${p.year}: ${formatMoneyAmount(p.value, "USD")}`)
+    .map((p) => `${p.year}: ${formatMoneyAmount(p.value, currency)}`)
     .join("; ");
 
   const lineData = points.map((p, i) => ({
@@ -170,7 +157,7 @@ function ScalarUsdAreaChart({
               className="monthly-balances-net-chart-axis-label"
               fontSize={10}
             >
-              {formatAxisUsd(maxV)}
+              {formatAxisMoney(currency, maxV)}
             </text>
             <text
               x={PAD_L - 8}
@@ -179,7 +166,7 @@ function ScalarUsdAreaChart({
               className="monthly-balances-net-chart-axis-label"
               fontSize={10}
             >
-              {formatAxisUsd((maxV + minV) / 2)}
+              {formatAxisMoney(currency, (maxV + minV) / 2)}
             </text>
             <text
               x={PAD_L - 8}
@@ -188,7 +175,7 @@ function ScalarUsdAreaChart({
               className="monthly-balances-net-chart-axis-label"
               fontSize={10}
             >
-              {formatAxisUsd(minV)}
+              {formatAxisMoney(currency, minV)}
             </text>
           </g>
 
@@ -242,7 +229,7 @@ function ScalarUsdAreaChart({
                   className={`monthly-balances-net-chart-point ${v >= 0 ? "monthly-balances-net-chart-point--pos" : "monthly-balances-net-chart-point--neg"}`}
                 >
                   <title>
-                    {p.year}: {formatMoneyAmount(v, "USD")}
+                    {p.year}: {formatMoneyAmount(v, currency)}
                   </title>
                 </circle>
               );
@@ -293,11 +280,12 @@ function ProjectionValuesAccordion({
   points: ScalarPoint[];
   valueMode: "monte-carlo" | "cagr";
 }) {
+  const currency = useDisplayCurrency();
   const uid = useId().replace(/:/g, "");
   const accordionId = `mb-proj-values-acc-${uid}`;
   const collapseId = `mb-proj-values-collapse-${uid}`;
   const valueHeading =
-    valueMode === "monte-carlo" ? "Median net (USD)" : "Projected net (USD)";
+    valueMode === "monte-carlo" ? `Median net (${currency})` : `Projected net (${currency})`;
 
   return (
     <div
@@ -342,7 +330,7 @@ function ProjectionValuesAccordion({
                   {points.map((p) => (
                     <tr key={p.year}>
                       <td>{p.year}</td>
-                      <td>{formatMoneyAmount(p.value, "USD")}</td>
+                      <td>{formatMoneyAmount(p.value, currency)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -359,13 +347,17 @@ type NetWorthProjectionChartsProps = {
   projection: TrendAndProjectionPayload | null;
   /** When present (from Python worker), bars use median (p50) “most likely” net per year. */
   monteCarloYearSummaries: MonteCarloYearSummaryJson[] | null;
+  /** Multiplier from the stored USD figures to the display currency (today's rate). Default 1. */
+  usdToDisplay?: number;
 };
 
 /** Area/line chart: Monte Carlo median path when stored; otherwise CAGR-compounded projection. */
 export default function NetWorthProjectionCharts({
   projection,
   monteCarloYearSummaries,
+  usdToDisplay = 1,
 }: NetWorthProjectionChartsProps) {
+  const currency = useDisplayCurrency();
   const useMonteCarlo =
     Array.isArray(monteCarloYearSummaries) && monteCarloYearSummaries.length > 0;
   const [showInfo, setShowInfo] = useState(false);
@@ -374,14 +366,14 @@ export default function NetWorthProjectionCharts({
     if (useMonteCarlo) {
       return [...monteCarloYearSummaries!]
         .sort((a, b) => a.year - b.year)
-        .map((row) => ({ year: row.year, value: row.p50 }));
+        .map((row) => ({ year: row.year, value: row.p50 * usdToDisplay }));
     }
     if (!projection?.projectionYears?.length) return [];
     return projection.projectionYears.map((row) => ({
       year: row.year,
-      value: row.projectedNetWorthUsd,
+      value: row.projectedNetWorthUsd * usdToDisplay,
     }));
-  }, [useMonteCarlo, monteCarloYearSummaries, projection]);
+  }, [useMonteCarlo, monteCarloYearSummaries, projection, usdToDisplay]);
 
   if (nwPoints.length === 0) {
     return (
@@ -403,8 +395,8 @@ export default function NetWorthProjectionCharts({
           id="mb-projection-nw-heading"
         >
           {useMonteCarlo
-            ? "Most Likely Total Net (USD) by Year (Monte Carlo)"
-            : "Projected Total Net (USD) by Year"}
+            ? `Most Likely Total Net (${currency}) by Year (Monte Carlo)`
+            : `Projected Total Net (${currency}) by Year`}
         </h3>
         <button
           type="button"
@@ -429,8 +421,8 @@ export default function NetWorthProjectionCharts({
         points={nwPoints}
         ariaSummaryPrefix={
           useMonteCarlo
-            ? "Most likely total net worth in US dollars by calendar year from Monte Carlo median"
-            : "Projected total net worth in US dollars by calendar year"
+            ? `Most likely total net worth in ${currency} by calendar year from Monte Carlo median`
+            : `Projected total net worth in ${currency} by calendar year`
         }
       />
 

@@ -34,6 +34,7 @@ import MonthlyNetUsdBarChart, {
   type NetUsdBarPoint,
 } from "./MonthlyNetUsdBarChart";
 import NetWorthProjectionCharts from "./NetWorthProjectionCharts";
+import { DisplayCurrencyContext } from "./displayCurrency";
 import YearlyNetUsdBarChart from "./YearlyNetUsdBarChart";
 
 const MONTHLY_BALANCES_LOGIN_CALLBACK = `/login?callbackUrl=${encodeURIComponent("/monthly-balances")}`;
@@ -50,6 +51,8 @@ const MB_TABLE_VIEW_STORAGE_KEY = "value-search-mb-table-view";
 /** "historical" = each month at its own month-end rate; "today" = every month at today's rate. */
 const MB_FX_MODE_STORAGE_KEY = "value-search-mb-fx-mode";
 type MbFxMode = "historical" | "today";
+/** ISO code the totals and charts are shown in ("USD" or a currency on the sheet). */
+const MB_DISPLAY_CURRENCY_STORAGE_KEY = "value-search-mb-display-currency";
 
 type MbTableView = "sheet" | "yearly" | "projections";
 
@@ -115,16 +118,27 @@ function formatSignedWhole(n: number): string {
   return `${rounded > 0 ? "+" : "\u2212"}${body}`;
 }
 
-const USD_WHOLE = new Intl.NumberFormat(undefined, {
-  style: "currency",
-  currency: "USD",
-  maximumFractionDigits: 0,
-});
+const WHOLE_MONEY_FORMATTERS = new Map<string, Intl.NumberFormat>();
 
-function formatSignedUsdWhole(n: number): string {
+/** Whole-unit money formatter for `currency` (e.g. "US$677,189", "A$1,046,950"), cached. */
+function wholeMoney(currency: string): Intl.NumberFormat {
+  let f = WHOLE_MONEY_FORMATTERS.get(currency);
+  if (!f) {
+    f = new Intl.NumberFormat(undefined, {
+      style: "currency",
+      currency,
+      maximumFractionDigits: 0,
+    });
+    WHOLE_MONEY_FORMATTERS.set(currency, f);
+  }
+  return f;
+}
+
+function formatSignedWholeMoney(n: number, currency: string): string {
   const rounded = Math.round(n);
-  if (rounded === 0) return USD_WHOLE.format(0);
-  return `${rounded > 0 ? "+" : "\u2212"}${USD_WHOLE.format(Math.abs(rounded))}`;
+  const f = wholeMoney(currency);
+  if (rounded === 0) return f.format(0);
+  return `${rounded > 0 ? "+" : "\u2212"}${f.format(Math.abs(rounded))}`;
 }
 
 function signedToDisplayMagnitude(
@@ -210,6 +224,8 @@ function netSummaryForMonth(
   accounts: Account[],
   getSigned: (m: string, id: string) => number | undefined,
   usdRates: Record<string, number>,
+  /** Currency the rates convert into (rates are "units of this currency per one account unit"). */
+  currency = "USD",
 ): NetSummary {
   let netUsd = 0;
   let had = false;
@@ -229,7 +245,7 @@ function netSummaryForMonth(
   }
   if (!had) return { kind: "empty" };
   if (missingRate) return { kind: "mixed" };
-  return { kind: "ok", net: netUsd, currency: "USD" };
+  return { kind: "ok", net: netUsd, currency };
 }
 
 function makeCellBufferKey(monthKey: string, accountId: string): string {
@@ -287,12 +303,13 @@ export default function MonthlyBalancesClient() {
     Record<string, Record<string, number>>
   >({});
   const [fxMode, setFxMode] = useState<MbFxMode>("historical");
+  const [displayCurrencyChoice, setDisplayCurrencyChoice] = useState("USD");
   /**
    * Rates used to convert one month to USD: that month's end rate in "Rate at the time" mode
    * (falling back to today's rate for the current month or when history is unavailable),
    * otherwise today's rate.
    */
-  const ratesForMonth = useCallback(
+  const usdRatesForMonth = useCallback(
     (monthKey: string): Record<string, number> => {
       if (fxMode !== "historical") return usdRates;
       const hist = ratesByMonth[monthKey];
@@ -315,6 +332,35 @@ export default function MonthlyBalancesClient() {
     [accounts],
   );
   const hasForeignCurrency = foreignCurrencies.length > 0;
+  /** Currencies the totals can be shown in: USD plus every currency on the sheet. */
+  const displayCurrencyOptions = useMemo(
+    () => ["USD", ...foreignCurrencies.filter((c) => usdRates[c] > 0)],
+    [foreignCurrencies, usdRates],
+  );
+  const displayCurrency = displayCurrencyOptions.includes(displayCurrencyChoice)
+    ? displayCurrencyChoice
+    : "USD";
+  /**
+   * Rates that convert one month's balances into the display currency: units of the display
+   * currency per one unit of each account currency. In "Rate at the time" mode both legs use that
+   * month's end rate, so an AUD account shown in AUD is never distorted by FX.
+   */
+  const ratesForMonth = useCallback(
+    (monthKey: string): Record<string, number> => {
+      const base = usdRatesForMonth(monthKey);
+      if (displayCurrency === "USD") return base;
+      const d = base[displayCurrency] ?? usdRates[displayCurrency];
+      if (!(d > 0)) return base;
+      const out: Record<string, number> = {};
+      for (const [c, r] of Object.entries(base)) out[c] = r / d;
+      out[displayCurrency] = 1;
+      return out;
+    },
+    [usdRatesForMonth, displayCurrency, usdRates],
+  );
+  /** Today's USD → display-currency multiplier, for figures stored in USD (projections). */
+  const usdToDisplayToday =
+    displayCurrency === "USD" ? 1 : 1 / (usdRates[displayCurrency] || 1);
   const todayRateLabel = useMemo(
     () =>
       foreignCurrencies
@@ -502,6 +548,27 @@ export default function MonthlyBalancesClient() {
         // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: initialises state from localStorage, which is unavailable during SSR/hydration
         setFxMode("today");
       }
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  useLayoutEffect(() => {
+    try {
+      const v = localStorage.getItem(MB_DISPLAY_CURRENCY_STORAGE_KEY);
+      if (v && /^[A-Z]{3}$/.test(v)) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: initialises state from localStorage, which is unavailable during SSR/hydration
+        setDisplayCurrencyChoice(v);
+      }
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  const setDisplayCurrencyPersisted = useCallback((next: string) => {
+    setDisplayCurrencyChoice(next);
+    try {
+      localStorage.setItem(MB_DISPLAY_CURRENCY_STORAGE_KEY, next);
     } catch {
       /* ignore */
     }
@@ -1690,7 +1757,9 @@ export default function MonthlyBalancesClient() {
    * they are recomputed here from the monthly points, which already use month-end rates.
    */
   const yearlyRowsForView = useMemo((): YearlyAverageRow[] => {
-    if (fxMode !== "historical" || !hasForeignCurrency) return yearlyRows;
+    // Stored rows are USD at today's rate; with other currencies on the sheet, derive them from
+    // the monthly points, which already use the chosen currency and rate mode.
+    if (!hasForeignCurrency) return yearlyRows;
     const byYear = new Map<number, { sum: number; count: number }>();
     for (const pt of netUsdBarChartPoints) {
       if (pt.kind !== "ok") continue;
@@ -1709,7 +1778,7 @@ export default function MonthlyBalancesClient() {
         averageNetUsd: Math.round((sum / count) * 100) / 100,
         monthCount: count,
       }));
-  }, [fxMode, hasForeignCurrency, yearlyRows, netUsdBarChartPoints]);
+  }, [hasForeignCurrency, yearlyRows, netUsdBarChartPoints]);
 
   const isDesktopTable = useMediaMinMd();
 
@@ -1911,8 +1980,26 @@ export default function MonthlyBalancesClient() {
                 </div>
               </div>
 
-              {hasForeignCurrency && tableView !== "projections" ? (
+              {hasForeignCurrency ? (
                 <div className="mb-fx-row mb-3">
+                  <div
+                    className="mb-fx-toggle"
+                    role="group"
+                    aria-label="Currency to show totals in"
+                  >
+                    {displayCurrencyOptions.map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        className={`mb-fx-toggle__btn${displayCurrency === c ? " is-active" : ""}`}
+                        aria-pressed={displayCurrency === c}
+                        onClick={() => setDisplayCurrencyPersisted(c)}
+                      >
+                        {c}
+                      </button>
+                    ))}
+                  </div>
+                  {tableView !== "projections" ? (
                   <div
                     className="mb-fx-toggle"
                     role="group"
@@ -1935,9 +2022,12 @@ export default function MonthlyBalancesClient() {
                       </button>
                     ))}
                   </div>
+                  ) : null}
                   <p className="mb-fx-row__note">
-                    {fxMode === "historical"
-                      ? "Each month is converted at its month-end rate, so USD totals include currency moves."
+                    {tableView === "projections"
+                      ? `Projections are converted at today\u2019s rate${todayRateLabel ? ` (${todayRateLabel})` : ""}.`
+                      : fxMode === "historical"
+                      ? "Each month is converted at its month-end rate, so totals include currency moves."
                       : `Every month is converted at today\u2019s rate${todayRateLabel ? ` (${todayRateLabel})` : ""}, so changes reflect balances only.`}
                   </p>
                 </div>
@@ -1994,7 +2084,7 @@ export default function MonthlyBalancesClient() {
                         {summaryStats ? (
                           <div className="mb-summary__row">
                             <span className="mb-summary__value">
-                              {USD_WHOLE.format(summaryStats.net)}
+                              {wholeMoney(displayCurrency).format(summaryStats.net)}
                             </span>
                             <span className="mb-summary__chips">
                               {(
@@ -2014,7 +2104,7 @@ export default function MonthlyBalancesClient() {
                                           : "mb-chip--down"
                                     }`}
                                   >
-                                    {formatSignedUsdWhole(delta)}{" "}
+                                    {formatSignedWholeMoney(delta, displayCurrency)}{" "}
                                     <span className="mb-chip__label">
                                       {label}
                                     </span>
@@ -2030,19 +2120,19 @@ export default function MonthlyBalancesClient() {
                           id="mb-net-usd-chart-caption"
                           className="small mb-2 mb-md-3"
                         >
-                          Monthly net worth (USD) trend, earliest on the left.
+                          Monthly net worth ({displayCurrency}) trend, earliest on the left.
                         </p>
                       ) : null}
-                      <MonthlyNetUsdBarChart points={netUsdBarChartPoints} />
+                      <DisplayCurrencyContext.Provider value={displayCurrency}><MonthlyNetUsdBarChart points={netUsdBarChartPoints} /></DisplayCurrencyContext.Provider>
                       {summaryStats ? (
                         <dl className="mb-facts">
                           <div>
                             <dt>Assets</dt>
-                            <dd>{USD_WHOLE.format(summaryStats.assets)}</dd>
+                            <dd>{wholeMoney(displayCurrency).format(summaryStats.assets)}</dd>
                           </div>
                           <div>
                             <dt>Debts</dt>
-                            <dd>{USD_WHOLE.format(summaryStats.debts)}</dd>
+                            <dd>{wholeMoney(displayCurrency).format(summaryStats.debts)}</dd>
                           </div>
                           <div>
                             <dt>Months tracked</dt>
@@ -2064,7 +2154,7 @@ export default function MonthlyBalancesClient() {
                   id="mb-yearly-averages-heading"
                   className="mb-0 monthly-balances-net-chart-section__title"
                 >
-                  Average Monthly Net (USD) by Year
+                  Average Monthly Net ({displayCurrency}) by Year
                 </h2>
                 <button
                   type="button"
@@ -2083,9 +2173,9 @@ export default function MonthlyBalancesClient() {
                   id="mb-yearly-averages-caption"
                   className="small text-secondary mb-3 mb-lg-4"
                 >
-                  Mean of monthly Net (USD) for each calendar year. Uses the same
+                  Mean of monthly Net ({displayCurrency}) for each calendar year. Uses the same
                   Net rules as the monthly sheet (exemptions, FX) — column
-                  visibility does not affect Net (USD).
+                  visibility does not affect Net ({displayCurrency}).
                 </p>
               ) : null}
               {yearlyLoading ? (
@@ -2109,12 +2199,12 @@ export default function MonthlyBalancesClient() {
                   page.
                 </p>
               ) : (
-                <YearlyNetUsdBarChart rows={yearlyRowsForView} />
+                <DisplayCurrencyContext.Provider value={displayCurrency}><YearlyNetUsdBarChart rows={yearlyRowsForView} /></DisplayCurrencyContext.Provider>
               )}
               {yearlyRows.length > 0 && !yearlyLoading && !yearlyError ? (
                 <p className="small text-secondary monthly-balances-footnote mb-0 mt-3">
                   <i className="bi bi-info-circle me-1" aria-hidden />
-                  Each point is the mean monthly Net (USD) for that year; the sub-label shows how many months were included.
+                  Each point is the mean monthly Net ({displayCurrency}) for that year; the sub-label shows how many months were included.
                 </p>
               ) : null}
             </section>
@@ -2144,10 +2234,13 @@ export default function MonthlyBalancesClient() {
                   {yearlyError}
                 </div>
               ) : (
+                <DisplayCurrencyContext.Provider value={displayCurrency}>
                 <NetWorthProjectionCharts
                   projection={projectionPayload}
                   monteCarloYearSummaries={monteCarloYearSummaries}
+                  usdToDisplay={usdToDisplayToday}
                 />
+                </DisplayCurrencyContext.Provider>
               )}
             </section>
             )}
@@ -2783,7 +2876,7 @@ export default function MonthlyBalancesClient() {
                             className="text-end monthly-balances-net-col monthly-balances-corner-th"
                             title="Sum of all account amounts (including hidden columns) converted to US dollars using stored FX rates. Only accounts marked exempt from net worth are excluded."
                           >
-                            Net (USD)
+                            Net ({displayCurrency})
                           </th>
                         ) : null}
                       </tr>
@@ -2795,6 +2888,7 @@ export default function MonthlyBalancesClient() {
                           accounts,
                           getSigned,
                           ratesForMonth(row.monthKey),
+                          displayCurrency,
                         );
                         const netText =
                           summary.kind === "ok"
@@ -2901,6 +2995,7 @@ export default function MonthlyBalancesClient() {
                         accounts,
                         getSigned,
                         ratesForMonth(row.monthKey),
+                        displayCurrency,
                       );
                       const netText =
                         summary.kind === "ok"
@@ -2949,7 +3044,7 @@ export default function MonthlyBalancesClient() {
                                   }
                                 >
                                   <span className="monthly-balances-month-card__net-label">
-                                    Net (USD)
+                                    Net ({displayCurrency})
                                   </span>
                                   <span className="monthly-balances-month-card__net-value">
                                     {netText}
@@ -3460,7 +3555,7 @@ export default function MonthlyBalancesClient() {
                               <p className="small text-secondary mb-0 mt-1 ms-4">
                                 When checked, this account’s balances are
                                 omitted from each month’s{" "}
-                                <strong>Net (USD)</strong> total (balances still
+                                <strong>Net ({displayCurrency})</strong> total (balances still
                                 appear in the grid).
                               </p>
                             </div>
