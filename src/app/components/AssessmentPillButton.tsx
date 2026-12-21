@@ -38,7 +38,8 @@ export default function AssessmentPillButton({
       aria-label={ariaLabel}
       title={ariaLabel}
     >
-      <span className="stock-card__action-label stock-card__action-label--full">AI Assessment</span>
+      <i className="bi bi-stars stock-card__action-icon" aria-hidden />
+      <span className="stock-card__action-label stock-card__action-label--full">Assessment</span>
       <span className="stock-card__action-label stock-card__action-label--short">AI</span>
       <i
         className={`bi ${expanded ? "bi-chevron-up" : "bi-chevron-down"} stock-card__action-chevron`}

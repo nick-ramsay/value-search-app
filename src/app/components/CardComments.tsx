@@ -185,8 +185,7 @@ export default function CardNotes({
       aria-label="Toggle notes"
     >
       <i className="bi bi-journal-text stock-card__action-icon" aria-hidden />
-      <span className="stock-card__action-label stock-card__action-label--full">Notes</span>
-      <span className="stock-card__action-label stock-card__action-label--short">Notes</span>
+      <span className="stock-card__action-label">Notes</span>
       {notes.length > 0 && !loading && (
         <span className="stock-card__notes-count">{notes.length}</span>
       )}

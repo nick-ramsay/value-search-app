@@ -1567,8 +1567,7 @@ export function HistoryChartsTrigger({
       title={triggerTitle}
     >
       <i className="bi bi-graph-up stock-card__action-icon" aria-hidden />
-      <span className="stock-card__action-label stock-card__action-label--full">View trends</span>
-      <span className="stock-card__action-label stock-card__action-label--short">Trends</span>
+      <span className="stock-card__action-label">Trends</span>
       <i
         className={`bi ${expanded ? "bi-chevron-up" : "bi-chevron-down"} stock-card__action-chevron`}
         aria-hidden
@@ -1697,32 +1696,28 @@ export function HistoryChartsPanel({
               className={`btn ${activeView === "price" ? "btn-primary" : "btn-outline-primary"}`}
               onClick={() => setActiveView("price")}
             >
-              <i className="bi bi-currency-dollar me-1" aria-hidden />
-              Price History
+              Price
             </button>
             <button
               type="button"
               className={`btn ${activeView === "signals" ? "btn-primary" : "btn-outline-primary"}`}
               onClick={() => setActiveView("signals")}
             >
-              <i className="bi bi-flag me-1" aria-hidden />
-              Signal History
+              Signals
             </button>
             <button
               type="button"
               className={`btn ${activeView === "rating" ? "btn-primary" : "btn-outline-primary"}`}
               onClick={() => setActiveView("rating")}
             >
-              <i className="bi bi-stars me-1" aria-hidden />
-              AI Rating History
+              Rating
             </button>
             <button
               type="button"
               className={`btn ${activeView === "score" ? "btn-primary" : "btn-outline-primary"}`}
               onClick={() => setActiveView("score")}
             >
-              <i className="bi bi-graph-up me-1" aria-hidden />
-              Score History
+              Score
             </button>
           </div>
         </div>

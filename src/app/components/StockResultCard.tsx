@@ -374,7 +374,8 @@ export default function StockResultCard({
       style={{ position: "relative", ...(minHeight != null ? { minHeight: `${minHeight}px` } : {}) }}
       onClick={handleCardClick}
     >
-      {/* Identity: ticker + company name + info button */}
+      {/* Identity: ticker and the card's tools share the first line; the company name gets the
+          full card width below, so it never has to squeeze beside the buttons on a phone. */}
       <header className="stock-card__head">
         <div className="stock-card__head-row">
           <div className="stock-card__identity">
@@ -394,20 +395,17 @@ export default function StockResultCard({
             ) : (
               <span className="stock-card__ticker">{item.name}</span>
             )}
-            {item.name && item.name !== item.symbol && (
-              <p className="stock-card__company-name mb-0">{item.name}</p>
-            )}
           </div>
+          <div className="stock-card__tools" role="group" aria-label="Card tools">
           <button
             type="button"
             className="stock-card__company-info-btn"
             aria-expanded={companyDescExpanded}
-            aria-label="Toggle company description"
-            title="Company description"
+            aria-label="About this company"
+            title="About this company"
             onClick={handleToggleCompanyDesc}
           >
             <i className="bi bi-info-circle" aria-hidden />
-            <span className="stock-card__company-info-label" aria-hidden>About</span>
           </button>
           {item.newsSummary && (
             <NewsSummaryModalTrigger
@@ -421,7 +419,11 @@ export default function StockResultCard({
           )}
           {item.symbol && <StockRefreshButton symbol={item.symbol} />}
           {item.symbol && <ClaudeCheckButton symbol={item.symbol} currentRating={item.aiRating} />}
+          </div>
         </div>
+        {item.name && item.name !== item.symbol && (
+          <p className="stock-card__company-name mb-0">{item.name}</p>
+        )}
         {(() => {
           const metaItems = (
             [
@@ -645,7 +647,7 @@ export default function StockResultCard({
             buttonClassName={`${getValueScoreBadgeClass(
               item.valueSearchScore.calculatedScorePercentage
             )} stock-card__badge`}
-            buttonLabel={`${(item.valueSearchScore.calculatedScorePercentage * 100).toFixed(0)}%`}
+            buttonLabel={`Score ${(item.valueSearchScore.calculatedScorePercentage * 100).toFixed(0)}%`}
           />
         ) : null}
         <div

@@ -483,8 +483,8 @@ export default function CardUserActions({
         data-bs-target={`#${userActionsCollapseId}`}
         aria-expanded={expanded}
         aria-controls={userActionsCollapseId}
-        aria-label="Edit status and comments"
-        title="Edit status and comments"
+        aria-label={status ? `Portfolio status: ${statusLabel}. Change status, targets and labels` : "Add to portfolio"}
+        title={status ? "Change status, targets and labels" : "Add to portfolio"}
         disabled={showStatusLoader}
       >
       {showStatusLoader ? (
@@ -506,7 +506,10 @@ export default function CardUserActions({
                 {statusLabel}
               </span>
             ) : (
-              <span className="stock-card__action-label">Edit</span>
+              <>
+                <i className="bi bi-plus-lg stock-card__action-icon stock-card__action-icon--keep" aria-hidden />
+                <span className="stock-card__action-label">Portfolio</span>
+              </>
             )}
             <i
               className={`bi ${expanded ? "bi-chevron-up" : "bi-chevron-down"} stock-card__action-chevron`}

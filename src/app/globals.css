@@ -11092,3 +11092,222 @@ input:-webkit-autofill:focus {
   line-height: 1.4;
   color: var(--text-secondary);
 }
+
+/* ══ Quote card, 2026-12 cleanup ═════════════════════════════════════════════════════════════════
+   Header: ticker and the card's tools share the first line; the company name runs full width under
+   them (it used to squeeze beside four buttons and broke mid-word on phones). The tools are one
+   quiet style: same size, neutral, icon only (each has an aria-label and a title). Labels are
+   sentence case. The actions sit under a hairline as plain text buttons, so the coloured status
+   pill at the end reads as a status rather than another action. */
+.stock-card__head-row {
+  align-items: center;
+}
+
+.stock-card__tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.stock-card__company-name {
+  margin-top: 0.1rem;
+}
+
+.stock-card__tools .stock-card__company-info-btn,
+.stock-card__tools .stock-card__news-btn,
+.stock-card__tools .stock-card__refresh-btn,
+.stock-card__tools .stock-card__claude-btn,
+[data-theme="light"] .stock-card__tools .stock-card__company-info-btn,
+[data-theme="light"] .stock-card__tools .stock-card__news-btn {
+  width: 2rem;
+  height: 2rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border-subtle);
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.stock-card__tools .stock-card__company-info-btn:hover,
+.stock-card__tools .stock-card__company-info-btn:focus-visible,
+.stock-card__tools .stock-card__company-info-btn[aria-expanded="true"],
+.stock-card__tools .stock-card__news-btn:hover,
+.stock-card__tools .stock-card__news-btn:focus-visible,
+.stock-card__tools .stock-card__refresh-btn:hover:not(:disabled),
+.stock-card__tools .stock-card__refresh-btn:focus-visible,
+.stock-card__tools .stock-card__claude-btn:hover:not(:disabled),
+.stock-card__tools .stock-card__claude-btn:focus-visible {
+  background: var(--hover-bg);
+  border-color: var(--glass-border);
+  color: var(--text-primary);
+}
+
+.stock-card__tools .bi {
+  font-size: 0.9rem;
+}
+
+/* Claude keeps its own mark and its status rings (done / disagrees), nothing else. */
+.stock-card__tools .stock-card__claude-btn--differs {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--status-red) 45%, transparent);
+}
+
+/* Sentence-case labels (no all caps): ledger labels, assessment headings, position form labels. */
+.stock-card__ledger-label,
+.stock-card__user-label,
+.stock-card__detail-group-title {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+/* AI assessment: plain headings with a hairline between sections, no boxes inside the card. */
+.stock-card__assessment-sections {
+  gap: 0;
+}
+
+.stock-card__assessment-section,
+[data-theme="light"] .stock-card__assessment-section {
+  padding: 0.75rem 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--glass-border-subtle);
+}
+
+.stock-card__assessment-section:first-child {
+  border-top: 0;
+  padding-top: 0.25rem;
+}
+
+.stock-card__assessment-section-title {
+  margin: 0 0 0.3rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-primary);
+}
+
+/* Actions: a hairline above, plain text buttons with chevrons; the status pill keeps its colour. */
+.stock-card__actions {
+  margin-top: 0.35rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--glass-border-subtle);
+  gap: 0.15rem;
+}
+
+.stock-card__actions .stock-card__action--secondary {
+  background: transparent;
+  border: 0;
+  color: var(--text-secondary);
+}
+
+.stock-card__actions .stock-card__action--secondary:hover:not(:disabled),
+.stock-card__actions .stock-card__action--secondary:focus-visible,
+.stock-card__actions .stock-card__action--secondary[aria-expanded="true"] {
+  background: var(--hover-bg);
+  border: 0;
+  color: var(--text-primary);
+}
+
+.stock-card__actions .stock-card__action--secondary[aria-expanded="true"] {
+  color: var(--accent-text);
+}
+
+/* No status yet: the "+ Portfolio" control looks like the other plain actions. */
+.stock-card__actions .stock-card__user-pill-trigger:not([class*="stock-card__user-pill--"]) {
+  background: transparent;
+  border-color: transparent;
+}
+
+.stock-card__action-icon--keep {
+  display: inline-block !important;
+}
+
+@media (max-width: 576px) {
+  /* Phones: equal shares across the row, readable text (was 0.65rem), icons dropped except "+". */
+  .stock-card__actions .stock-card__action,
+  .stock-card__actions .stock-card__user-pill {
+    font-size: 0.75rem;
+    min-height: 2.25rem;
+  }
+
+  .stock-card__tools {
+    gap: 0.25rem;
+  }
+}
+
+.stock-card__actions .stock-card__user-pill-trigger:not([class*="stock-card__user-pill--"]) {
+  color: var(--text-secondary);
+}
+
+.stock-card__actions .stock-card__user-pill-trigger:not([class*="stock-card__user-pill--"]):hover:not(:disabled),
+.stock-card__actions .stock-card__user-pill-trigger:not([class*="stock-card__user-pill--"])[aria-expanded="true"] {
+  background: var(--hover-bg);
+  color: var(--text-primary);
+}
+
+/* The light theme forces a grey fill on secondary buttons with !important (above); inside the
+   card's action row they are plain text, in both themes. Status pills keep their own colours. */
+[data-theme="light"] .stock-card__actions .stock-card__action--secondary,
+[data-theme="light"] .stock-card__actions .stock-card__user-pill-trigger:not([class*="stock-card__user-pill--"]) {
+  background: transparent !important;
+  border-color: transparent !important;
+}
+
+[data-theme="light"] .stock-card__actions .stock-card__action--secondary:hover:not(:disabled),
+[data-theme="light"] .stock-card__actions .stock-card__action--secondary[aria-expanded="true"],
+[data-theme="light"] .stock-card__actions .stock-card__user-pill-trigger:not([class*="stock-card__user-pill--"]):hover:not(:disabled),
+[data-theme="light"] .stock-card__actions .stock-card__user-pill-trigger:not([class*="stock-card__user-pill--"])[aria-expanded="true"] {
+  background: var(--hover-bg) !important;
+}
+
+/* Dark theme tints the refresh and Claude buttons; in the tools group they are neutral like the rest. */
+.stock-card .stock-card__tools .stock-card__refresh-btn,
+.stock-card .stock-card__tools .stock-card__claude-btn {
+  background: transparent;
+  border-color: var(--glass-border-subtle);
+  color: var(--text-secondary);
+}
+
+.stock-card .stock-card__tools .stock-card__refresh-btn:hover:not(:disabled),
+.stock-card .stock-card__tools .stock-card__claude-btn:hover:not(:disabled) {
+  background: var(--hover-bg);
+  border-color: var(--glass-border);
+}
+
+@media (max-width: 576px) {
+  /* Phones: each action takes its natural width (no equal shares, no chevrons), so every label
+     fits in full down to 320px. "AI" (with its sparkle) stands in for "Assessment" here. */
+  .stock-card__actions {
+    justify-content: space-between;
+  }
+
+  .stock-card__actions .stock-card__action,
+  .stock-card__actions-slot > .stock-card__action,
+  .stock-card__actions .stock-card__user-actions-row,
+  .stock-card__actions .stock-card__user-pill {
+    flex: 0 1 auto;
+    min-width: 0;
+    padding: 0.2rem 0.45rem;
+    gap: 0.2rem;
+  }
+
+  .stock-card__actions .stock-card__user-actions-row {
+    min-width: 0;
+  }
+
+  .stock-card__actions .stock-card__action-chevron {
+    display: none;
+  }
+
+  .stock-card__actions .stock-card__action--assessment .stock-card__action-icon {
+    display: inline-block;
+  }
+}
