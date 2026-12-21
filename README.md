@@ -150,6 +150,10 @@ The easiest way to deploy your Next.js app is to use the [Vercel Platform](https
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
 
+### Function region (keep it next to the database)
+
+`vercel.json` pins the server functions to **`syd1`** (Sydney), the same region as the MongoDB Atlas cluster (AWS `ap-southeast-2`). Without it Vercel runs them in `iad1` (Washington DC), and every database round trip crosses the Pacific (about 200 ms each instead of about 2 ms); the home page's cards took about 2 s to arrive because of it. If the database ever moves, move this setting with it.
+
 ### MongoDB Atlas and "Server selection timed out"
 
 If you see `MongoServerSelectionError: Server selection timed out after 30000 ms` on Vercel, the app cannot reach your MongoDB Atlas cluster. Vercel runs on dynamic IPs, so Atlas must allow connections from anywhere:
