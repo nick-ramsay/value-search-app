@@ -11343,9 +11343,15 @@ input:-webkit-autofill:focus {
   flex: 0 0 auto;
   width: 0.5rem;
   height: 0.5rem;
-  margin-right: 0.35rem;
+  margin-right: -0.05rem; /* with the button's 0.25rem gap: about 3px from "Score" */
   border-radius: 50%;
   vertical-align: 0.05em;
+}
+
+/* Keep the dot visibly with "Score", not the rating pill before it: tight to the label, and
+   extra room on the score button's left. */
+article.stock-card .stock-card__signals > button.stock-card__score-pill:has(.stock-card__score-dot) {
+  margin-left: 0.5rem;
 }
 
 .stock-card__score-dot--good { background: var(--status-green); }
