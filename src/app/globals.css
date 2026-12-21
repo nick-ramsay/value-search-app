@@ -11046,17 +11046,32 @@ input:-webkit-autofill:focus {
   gap: 0.4rem 0.75rem;
 }
 
-.mb-fx-toggle {
+/* ══ Segmented control: the app's standard "pick one of a few" control ════════════════════════════
+   A rounded-rectangle track (not a pill) on a faint fill; the chosen option is a raised light
+   segment in accent text. Used for: USD / AUD and Rate at the time / Today's rate (Monthly
+   Balances), the chart ranges (1W … Max, 1Y / 3Y / All), the Trends views (Price / Signals /
+   Rating / Score), the theme (Light / Dark / System), the portfolio status picker and the Portfolio
+   tabs. Variants: --fill (segments share the full width), --fill-phone (full width on phones
+   only), --sm (smaller type, for chart chips). Status options colour their chosen segment with
+   the status colour instead of the accent (--avoid, --watch, --queued, --own, --hold). */
+.segmented {
   display: inline-flex;
   flex: 0 0 auto;
+  align-items: stretch;
   gap: 2px;
+  max-width: 100%;
   padding: 2px;
   background: var(--glass-bg-subtle);
   border: 1px solid var(--glass-border-subtle);
   border-radius: var(--radius-input);
 }
 
-.mb-fx-toggle__btn {
+.segmented__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-width: 0;
   padding: 0.3rem 0.7rem;
   font-family: inherit;
   font-size: 0.8rem;
@@ -11071,18 +11086,77 @@ input:-webkit-autofill:focus {
   transition: color var(--transition-fast), background var(--transition-fast);
 }
 
-.mb-fx-toggle__btn:hover:not(.is-active),
-.mb-fx-toggle__btn:focus-visible {
+.segmented__btn:hover:not(.is-active):not(:disabled),
+.segmented__btn:focus-visible {
   color: var(--text-primary);
   background: var(--hover-bg);
   outline: none;
 }
 
-.mb-fx-toggle__btn.is-active {
+.segmented__btn.is-active {
   color: var(--accent-text);
   background: var(--glass-bg-strong);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
 }
+
+.segmented__btn:disabled {
+  cursor: not-allowed;
+}
+
+.segmented__btn:disabled:not(.is-active) {
+  opacity: 0.4;
+}
+
+.segmented__btn .bi {
+  font-size: 0.85em;
+}
+
+.segmented--sm .segmented__btn {
+  padding: 0.2rem 0.55rem;
+  font-size: 0.75rem;
+}
+
+.segmented--fill {
+  display: flex;
+  width: 100%;
+}
+
+.segmented--fill > .segmented__btn {
+  flex: 1 1 0;
+  padding-left: 0.25rem;
+  padding-right: 0.25rem;
+}
+
+@media (max-width: 575.98px) {
+  .segmented--fill-phone {
+    display: flex;
+    width: 100%;
+  }
+
+  .segmented--fill-phone > .segmented__btn {
+    flex: 1 1 0;
+    padding-left: 0.1rem;
+    padding-right: 0.1rem;
+    font-size: 0.72rem;
+  }
+}
+
+.segmented.is-saving {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* The Portfolio tab row keeps its spacing below the tabs but uses the control's own gap. */
+.portfolio-tabs-glass .segmented.portfolio-tabs-nav {
+  gap: 2px;
+}
+
+/* Portfolio status options: the chosen one takes its status colour. */
+.segmented__btn--avoid.is-active { color: var(--danger); }
+.segmented__btn--watch.is-active { color: var(--status-yellow-ink); }
+.segmented__btn--queued.is-active { color: var(--status-purple-ink); }
+.segmented__btn--own.is-active { color: var(--success); }
+.segmented__btn--hold.is-active { color: var(--status-blue-ink); }
 
 .mb-fx-row__note {
   flex: 1 1 14rem;

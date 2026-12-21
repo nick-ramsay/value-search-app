@@ -57,12 +57,12 @@ export default function ThemeSwitcher({ inline = false }: ThemeSwitcherProps) {
 
   const options = (
     <li className="px-2 py-1">
-      <div className="theme-toggle-group" role="group" aria-label="Theme">
+      <div className="segmented segmented--fill" role="group" aria-label="Theme">
         {themeChoices.map(({ value, label, icon }) => (
           <button
             key={value}
             type="button"
-            className={`theme-toggle-btn${theme === value ? " active" : ""}`}
+            className={`segmented__btn${theme === value ? " is-active" : ""}`}
             aria-pressed={theme === value}
             onClick={(event) => {
               // Bootstrap's dropdown auto-close listener is bound to document at the

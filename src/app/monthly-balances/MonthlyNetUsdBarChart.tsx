@@ -128,12 +128,12 @@ export default function MonthlyNetUsdBarChart({ points: allPoints }: MonthlyNetU
 
   const rangeChips =
     ranges.length > 1 ? (
-      <div className="mb-range" role="group" aria-label="Chart range">
+      <div className="segmented segmented--sm" role="group" aria-label="Chart range">
         {ranges.map((k) => (
           <button
             key={k}
             type="button"
-            className={`mb-range__chip${k === activeRange ? " is-active" : ""}`}
+            className={`segmented__btn${k === activeRange ? " is-active" : ""}`}
             aria-pressed={k === activeRange}
             onClick={() => setRange(k)}
           >

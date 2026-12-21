@@ -1983,7 +1983,7 @@ export default function MonthlyBalancesClient() {
               {hasForeignCurrency ? (
                 <div className="mb-fx-row mb-3">
                   <div
-                    className="mb-fx-toggle"
+                    className="segmented"
                     role="group"
                     aria-label="Currency to show totals in"
                   >
@@ -1991,7 +1991,7 @@ export default function MonthlyBalancesClient() {
                       <button
                         key={c}
                         type="button"
-                        className={`mb-fx-toggle__btn${displayCurrency === c ? " is-active" : ""}`}
+                        className={`segmented__btn${displayCurrency === c ? " is-active" : ""}`}
                         aria-pressed={displayCurrency === c}
                         onClick={() => setDisplayCurrencyPersisted(c)}
                       >
@@ -2001,7 +2001,7 @@ export default function MonthlyBalancesClient() {
                   </div>
                   {tableView !== "projections" ? (
                   <div
-                    className="mb-fx-toggle"
+                    className="segmented"
                     role="group"
                     aria-label="Exchange rate used to convert balances to USD"
                   >
@@ -2014,7 +2014,7 @@ export default function MonthlyBalancesClient() {
                       <button
                         key={key}
                         type="button"
-                        className={`mb-fx-toggle__btn${fxMode === key ? " is-active" : ""}`}
+                        className={`segmented__btn${fxMode === key ? " is-active" : ""}`}
                         aria-pressed={fxMode === key}
                         onClick={() => setFxModePersisted(key)}
                       >

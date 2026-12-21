@@ -6,11 +6,11 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 const STATUS_OPTIONS = [
-  { value: "Avoid",  label: "Avoid",  colorClass: "status-btn--avoid"  },
-  { value: "Watch",  label: "Watch",  colorClass: "status-btn--watch"  },
-  { value: "Queued", label: "Queued", colorClass: "status-btn--queued" },
-  { value: "Own",    label: "Own",    colorClass: "status-btn--own"    },
-  { value: "Hold",   label: "Hold",   colorClass: "status-btn--hold"   },
+  { value: "Avoid",  label: "Avoid",  colorClass: "segmented__btn--avoid"  },
+  { value: "Watch",  label: "Watch",  colorClass: "segmented__btn--watch"  },
+  { value: "Queued", label: "Queued", colorClass: "segmented__btn--queued" },
+  { value: "Own",    label: "Own",    colorClass: "segmented__btn--own"    },
+  { value: "Hold",   label: "Hold",   colorClass: "segmented__btn--hold"   },
 ] as const;
 
 type StatusValue = "" | "Avoid" | "Watch" | "Queued" | "Own" | "Hold";
@@ -32,7 +32,6 @@ type CardStatusSelectProps = {
 
 export default function CardStatusSelect({
   symbol,
-  compact = false,
   initialStatus,
   onStatusChange,
   currentPrice,
@@ -210,7 +209,7 @@ export default function CardStatusSelect({
   return (
     <>
       <div
-        className={`status-btn-group${compact ? " status-btn-group--compact" : ""}${saving ? " status-btn-group--saving" : ""}`}
+        className={`segmented segmented--fill${saving ? " is-saving" : ""}`}
         role="group"
         aria-label="Stock status"
       >
@@ -220,7 +219,7 @@ export default function CardStatusSelect({
             <button
               key={opt.value}
               type="button"
-              className={`status-btn ${opt.colorClass}${active ? " status-btn--active" : ""}`}
+              className={`segmented__btn ${opt.colorClass}${active ? " is-active" : ""}`}
               onClick={() => pick(opt.value)}
               disabled={saving}
               aria-pressed={active}

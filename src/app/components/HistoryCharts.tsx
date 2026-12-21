@@ -1207,12 +1207,12 @@ function PriceHistoryChart({
             {formatDateLabel(first.date)} – {formatDateLabel(last.date)}
           </span>
         </div>
-        <div className="history-price-chart__ranges" role="group" aria-label="Chart time range">
+        <div className="segmented segmented--sm segmented--fill-phone history-price-chart__ranges" role="group" aria-label="Chart time range">
           {visibleChartRanges(data).map((r) => (
             <button
               key={r.key}
               type="button"
-              className={`history-price-chart__range${range === r.key ? " is-active" : ""}`}
+              className={`segmented__btn${range === r.key ? " is-active" : ""}`}
               aria-pressed={range === r.key}
               disabled={!available[r.key]}
               title={available[r.key] ? r.title : `${r.title} — not enough history yet`}
@@ -1690,35 +1690,25 @@ export function HistoryChartsPanel({
           )}
         </div>
         <div className="d-flex flex-wrap align-items-center gap-2 mb-3">
-          <div className="stock-card__trends-view-toggle btn-group btn-group-sm" role="group" aria-label="History view">
-            <button
-              type="button"
-              className={`btn ${activeView === "price" ? "btn-primary" : "btn-outline-primary"}`}
-              onClick={() => setActiveView("price")}
-            >
-              Price
-            </button>
-            <button
-              type="button"
-              className={`btn ${activeView === "signals" ? "btn-primary" : "btn-outline-primary"}`}
-              onClick={() => setActiveView("signals")}
-            >
-              Signals
-            </button>
-            <button
-              type="button"
-              className={`btn ${activeView === "rating" ? "btn-primary" : "btn-outline-primary"}`}
-              onClick={() => setActiveView("rating")}
-            >
-              Rating
-            </button>
-            <button
-              type="button"
-              className={`btn ${activeView === "score" ? "btn-primary" : "btn-outline-primary"}`}
-              onClick={() => setActiveView("score")}
-            >
-              Score
-            </button>
+          <div className="segmented" role="group" aria-label="History view">
+            {(
+              [
+                ["price", "Price"],
+                ["signals", "Signals"],
+                ["rating", "Rating"],
+                ["score", "Score"],
+              ] as const
+            ).map(([view, label]) => (
+              <button
+                key={view}
+                type="button"
+                className={`segmented__btn${activeView === view ? " is-active" : ""}`}
+                aria-pressed={activeView === view}
+                onClick={() => setActiveView(view)}
+              >
+                {label}
+              </button>
+            ))}
           </div>
         </div>
 

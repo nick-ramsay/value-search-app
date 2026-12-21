@@ -208,11 +208,11 @@ export default function PortfolioStatusTabs() {
       className={`portfolio-tabs-glass mt-2${loading ? " flex-grow-1 d-flex flex-column mb-4" : ""}`}
       aria-label="Portfolio by status"
     >
-      <div className="portfolio-tabs-nav" role="tablist">
+      <div className="segmented segmented--fill portfolio-tabs-nav" role="tablist" aria-label="Status">
         {STATUSES.map((status) => (
           <button
             type="button"
-            className={`portfolio-tab-btn ${activeStatus === status ? "active" : ""}`}
+            className={`segmented__btn${activeStatus === status ? " is-active" : ""}`}
             onClick={() => {
               if (!loading) {
                 setActiveStatus(status);
@@ -225,7 +225,7 @@ export default function PortfolioStatusTabs() {
           >
             {status}
             {counts != null && (
-              <span className="ms-1 opacity-85 portfolio-tab-count">({counts[status] ?? 0})</span>
+              <span className="opacity-85 portfolio-tab-count">({counts[status] ?? 0})</span>
             )}
           </button>
         ))}
