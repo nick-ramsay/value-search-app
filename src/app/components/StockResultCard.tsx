@@ -29,6 +29,13 @@ function getRatingAccentClass(rating: string): string {
   }
 }
 
+/** Same bands as the score badge colours: above 66% good, 33-66% fair, below 33% poor. */
+function getValueScoreHealth(calculatedScorePercentage: number): "good" | "fair" | "poor" {
+  if (calculatedScorePercentage > 0.66) return "good";
+  if (calculatedScorePercentage >= 0.33) return "fair";
+  return "poor";
+}
+
 function getValueScoreBadgeClass(calculatedScorePercentage: number): string {
   if (calculatedScorePercentage > 0.66) return "badge bg-success text-white";
   if (calculatedScorePercentage >= 0.33) return "badge bg-warning text-dark";
@@ -648,6 +655,7 @@ export default function StockResultCard({
               item.valueSearchScore.calculatedScorePercentage
             )} stock-card__badge`}
             buttonLabel={`Score ${(item.valueSearchScore.calculatedScorePercentage * 100).toFixed(0)}%`}
+            health={getValueScoreHealth(item.valueSearchScore.calculatedScorePercentage)}
           />
         ) : null}
         <div

@@ -11336,3 +11336,18 @@ input:-webkit-autofill:focus {
     background: color-mix(in srgb, currentColor 10%, transparent) !important;
   }
 }
+
+/* Score health dot before "Score 93%": green good (>66%), yellow fair (33-66%), red poor (<33%). */
+.stock-card__score-dot {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.35rem;
+  border-radius: 50%;
+  vertical-align: 0.05em;
+}
+
+.stock-card__score-dot--good { background: var(--status-green); }
+.stock-card__score-dot--fair { background: var(--status-yellow); }
+.stock-card__score-dot--poor { background: var(--status-red); }

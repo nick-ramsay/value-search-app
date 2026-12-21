@@ -45,6 +45,7 @@ export default function ScoreModalTrigger({
   valueSearchScore,
   buttonClassName,
   buttonLabel,
+  health,
 }: {
   modalId: string;
   name?: string;
@@ -52,6 +53,8 @@ export default function ScoreModalTrigger({
   valueSearchScore: ValueSearchScoreDisplay;
   buttonClassName: string;
   buttonLabel: string;
+  /** Score health, shown as a small green / yellow / red dot before the label. */
+  health?: "good" | "fair" | "poor";
 }) {
   const mounted = useIsClient();
 
@@ -124,8 +127,9 @@ export default function ScoreModalTrigger({
         className={`${buttonClassName} stock-card__score-pill border-0 text-decoration-none`}
         data-bs-toggle="modal"
         data-bs-target={`#${modalId}`}
-        aria-label="View score breakdown"
+        aria-label={`${buttonLabel}${health ? ` (${health})` : ""}. View score breakdown`}
       >
+        {health ? <span className={`stock-card__score-dot stock-card__score-dot--${health}`} aria-hidden /> : null}
         <span className="stock-card__score-pill-label">{buttonLabel}</span>
         <i className="bi bi-info-circle stock-card__score-pill-icon" aria-hidden />
       </button>
