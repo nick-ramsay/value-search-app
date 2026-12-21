@@ -11311,3 +11311,28 @@ input:-webkit-autofill:focus {
     display: inline-block;
   }
 }
+
+/* Phones: the portfolio status is a thin outline in its colour, a rounded rectangle with no fill
+   (a filled pill in an auto-width row looked lopsided). Open or hovered, the other actions get the
+   neutral rounded-rectangle highlight and the status a faint tint of its own colour. The extra ancestor classes out-rank the
+   per-status !important fills defined above. */
+@media (max-width: 576px) {
+  .stock-card .stock-card__actions .stock-card__action,
+  .stock-card .stock-card__actions .stock-card__user-pill {
+    border-radius: 8px;
+  }
+
+  .stock-card .stock-card__actions .stock-card__user-actions-row button.stock-card__user-pill-trigger[class*="stock-card__user-pill--"] {
+    background: transparent !important;
+    border: 1px solid currentColor !important;
+    border-radius: 6px !important;
+    padding: 0.15rem 0.6rem !important;
+    min-height: 1.9rem !important;
+    font-weight: 600;
+  }
+
+  .stock-card .stock-card__actions .stock-card__user-actions-row button.stock-card__user-pill-trigger[class*="stock-card__user-pill--"]:hover:not(:disabled),
+  .stock-card .stock-card__actions .stock-card__user-actions-row button.stock-card__user-pill-trigger[class*="stock-card__user-pill--"][aria-expanded="true"] {
+    background: color-mix(in srgb, currentColor 10%, transparent) !important;
+  }
+}
