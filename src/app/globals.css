@@ -11354,6 +11354,18 @@ article.stock-card .stock-card__signals > button.stock-card__score-pill:has(.sto
   margin-left: 0.5rem;
 }
 
-.stock-card__score-dot--good { background: var(--status-green); }
-.stock-card__score-dot--fair { background: var(--status-yellow); }
-.stock-card__score-dot--poor { background: var(--status-red); }
+/* Health reads from the fill as well as the colour, so it doesn't rely on telling green from
+   yellow: full = good, half = fair, empty ring = poor. */
+.stock-card__score-dot--good {
+  background: var(--status-green);
+}
+
+.stock-card__score-dot--fair {
+  border: 1.5px solid var(--status-yellow);
+  background: linear-gradient(90deg, var(--status-yellow) 50%, transparent 50%);
+}
+
+.stock-card__score-dot--poor {
+  border: 1.5px solid var(--status-red);
+  background: transparent;
+}
