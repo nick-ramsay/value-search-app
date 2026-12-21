@@ -121,7 +121,6 @@
     --skeleton-base: rgba(255, 255, 255, 0.08);
     --skeleton-sheen: rgba(255, 255, 255, 0.2);
 
-
     --status-red: #ff6188;    --status-red-ink: #ff7e9d;
     --status-orange: #fc9867; --status-orange-ink: #fc9867;
     --status-yellow: #ffd866; --status-yellow-ink: #ffd866;
@@ -184,7 +183,6 @@
   --glass-highlight: rgba(255, 255, 255, 0.04);
   --skeleton-base: rgba(255, 255, 255, 0.08);
   --skeleton-sheen: rgba(255, 255, 255, 0.2);
-
 
   --status-red: #ff6188;    --status-red-ink: #ff7e9d;
   --status-orange: #fc9867; --status-orange-ink: #fc9867;
@@ -2220,90 +2218,6 @@ button.stock-card__user-pill-trigger[aria-expanded="true"] {
   box-sizing: border-box;
 }
 
-/* Score / AI rating history toggle – pill-shaped to match app aesthetic */
-.stock-card__trends-view-toggle.btn-group {
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-/* Same metrics as .stock-card__action / .stock-card__user-pill (via --stock-card-action-*) */
-.stock-card__trends-view-toggle.btn-group .btn {
-  --bs-btn-padding-y: var(--stock-card-action-pad-y);
-  --bs-btn-padding-x: var(--stock-card-action-pad-x);
-  --bs-btn-font-size: var(--stock-card-action-font-size);
-  --bs-btn-line-height: var(--stock-card-action-line-height);
-  padding: var(--bs-btn-padding-y) var(--bs-btn-padding-x);
-  font-size: var(--bs-btn-font-size);
-  line-height: var(--bs-btn-line-height);
-}
-
-.stock-card__trends-view-toggle.btn-group .btn .bi {
-  font-size: 0.9em;
-  vertical-align: -0.05em;
-}
-
-/* Every segment keeps the same 1px border at rest, hover and active — only
-   border-COLOR ever changes. Bootstrap's btn-group already overlaps adjacent
-   borders by one border-width, so seams don't double up. (Previously the
-   seam-side borders were zeroed at rest and restored on hover, and the active
-   segment used border:none, so hovering/selecting nudged the pills by 1–2px.) */
-.stock-card__trends-view-toggle.btn-group .btn:first-child {
-  border-radius: 999px 0 0 999px;
-}
-
-.stock-card__trends-view-toggle.btn-group .btn:last-child {
-  border-radius: 0 999px 999px 0;
-}
-
-/* Active history-toggle pill uses a solid accent fill */
-.stock-card__trends-view-toggle.btn-group .btn-primary,
-.stock-card__trends-view-toggle.btn-group .btn-primary:hover,
-.stock-card__trends-view-toggle.btn-group .btn-primary:focus,
-.stock-card__trends-view-toggle.btn-group .btn-primary:active {
-  background: var(--accent) !important;
-  border: 1px solid var(--accent) !important;
-  color: #fff !important;
-}
-
-/* The dark-theme accent is a bright, light-toned teal — white text on it
-   has a contrast ratio of ~1.85:1, badly failing WCAG. Dark text (matching
-   the page background tone) gets ~10:1 instead. Light theme's accent is
-   deep/dark enough that white text already works fine there. */
-[data-theme="dark"] .stock-card__trends-view-toggle.btn-group .btn-primary,
-[data-theme="dark"] .stock-card__trends-view-toggle.btn-group .btn-primary:hover,
-[data-theme="dark"] .stock-card__trends-view-toggle.btn-group .btn-primary:focus,
-[data-theme="dark"] .stock-card__trends-view-toggle.btn-group .btn-primary:active,
-:root:not([data-theme="light"]) .stock-card__trends-view-toggle.btn-group .btn-primary,
-:root:not([data-theme="light"]) .stock-card__trends-view-toggle.btn-group .btn-primary:hover,
-:root:not([data-theme="light"]) .stock-card__trends-view-toggle.btn-group .btn-primary:focus,
-:root:not([data-theme="light"]) .stock-card__trends-view-toggle.btn-group .btn-primary:active {
-  color: var(--on-accent) !important;
-}
-
-/* Inactive history-toggle pills — plain muted text on a neutral border at
-   rest, not the accent. A full-strength accent border/text on every
-   inactive segment too just competed with the active one instead of
-   clearly reading as "not selected" — but no border at all left them not
-   reading as buttons. Uses --input-border rather than --glass-border:
-   the latter is a white-tinted highlight meant for a glass panel floating
-   over a colorful backdrop, so it all but disappears against this card's
-   solid white interior in light mode; --input-border is the token this
-   app already uses whenever something needs to read as a distinct
-   bordered control against the near-white page. Accent only appears on
-   hover/focus, as a hint of what clicking will do. */
-.stock-card__trends-view-toggle.btn-group .btn-outline-primary {
-  border-color: var(--input-border) !important;
-  color: var(--text-secondary) !important;
-  background: transparent !important;
-}
-
-.stock-card__trends-view-toggle.btn-group .btn-outline-primary:hover,
-.stock-card__trends-view-toggle.btn-group .btn-outline-primary:focus {
-  background: var(--accent-glass) !important;
-  border-color: var(--accent) !important;
-  color: var(--accent-fg) !important;
-}
-
 /* ---- Time-series chart hover readout (trends panel) ---- */
 .history-chart-tooltip {
   position: absolute;
@@ -2463,81 +2377,12 @@ button.stock-card__user-pill-trigger[aria-expanded="true"] {
   white-space: nowrap;
 }
 
-/* Segmented range control. Every button keeps the same 1px border in every
-   state (only colors change), so hover/selection never nudges the layout. */
-.history-price-chart__ranges {
-  display: inline-flex;
-  flex-shrink: 0;
-  gap: 0.1rem;
-  padding: 0.15rem;
-  border-radius: 999px;
-  background: var(--glass-bg-subtle);
-  border: 1px solid var(--glass-border-subtle);
-}
-
-.history-price-chart__range {
-  padding: 0.35rem 0.65rem;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--text-secondary);
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1;
-  transition: background-color var(--transition-fast), color var(--transition-fast);
-}
-
-.history-price-chart__range:hover:not(:disabled):not(.is-active) {
-  background: var(--accent-glass);
-  color: var(--accent-fg);
-}
-
-.history-price-chart__range:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-
-.history-price-chart__range.is-active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
-}
-
-.history-price-chart__range:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
 /* Phones: up to nine chips (1W … 10Y, Max) must fit the card width, so the control spans the full
    row and the chips share it equally with tighter padding instead of running off the edge. */
 @media (max-width: 575.98px) {
   .history-price-chart__top { align-items: stretch; }
-  .history-price-chart__ranges {
-    display: flex;
-    flex-shrink: 1;
-    width: 100%;
-    max-width: 100%;
-    gap: 0;
-  }
-  .history-price-chart__range {
-    flex: 1 1 0;
-    min-width: 0;
-    padding: 0.4rem 0.1rem;
-    text-align: center;
-    font-size: 0.72rem;
-  }
-}
-
-/* Same contrast fix the history-toggle uses: the dark-theme accent is light,
-   so white text on it fails; use the page-background tone instead. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .history-price-chart__range.is-active {
-    color: var(--on-accent);
-  }
-}
-
-:root[data-theme="dark"] .history-price-chart__range.is-active {
-  color: var(--on-accent);
+  
+  
 }
 
 /* ---- Signal history table (trends panel) ---- */
@@ -3103,102 +2948,12 @@ button.stock-card__user-pill-trigger.stock-card__user-pill--hold,
   gap: 0.35rem;
 }
 
-.status-btn-group--saving {
-  opacity: 0.6;
-  pointer-events: none;
-}
-
 .status-btn-group--loading {
   height: 2rem;
   border-radius: 999px;
   background: var(--glass-bg-subtle);
   width: 100%;
   animation: navbarSkeletonPulse 1.4s ease-in-out infinite;
-}
-
-.status-btn {
-  flex: 1 1 0;
-  min-width: 0;
-  overflow: hidden;
-  padding: clamp(0.28rem, 1vw, 0.35rem) clamp(0.25rem, 2vw, 0.55rem);
-  font-size: clamp(0.6rem, 2.8vw, 0.75rem);
-  font-weight: 600;
-  line-height: 1.2;
-  border-radius: 999px;
-  border: 1px solid var(--glass-border);
-  background: var(--glass-bg-subtle);
-  color: var(--text-tertiary);
-  cursor: pointer;
-  transition: background var(--transition-fast), border-color var(--transition-fast),
-    color var(--transition-fast), box-shadow var(--transition-fast);
-  white-space: nowrap;
-  text-align: center;
-}
-
-.status-btn:not(.status-btn--active):hover:not(:disabled) {
-  background: var(--glass-bg-strong);
-  color: var(--text-secondary);
-}
-
-/* Active states — colour-coded per status; solid border + outer glow ring,
-   matching the clarity of the selected tab on the Portfolio page */
-.status-btn--avoid.status-btn--active {
-  background: var(--danger-glass);
-  border-color: var(--danger);
-  color: var(--danger);
-  box-shadow: 0 0 0 1px var(--danger-glass);
-}
-
-.status-btn--watch.status-btn--active {
-  background: color-mix(in srgb, var(--status-yellow) 13%, transparent);
-  border-color: var(--status-yellow-ink);
-  color: var(--status-yellow-ink);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--status-yellow) 17%, transparent);
-}
-
-[data-theme="dark"] .status-btn--watch.status-btn--active,
-:root:not([data-theme="light"]) .status-btn--watch.status-btn--active {
-  background: color-mix(in srgb, var(--status-yellow) 16%, transparent);
-  border-color: var(--status-yellow-ink);
-  color: var(--status-yellow-ink);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--status-yellow) 22%, transparent);
-}
-
-.status-btn--queued.status-btn--active {
-  background: color-mix(in srgb, var(--status-purple) 15%, transparent);
-  border-color: var(--status-purple-ink);
-  color: var(--status-purple-ink);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--status-purple) 19%, transparent);
-}
-
-[data-theme="dark"] .status-btn--queued.status-btn--active,
-:root:not([data-theme="light"]) .status-btn--queued.status-btn--active {
-  background: color-mix(in srgb, var(--status-blue) 22%, transparent);
-  border-color: var(--status-blue-ink);
-  color: var(--status-blue-ink);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--status-blue) 26%, transparent);
-}
-
-.status-btn--own.status-btn--active {
-  background: var(--success-glass);
-  border-color: var(--success);
-  color: var(--success);
-  box-shadow: 0 0 0 1px var(--success-glass);
-}
-
-.status-btn--hold.status-btn--active {
-  background: color-mix(in srgb, var(--status-blue) 13%, transparent);
-  border-color: var(--status-blue-ink);
-  color: var(--status-blue-ink);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--status-blue) 17%, transparent);
-}
-
-[data-theme="dark"] .status-btn--hold.status-btn--active,
-:root:not([data-theme="light"]) .status-btn--hold.status-btn--active {
-  background: color-mix(in srgb, var(--status-blue) 20%, transparent);
-  border-color: var(--status-blue-ink);
-  color: var(--status-blue-ink);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--status-blue) 24%, transparent);
 }
 
 /* ---- Label toggle chips ---- */
@@ -4365,15 +4120,10 @@ textarea.form-control:focus {
 [data-theme="light"] .theme-switcher-btn,
 [data-theme="light"] .glass-btn-secondary,
 [data-theme="light"] .stock-card__action--secondary,
-[data-theme="light"] .stock-card__user-pill,
-[data-theme="light"] .theme-toggle-group {
+[data-theme="light"] .stock-card__user-pill {
   background: rgba(41, 36, 42, 0.12) !important;
   border-color: transparent !important;
   box-shadow: none;
-}
-
-[data-theme="light"] .theme-toggle-btn:hover:not(.active) {
-  background: rgba(41, 36, 42, 0.16) !important;
 }
 
 /* Card edit button – light theme */
@@ -4388,52 +4138,6 @@ textarea.form-control:focus {
   border: 1px solid var(--dropdown-border) !important;
   border-radius: 16px;
   box-shadow: var(--glass-shadow-floating);
-}
-
-/* Theme segmented toggle – Light / Dark / System in a single row */
-.theme-toggle-group {
-  display: flex;
-  align-items: stretch;
-  gap: 2px;
-  background: var(--glass-bg-subtle);
-  border: 1px solid var(--glass-border-subtle);
-  border-radius: 999px;
-  padding: 2px;
-}
-
-.theme-toggle-btn {
-  flex: 1 1 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.3rem;
-  padding: 0.35rem 0.4rem;
-  font-size: 0.78rem;
-  font-weight: 500;
-  line-height: 1.2;
-  color: var(--text-secondary);
-  background: transparent;
-  border: none;
-  border-radius: 999px;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background var(--transition-fast), color var(--transition-fast);
-}
-
-.theme-toggle-btn i {
-  font-size: 0.85em;
-}
-
-.theme-toggle-btn:hover:not(.active) {
-  background: var(--glass-bg);
-  color: var(--text-primary);
-}
-
-.theme-toggle-btn.active {
-  background: var(--accent) !important;
-  border: none !important;
-  color: var(--on-accent) !important;
-  box-shadow: 0 2px 8px var(--accent-glass);
 }
 
 /* Form controls inside glass */
@@ -4591,21 +4295,6 @@ textarea.form-control:focus {
   background: color-mix(in srgb, var(--accent) 12%, transparent) !important;
   border-color: color-mix(in srgb, var(--accent) 28%, transparent) !important;
   color: var(--accent-fg);
-}
-
-/* Light theme: status buttons need visible borders on light glass backgrounds.
-   Scoped to :not(.status-btn--active) so it never clobbers the per-status
-   active colours/borders defined above. */
-[data-theme="light"] .status-btn:not(.status-btn--active) {
-  background: rgba(0, 0, 0, 0.04);
-  border-color: rgba(41, 36, 42, 0.22);
-  color: var(--text-secondary);
-}
-
-[data-theme="light"] .status-btn:not(.status-btn--active):hover:not(:disabled) {
-  background: rgba(0, 0, 0, 0.08);
-  border-color: rgba(41, 36, 42, 0.32);
-  color: var(--text-primary);
 }
 
 /* Light theme: stronger active states so selected status/label is obvious */
@@ -5157,71 +4846,6 @@ a:hover {
   min-width: 0;
 }
 
-.portfolio-tabs-glass .portfolio-tab-btn {
-  flex: 1 1 0;
-  min-width: 0;
-  overflow: hidden;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: clamp(0.22rem, 1vw, 0.4rem) clamp(0.25rem, 1.8vw, 0.9rem);
-  font-size: clamp(0.6rem, 3.2vw, 0.8125rem);
-  font-weight: 500;
-  border-radius: 999px;
-  border: 1px solid var(--glass-border-subtle);
-  background: var(--glass-bg-subtle);
-  color: var(--text-secondary);
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-[data-theme="light"] .portfolio-tabs-glass .portfolio-tab-btn:not(.active) {
-  background: rgba(41, 36, 42, 0.1) !important;
-  border-color: transparent;
-  box-shadow: none;
-}
-
-.portfolio-tabs-glass .portfolio-tab-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.portfolio-tabs-glass .portfolio-tab-btn:hover {
-  background: var(--glass-bg-strong);
-  color: var(--text-primary);
-  border-color: var(--glass-border);
-}
-
-/* Selected status: the original tinted pill (accent-glass fill, accent border).
-   Text stays one colour in every state (hover, loading/disabled) and is white
-   on the dark theme. On the light theme the tint is near-white, so white text
-   would vanish; there it keeps the accent colour. */
-.portfolio-tabs-glass .portfolio-tab-btn.active,
-.portfolio-tabs-glass .portfolio-tab-btn.active:hover,
-.portfolio-tabs-glass .portfolio-tab-btn.active:disabled {
-  background: var(--accent-glass);
-  border-color: var(--accent);
-  color: var(--accent-fg);
-  font-weight: 600;
-  box-shadow: 0 0 0 1px var(--accent-glass);
-  opacity: 1;
-}
-
-[data-theme="dark"] .portfolio-tabs-glass .portfolio-tab-btn.active,
-[data-theme="dark"] .portfolio-tabs-glass .portfolio-tab-btn.active:hover,
-[data-theme="dark"] .portfolio-tabs-glass .portfolio-tab-btn.active:disabled {
-  color: #ffffff;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .portfolio-tabs-glass .portfolio-tab-btn.active,
-  :root:not([data-theme="light"]) .portfolio-tabs-glass .portfolio-tab-btn.active:hover,
-  :root:not([data-theme="light"]) .portfolio-tabs-glass .portfolio-tab-btn.active:disabled {
-    color: #ffffff;
-  }
-}
-
 /* Hide the "(n)" count badges when buttons are too narrow to show them */
 @media (max-width: 540px) {
   .portfolio-tabs-glass .portfolio-tab-count {
@@ -5589,14 +5213,10 @@ a:hover {
   padding-bottom: 0.4rem;
 }
 
-
-
 .about-page .about-page__title {
   margin-top: 0;
   margin-bottom: 0.5rem;
 }
-
-
 
 /* Sector assessments page */
 .sector-assessments-page {
@@ -9744,34 +9364,6 @@ article.stock-card .stock-card__label-pill-text::before {
 .mb-chip__label {
   font-weight: 500;
   opacity: 0.8;
-}
-
-.mb-range {
-  display: inline-flex;
-  gap: 0.2rem;
-}
-
-.mb-range__chip {
-  padding: 0.15rem 0.6rem;
-  font-family: inherit;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-  background: transparent;
-  border: 0;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: color var(--transition-fast), background var(--transition-fast);
-}
-
-.mb-range__chip:hover {
-  color: var(--text-primary);
-  background: var(--glass-bg-subtle);
-}
-
-.mb-range__chip.is-active {
-  color: var(--accent-text);
-  background: var(--accent-glass);
 }
 
 .monthly-balances-net-chart-plot-bg {

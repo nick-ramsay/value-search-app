@@ -1207,7 +1207,7 @@ function PriceHistoryChart({
             {formatDateLabel(first.date)} – {formatDateLabel(last.date)}
           </span>
         </div>
-        <div className="segmented segmented--sm segmented--fill-phone history-price-chart__ranges" role="group" aria-label="Chart time range">
+        <div className="segmented segmented--sm segmented--fill-phone" role="group" aria-label="Chart time range">
           {visibleChartRanges(data).map((r) => (
             <button
               key={r.key}
