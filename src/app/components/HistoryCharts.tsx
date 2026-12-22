@@ -982,7 +982,8 @@ function PriceHistoryChart({
   const lastValue = visible[visible.length - 1]?.value ?? 0;
   const maxValue = visible.length ? Math.max(...visible.map((d) => d.value)) : 0;
   const axisChars = Math.max(formatPriceFull(lastValue).length, formatPriceFull(maxValue).length);
-  const tagW = Math.max(42, Math.ceil(axisChars * 6.3) + 10);
+  // Support tags also carry the bounce count (" · 3×"), so the column is wider while they are shown.
+  const tagW = Math.max(42, Math.ceil((axisChars + (showSupport ? 5 : 0)) * 6.3) + 10);
   const edgeInset = 2; // tag/labels sit flush to the right edge, mirroring the left
   const marginLeft = 4;
   const marginRight = tagW + edgeInset + 4; // + gap between plot and axis
@@ -1144,16 +1145,28 @@ function PriceHistoryChart({
   // Overlay values are tagged on the price axis, like the latest-price tag, instead of printing text
   // over the plot. A tag is dropped when it would sit on top of a stronger one (the latest price wins).
   const axisTags = useMemo(() => {
-    if (!layout) return [] as { y: number; label: string; color: string }[];
-    const wanted: { y: number; label: string; color: string; rank: number }[] = [];
-    for (const l of layout.support) wanted.push({ y: l.y, label: formatPriceFull(l.price), color: "var(--status-blue)", rank: 1 + l.touches });
-    if (layout.sma200) wanted.push({ y: layout.sma200.lastY, label: formatPriceFull(layout.sma200.lastV), color: "var(--status-orange)", rank: 1 });
-    wanted.sort((a, b) => b.rank - a.rank);
-    const kept: { y: number; label: string; color: string }[] = [];
-    for (const t of wanted) {
-      if (Math.abs(t.y - layout.lastY) < 18) continue;
-      if (kept.some((k) => Math.abs(k.y - t.y) < 18)) continue;
-      kept.push({ y: t.y, label: t.label, color: t.color });
+    if (!layout) return [] as { y: number; label: string; color: string; title?: string }[];
+    // Every support level keeps its tag, so each bounce count is readable: tags that would overlap
+    // the latest price or each other are stacked downwards, staying in price order (top to bottom).
+    const kept: { y: number; label: string; color: string; title?: string }[] = [];
+    let previousY = -Infinity;
+    for (const l of [...layout.support].sort((a, b) => a.y - b.y)) {
+      let y = Math.max(l.y, previousY + 18);
+      if (Math.abs(y - layout.lastY) < 18) y = layout.lastY + 18;
+      previousY = y;
+      kept.push({
+        y,
+        label: `${formatPriceFull(l.price)} · ${l.touches}×`,
+        color: "var(--status-blue)",
+        title: `Support at ${formatPriceFull(l.price)}: bounced ${l.touches} time${l.touches === 1 ? "" : "s"}`,
+      });
+    }
+    // The 200-day average gives way to those (its value is also in the legend).
+    if (layout.sma200) {
+      const { lastY, lastV } = layout.sma200;
+      if (Math.abs(lastY - layout.lastY) >= 18 && !kept.some((k) => Math.abs(k.y - lastY) < 18)) {
+        kept.push({ y: lastY, label: formatPriceFull(lastV), color: "var(--status-orange)" });
+      }
     }
     return kept;
   }, [layout]);
@@ -1401,6 +1414,7 @@ function PriceHistoryChart({
 
           {axisTags.map((t) => (
             <g key={`${t.color}-${t.y}`} pointerEvents="none">
+              {t.title ? <title>{t.title}</title> : null}
               <rect x={width - edgeInset - tagW} y={t.y - 8} width={tagW} height={16} rx={4} style={{ fill: t.color }} opacity={0.92} />
               <text
                 x={width - edgeInset - tagW / 2}
