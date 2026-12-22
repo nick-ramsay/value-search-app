@@ -101,6 +101,7 @@
   --navbar-height: 3.5rem;
   /* Text fields, selects and search boxes: a conventional rounded rectangle (buttons and chips stay pills). */
   --radius-input: 10px;
+  --radius-btn: 8px; /* every button, chip and icon button: a rounded rectangle, never a pill */
 }
 
 /* Dark: system preference (when no explicit theme is chosen and the OS is dark) */
@@ -10991,7 +10992,7 @@ input:-webkit-autofill:focus {
   .stock-card .stock-card__actions .stock-card__user-actions-row button.stock-card__user-pill-trigger[class*="stock-card__user-pill--"] {
     background: transparent !important;
     border: 1px solid currentColor !important;
-    border-radius: 6px !important;
+    border-radius: var(--radius-btn) !important;
     padding: 0.15rem 0.6rem !important;
     min-height: 1.9rem !important;
     font-weight: 600;
@@ -11065,4 +11066,57 @@ article.stock-card .stock-card__signals > button.stock-card__score-pill:has(.sto
   font-size: 0.875rem;
   line-height: 1.5;
   color: var(--text-secondary);
+}
+
+
+/* ══ Buttons are rounded rectangles ═══════════════════════════════════════════════════════════════
+   Every clickable control uses --radius-btn: text buttons, icon buttons (formerly circles), filter
+   and sector chips, the user menu button and their loading skeletons. Kept as they are: on/off
+   switches (.filter-toggle-slider), non-clickable badges and counts, avatars, and the AI rating /
+   score verdict badges. !important because several of the rules being replaced use it. */
+.stock-card__company-info-btn,
+.stock-card__news-btn,
+.stock-card__refresh-btn,
+.stock-card__claude-btn,
+.stock-card__time-btn,
+.stock-card__panel-close-btn,
+.stock-card__action,
+.stock-card__user-pill,
+.stock-card__assessment-data-trigger.accordion-button,
+.stock-card__assessment-data-trigger.accordion-button:not(.collapsed),
+.label-toggle-btn,
+.status-btn-group--loading,
+.skel--action,
+.skel--info-btn,
+.clear-symbols-trigger-btn,
+.clear-symbols-trigger-btn--skeleton,
+.clear-symbols-cancel-btn,
+.clear-symbols-confirm-btn,
+.filter-apply-button,
+.filter-clear-button,
+.theme-switcher-btn,
+.glass-btn,
+.sector-pill,
+.sector-search__clear,
+.active-filter-chip,
+.active-filter-chip__remove-btn,
+.home-toolbar__sym,
+.home-toolbar__sym-remove,
+.home-toolbar__delete,
+.monthly-balances-lock-btn.btn-danger,
+.monthly-balances-lock-btn.btn-success,
+.monthly-balances-toolbar .btn-outline-secondary,
+.monthly-balances-action-btn,
+.monthly-balances-data-more-btn,
+.monthly-balances-net-chart-fit-toggle,
+.research-query-card__danger-btn,
+.research-query-card__chevron-btn,
+.research-delete-confirm-btn,
+.research-followup-send-btn,
+.research-stock-link,
+.portfolio-filter-quick-clear,
+.portfolio-advisor__run,
+.google-btn,
+.back-to-top-btn {
+  border-radius: var(--radius-btn) !important;
 }
