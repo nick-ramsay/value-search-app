@@ -10711,6 +10711,12 @@ input:-webkit-autofill:focus {
   padding-right: 0.25rem;
 }
 
+/* Labels of different lengths ("System" beside "Dark"): each segment is as wide as its text needs,
+   and the spare width is shared, so all have the same room around them. */
+.segmented--natural > .segmented__btn {
+  flex: 1 1 auto;
+}
+
 @media (max-width: 575.98px) {
   .segmented--fill-phone {
     display: flex;
@@ -11133,4 +11139,10 @@ article.stock-card .stock-card__signals > button.stock-card__score-pill:has(.sto
 }
 .stock-card__price-history-chart > :not(.position-relative) {
   padding-inline: calc(var(--stock-card-side-padding) - 4px);
+}
+
+/* The menus holding the theme control are wide enough for its three labels to sit comfortably. */
+.dropdown-menu.user-dropdown-menu,
+.dropdown-menu.theme-dropdown {
+  min-width: 16.5rem;
 }

@@ -57,7 +57,7 @@ export default function ThemeSwitcher({ inline = false }: ThemeSwitcherProps) {
 
   const options = (
     <li className="px-2 py-1">
-      <div className="segmented segmented--fill" role="group" aria-label="Theme">
+      <div className="segmented segmented--fill segmented--natural" role="group" aria-label="Theme">
         {themeChoices.map(({ value, label, icon }) => (
           <button
             key={value}
