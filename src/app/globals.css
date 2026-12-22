@@ -2316,6 +2316,14 @@ button.stock-card__user-pill-trigger[aria-expanded="true"] {
   margin-top: 0.55rem;
 }
 .history-price-chart__legend-spacer { flex: 1 1 0; }
+/* Support and 200-day avg wrap to the next row as a pair, never one of them alone. They only
+   split if the pair is wider than the whole row. */
+.history-price-chart__legend-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.5rem;
+  max-width: 100%;
+}
 .history-price-chart__legend-item {
   display: inline-flex;
   align-items: center;
@@ -11120,4 +11128,15 @@ article.stock-card .stock-card__signals > button.stock-card__score-pill:has(.sto
 .google-btn,
 .back-to-top-btn {
   border-radius: var(--radius-btn) !important;
+}
+
+/* Smallest phones: tighten the two legend toggles so the pair still fits on one row with values on. */
+@media (max-width: 374.98px) {
+  .history-price-chart__legend-toggles { gap: 0.35rem; }
+  .history-price-chart__legend-toggles .history-price-chart__legend-toggle {
+    gap: 0.25rem;
+    padding: 0.25rem 0.35rem;
+    font-size: 0.7rem;
+  }
+  .history-price-chart__legend-toggles .history-price-chart__legend-toggle svg { width: 12px; }
 }

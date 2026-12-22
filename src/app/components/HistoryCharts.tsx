@@ -1496,34 +1496,37 @@ function PriceHistoryChart({
           </span>
         )}
         <span className="history-price-chart__legend-spacer" aria-hidden />
-        <button
-          type="button"
-          className={`history-price-chart__legend-toggle${showSupport ? " is-on" : ""}`}
-          aria-pressed={showSupport}
-          title="Support: past price levels where the stock has repeatedly turned back up. Descriptive, not a prediction."
-          onClick={() => setShowSupport((v) => (storeFlag(PRICE_SUPPORT_STORAGE_KEY, !v), !v))}
-          style={{ ["--ov" as string]: "var(--status-blue)" }}
-        >
-          <svg width="18" height="8" viewBox="0 0 18 8" aria-hidden focusable="false">
-            <line x1="1" y1="4" x2="17" y2="4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeDasharray="1.5 3.5" />
-          </svg>
-          Support
-          {showSupport && <span className="history-price-chart__legend-count">{layout.support.length}</span>}
-        </button>
-        <button
-          type="button"
-          className={`history-price-chart__legend-toggle${showMa ? " is-on" : ""}`}
-          aria-pressed={showMa}
-          title="200-day average: the average close of the last 200 trading days. Often acts as support in an uptrend."
-          onClick={() => setShowMa((v) => (storeFlag(PRICE_MA200_STORAGE_KEY, !v), !v))}
-          style={{ ["--ov" as string]: "var(--status-orange)" }}
-        >
-          <svg width="18" height="8" viewBox="0 0 18 8" aria-hidden focusable="false">
-            <line x1="1" y1="4" x2="17" y2="4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          </svg>
-          200-day avg
-          {showMa && layout.sma200 && <span className="history-price-chart__legend-count">{formatPriceFull(layout.sma200.lastV)}</span>}
-        </button>
+        {/* Grouped so that on narrow screens both toggles move to the next row together. */}
+        <div className="history-price-chart__legend-toggles">
+          <button
+            type="button"
+            className={`history-price-chart__legend-toggle${showSupport ? " is-on" : ""}`}
+            aria-pressed={showSupport}
+            title="Support: past price levels where the stock has repeatedly turned back up. Descriptive, not a prediction."
+            onClick={() => setShowSupport((v) => (storeFlag(PRICE_SUPPORT_STORAGE_KEY, !v), !v))}
+            style={{ ["--ov" as string]: "var(--status-blue)" }}
+          >
+            <svg width="18" height="8" viewBox="0 0 18 8" aria-hidden focusable="false">
+              <line x1="1" y1="4" x2="17" y2="4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeDasharray="1.5 3.5" />
+            </svg>
+            Support
+            {showSupport && <span className="history-price-chart__legend-count">{layout.support.length}</span>}
+          </button>
+          <button
+            type="button"
+            className={`history-price-chart__legend-toggle${showMa ? " is-on" : ""}`}
+            aria-pressed={showMa}
+            title="200-day average: the average close of the last 200 trading days. Often acts as support in an uptrend."
+            onClick={() => setShowMa((v) => (storeFlag(PRICE_MA200_STORAGE_KEY, !v), !v))}
+            style={{ ["--ov" as string]: "var(--status-orange)" }}
+          >
+            <svg width="18" height="8" viewBox="0 0 18 8" aria-hidden focusable="false">
+              <line x1="1" y1="4" x2="17" y2="4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+            200-day avg
+            {showMa && layout.sma200 && <span className="history-price-chart__legend-count">{formatPriceFull(layout.sma200.lastV)}</span>}
+          </button>
+        </div>
       </div>
     </div>
   );
