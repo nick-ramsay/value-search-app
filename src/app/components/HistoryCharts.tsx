@@ -1163,7 +1163,7 @@ function PriceHistoryChart({
         h,
         label: formatPriceFull(l.price),
         sub: `${l.touches}×`,
-        color: "var(--status-blue)",
+        color: "var(--status-blue-ink)",
         title: `Support at ${formatPriceFull(l.price)}: bounced ${l.touches} time${l.touches === 1 ? "" : "s"}`,
       });
     }
@@ -1171,7 +1171,7 @@ function PriceHistoryChart({
     if (layout.sma200) {
       const { lastY, lastV } = layout.sma200;
       if (Math.abs(lastY - layout.lastY) >= clear(16, 18) && !kept.some((k) => Math.abs(k.y - lastY) < clear(k.h, 16))) {
-        kept.push({ y: lastY, h: 16, label: formatPriceFull(lastV), color: "var(--status-orange)" });
+        kept.push({ y: lastY, h: 16, label: formatPriceFull(lastV), color: "var(--status-orange-ink)" });
       }
     }
     return kept;
@@ -1427,8 +1427,7 @@ function PriceHistoryChart({
                 y={t.sub ? t.y - 5 : t.y}
                 textAnchor="middle"
                 dominantBaseline="middle"
-                fill="#fff"
-                style={{ fontSize: "10px", fontWeight: 700 }}
+                style={{ fill: "var(--on-accent)", fontSize: "10px", fontWeight: 700 }}
               >
                 {t.label}
                 {t.sub ? (
@@ -1461,8 +1460,7 @@ function PriceHistoryChart({
               y={layout.lastY}
               textAnchor="middle"
               dominantBaseline="middle"
-              fill="#fff"
-              style={{ fontSize: "10.5px", fontWeight: 700 }}
+              style={{ fill: "var(--on-accent)", fontSize: "10.5px", fontWeight: 700 }}
             >
               {lastPriceLabel}
             </text>
