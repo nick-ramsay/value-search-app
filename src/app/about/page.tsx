@@ -3,14 +3,13 @@ import DisclosureModal from "../components/DisclosureModal";
 
 export const metadata = { title: "About" };
 
-/** What each tier includes. Keep in step with src/lib/tier.ts and the sign-in rules in src/proxy.ts. */
-const TIER_ROWS: { feature: string; free: boolean; pro: boolean; admin: boolean }[] = [
-  { feature: "Portfolio statuses, targets, notes, custom labels and bookmarks", free: true, pro: true, admin: true },
-  { feature: "Daily price alert email", free: true, pro: true, admin: true },
-  { feature: "Monthly Balances", free: true, pro: true, admin: true },
-  { feature: "Portfolio Advisor", free: false, pro: true, admin: true },
-  { feature: "Research", free: false, pro: true, admin: true },
-  { feature: "Admin tools: manage accounts, refresh data on demand, Claude second opinion", free: false, pro: false, admin: true },
+/** What Free and Pro include (only customer tiers are shown). Keep in step with src/lib/tier.ts and src/proxy.ts. */
+const TIER_ROWS: { feature: string; free: boolean; pro: boolean }[] = [
+  { feature: "Portfolio statuses, targets, notes, custom labels and bookmarks", free: true, pro: true },
+  { feature: "Daily price alert email", free: true, pro: true },
+  { feature: "Monthly Balances", free: true, pro: true },
+  { feature: "Portfolio Advisor", free: false, pro: true },
+  { feature: "Research", free: false, pro: true },
 ];
 
 function Included({ yes }: { yes: boolean }) {
@@ -235,9 +234,7 @@ export default function AboutPage() {
                   <div className="economy-assessment-text about-page__text">
                     <p>
                       Anyone can create a <strong>Free</strong> account, with an email address or
-                      Google, and use it straight away. <strong>Pro</strong> adds the AI tools
-                      and is granted by an administrator. <strong>Admin</strong> is for running
-                      the service.
+                      Google, and use it straight away. <strong>Pro</strong> adds the AI tools.
                     </p>
                     <table className="about-tiers">
                       <thead>
@@ -247,7 +244,6 @@ export default function AboutPage() {
                           </th>
                           <th scope="col">Free</th>
                           <th scope="col">Pro</th>
-                          <th scope="col">Admin</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -259,9 +255,6 @@ export default function AboutPage() {
                             </td>
                             <td>
                               <Included yes={row.pro} />
-                            </td>
-                            <td>
-                              <Included yes={row.admin} />
                             </td>
                           </tr>
                         ))}
