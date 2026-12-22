@@ -3,6 +3,31 @@ import DisclosureModal from "../components/DisclosureModal";
 
 export const metadata = { title: "About" };
 
+/** What each tier includes. Keep in step with src/lib/tier.ts and the sign-in rules in src/proxy.ts. */
+const TIER_ROWS: { feature: string; free: boolean; pro: boolean; admin: boolean }[] = [
+  { feature: "Portfolio statuses, targets, notes, labels and bookmarks", free: true, pro: true, admin: true },
+  { feature: "Daily price alert email", free: true, pro: true, admin: true },
+  { feature: "Monthly Balances", free: true, pro: true, admin: true },
+  { feature: "Portfolio Advisor", free: false, pro: true, admin: true },
+  { feature: "Research", free: false, pro: true, admin: true },
+  { feature: "Admin tools: manage accounts, refresh data on demand, Claude second opinion", free: false, pro: false, admin: true },
+];
+
+function Included({ yes }: { yes: boolean }) {
+  return (
+    <>
+      {yes ? (
+        <i className="bi bi-check-lg about-tiers__yes" aria-hidden />
+      ) : (
+        <span className="about-tiers__no" aria-hidden>
+          &ndash;
+        </span>
+      )}
+      <span className="visually-hidden">{yes ? "Included" : "Not included"}</span>
+    </>
+  );
+}
+
 export default function AboutPage() {
   return (
     <div className="min-vh-100">
@@ -17,7 +42,7 @@ export default function AboutPage() {
               <div className="card-body monthly-balances-page-heading-body">
                 <h1 className="h5 mb-0">About</h1>
                 <p className="economy-assessment-lead mb-0">
-                  What valuesearch.app does, how its assessments are made and how often they refresh.
+                  What valuesearch.app does, how its assessments are made and what each account includes.
                 </p>
               </div>
             </section>
@@ -59,39 +84,46 @@ export default function AboutPage() {
                     <span>What is valuesearch.app?</span>
                   </h3>
                   <div className="economy-assessment-text about-page__text">
-                      <p className="mb-0">
-                        valuesearch.app is an application for exploring potential investment
-                        opportunities. Search for any stock by name or ticker and get an
-                        AI-written assessment, a rating and a value score, alongside the
-                        sector, industry and economic backdrop it sits in.
-                      </p>
+                    <p>
+                      valuesearch.app is an application for exploring potential investment
+                      opportunities. Search for any stock or ETF by name or ticker and get an
+                      AI-written assessment, a rating and a value score, alongside the sector,
+                      industry and economic backdrop it sits in.
+                    </p>
+                    <p className="mb-0">
+                      Searching, stock cards, charts and the market write-ups are open to
+                      everyone. An account adds your own portfolio and tools.
+                    </p>
                   </div>
                 </div>
               </section>
-              <section className="card glass-card economy-assessment-section mb-4" aria-label="How it works">
+              <section className="card glass-card economy-assessment-section mb-4" aria-label="How assessments are made">
                 <div className="card-body economy-assessment-section-body">
                   <h3 className="economy-assessment-section-title">
                     <span className="economy-assessment-section-number">2</span>
-                    <span>How it works</span>
+                    <span>How assessments are made</span>
                   </h3>
                   <div className="economy-assessment-text about-page__text">
-                      <p>
-                        Each stock is assessed by locally run AI models: a fast model (
-                        <code className="about-page-code">gemma4:26b-mlx</code>) rates every
-                        stock, and a larger one (
-                        <code className="about-page-code">gemma4:31b-mlx</code>) double-checks
-                        its more optimistic ratings. They use current quote data,
-                        fundamentals (such as Price-to-Earnings, moving averages,
-                        Price-to-Sales and Price-to-Book), a summary of recent news, and the
-                        sector, industry and economy assessments for its market. Ratings are
-                        calibrated to be cautious: a good company is not automatically a good
-                        investment at today&apos;s price.
-                      </p>
-                      <p className="mb-0">
-                        The market-wide write-ups (sector and industry outlooks, the economy
-                        assessment and Undervalued Picks) are researched and written by
-                        Claude using live web research.
-                      </p>
+                    <p>
+                      Each stock is assessed by AI models run locally. A fast model (
+                      <code className="about-page-code">gemma4:26b-mlx</code>) rates every
+                      stock, and a larger one (
+                      <code className="about-page-code">gemma4:31b-mlx</code>) gives a second
+                      opinion on every Buy and Strong Buy. A large change from the previous
+                      rating is checked again with several votes before it is saved.
+                    </p>
+                    <p>
+                      The models read current quote data, fundamentals (such as
+                      Price-to-Earnings, Price-to-Sales, Price-to-Book and moving averages), a
+                      summary of recent news, and the sector, industry and economy assessments.
+                      Ratings are deliberately cautious: a good company is not automatically a
+                      good investment at today&apos;s price, and very small or low-priced stocks
+                      have a ceiling on the rating they can get.
+                    </p>
+                    <p className="mb-0">
+                      Sector and industry outlooks, the economy assessment and Undervalued
+                      Picks are researched and written by Claude using live web research.
+                    </p>
                   </div>
                 </div>
               </section>
@@ -102,41 +134,45 @@ export default function AboutPage() {
                     <span>What&apos;s in the app</span>
                   </h3>
                   <div className="economy-assessment-text about-page__text">
-                      <ul className="about-page-list">
-                        <li>
-                          <strong>Home</strong> searches every assessed stock. Filter by sector,
-                          industry, country, AI rating, price trend, price and score, and save
-                          searches as bookmarks.
-                        </li>
-                        <li>
-                          <strong>Portfolio</strong> keeps your stocks by status, with filters for
-                          target reached and AI rating.
-                        </li>
-                        <li>
-                          <strong>Sector &amp; Industry Assessments</strong> are AI outlooks for each
-                          sector and industry. They also feed into individual stock assessments.
-                        </li>
-                        <li>
-                          <strong>Economy &amp; Market Assessment</strong> is a weekly synthesis of
-                          every sector and industry assessment plus the macro picture.
-                        </li>
-                        <li>
-                          <strong>Undervalued Picks</strong> is a weekly ranked shortlist of the
-                          most undervalued assessed stocks.
-                        </li>
-                        <li>
-                          <strong>Research</strong> answers a free-text question using this
-                          application&apos;s own stock data. Available on Pro accounts.
-                        </li>
-                        <li>
-                          <strong>Monthly Balances</strong> is a personal net-worth tracker.
-                          Record each account&apos;s balance month by month, in any currency, as
-                          an asset or a debt. Balances convert to a single{" "}
-                          <strong>Net (USD)</strong> figure. See year averages and projections,
-                          import from or export to a spreadsheet, and exclude accounts from
-                          the net total.
-                        </li>
-                      </ul>
+                    <ul className="about-page-list">
+                      <li>
+                        <strong>Home</strong> searches every assessed stock. Filter by sector,
+                        industry, country, AI rating, price trend, price and score.
+                      </li>
+                      <li>
+                        <strong>Portfolio</strong> groups your stocks by status, with filters for
+                        target reached and AI rating.
+                      </li>
+                      <li>
+                        <strong>Portfolio Advisor</strong>, on the Portfolio page, reviews what
+                        you own and hold against its industries and the economy, and shows where
+                        your ETFs overlap with your stocks. A review takes about ten minutes; Pro
+                        accounts can run three a day.
+                      </li>
+                      <li>
+                        <strong>Research</strong> answers a free-text question using this
+                        application&apos;s stock data and web search.
+                      </li>
+                      <li>
+                        <strong>Sector &amp; Industry Assessments</strong> are AI outlooks for each
+                        sector and industry. They also feed into individual stock assessments.
+                      </li>
+                      <li>
+                        <strong>Economy &amp; Market Assessment</strong> is a weekly synthesis of
+                        every sector and industry assessment plus the macro picture.
+                      </li>
+                      <li>
+                        <strong>Undervalued Picks</strong> is a weekly ranked shortlist of the
+                        most undervalued assessed stocks.
+                      </li>
+                      <li>
+                        <strong>Monthly Balances</strong> is a personal net-worth tracker. Record
+                        each account month by month, in any currency, as an asset or a debt. View
+                        totals in any of those currencies, at each month&apos;s exchange rate or
+                        today&apos;s, with year averages, projections and spreadsheet import and
+                        export.
+                      </li>
+                    </ul>
                   </div>
                 </div>
               </section>
@@ -147,31 +183,86 @@ export default function AboutPage() {
                     <span>Reading a stock card</span>
                   </h3>
                   <div className="economy-assessment-text about-page__text">
-                      <p>
-                        Each card shows the price with its change since the previous close, the
-                        AI rating (Strong Buy to Strong Sell) and a value score. A{" "}
-                        <strong>Trend</strong> label appears when the price chart matches a pattern:
-                      </p>
-                      <ul className="about-page-list">
-                        <li>
-                          <strong>Momentum</strong>: rising and still pushing to fresh highs.
-                        </li>
-                        <li>
-                          <strong>Early Momentum</strong>: in an uptrend, just turned up and broke
-                          out of a base, still well below its 52-week high.
-                        </li>
-                        <li>
-                          <strong>Bottom</strong>: fell over recent weeks but shows signs of finding
-                          a bottom.
-                        </li>
-                        <li>
-                          <strong>Topping</strong>: rallied, then stalled into a sideways range.
-                        </li>
-                        <li>
-                          <strong>Falling Knife</strong>: still making fresh lows, not necessarily a
-                          bargain.
-                        </li>
-                      </ul>
+                    <p>
+                      A card shows the price with its change since the previous close, the AI
+                      rating (Strong Buy to Strong Sell) and the value score. The dot beside the
+                      score shows its health: full for good (above 66%), half for fair (33% to
+                      66%) and an empty ring for poor. Tap the score to see how it adds up.
+                    </p>
+                    <p>
+                      <strong>Trends</strong> charts the price, signals, rating and score over
+                      time. The price chart shows the 200-day average; you can also switch on a
+                      fitted trend line and support levels, each marked with how many times the
+                      price has bounced there.
+                    </p>
+                    <p>
+                      A <strong>Trend</strong> label appears on the card when the price matches a
+                      pattern:
+                    </p>
+                    <ul className="about-page-list">
+                      <li>
+                        <strong>Momentum</strong>: rising and still pushing to fresh highs.
+                      </li>
+                      <li>
+                        <strong>Early Momentum</strong>: in an uptrend, just turned up and broke
+                        out of a base, still well below its 52-week high.
+                      </li>
+                      <li>
+                        <strong>Bottom</strong>: fell over recent weeks but shows signs of finding
+                        a bottom.
+                      </li>
+                      <li>
+                        <strong>Topping</strong>: rallied, then stalled into a sideways range.
+                      </li>
+                      <li>
+                        <strong>Falling Knife</strong>: still making fresh lows, not necessarily a
+                        bargain.
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </section>
+              <section className="card glass-card economy-assessment-section mb-4" aria-label="Account tiers">
+                <div className="card-body economy-assessment-section-body">
+                  <h3 className="economy-assessment-section-title">
+                    <span className="economy-assessment-section-number">6</span>
+                    <span>Account tiers</span>
+                  </h3>
+                  <div className="economy-assessment-text about-page__text">
+                    <p>
+                      Anyone can create a <strong>Free</strong> account, with an email address or
+                      Google, and use it straight away. <strong>Pro</strong> adds the AI tools
+                      and is granted by an administrator. <strong>Admin</strong> is for running
+                      the service.
+                    </p>
+                    <table className="about-tiers">
+                      <thead>
+                        <tr>
+                          <th scope="col">
+                            <span className="visually-hidden">Feature</span>
+                          </th>
+                          <th scope="col">Free</th>
+                          <th scope="col">Pro</th>
+                          <th scope="col">Admin</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {TIER_ROWS.map((row) => (
+                          <tr key={row.feature}>
+                            <th scope="row">{row.feature}</th>
+                            <td>
+                              <Included yes={row.free} />
+                            </td>
+                            <td>
+                              <Included yes={row.pro} />
+                            </td>
+                            <td>
+                              <Included yes={row.admin} />
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
                 </div>
               </section>
@@ -194,7 +285,7 @@ export default function AboutPage() {
                         <li>
                           <strong>Stock assessments</strong> refresh continuously. The stock whose
                           assessment is oldest is redone first, so every stock is revisited in
-                          turn.
+                          turn. Recent news is fetched at the same time.
                         </li>
                         <li>
                           <strong>Sector and industry assessments</strong> are refreshed daily in
@@ -208,23 +299,23 @@ export default function AboutPage() {
                   </div>
                 </div>
               </section>
-              <section className="card glass-card economy-assessment-section mb-4" aria-label="Accounts and portfolios">
+              <section className="card glass-card economy-assessment-section mb-4" aria-label="Your portfolio and alerts">
                 <div className="card-body economy-assessment-section-body">
                   <h3 className="economy-assessment-section-title">
-                    <span className="economy-assessment-section-number">6</span>
-                    <span>Accounts and portfolios</span>
+                    <span className="economy-assessment-section-number">7</span>
+                    <span>Your portfolio and alerts</span>
                   </h3>
                   <div className="economy-assessment-text about-page__text">
-                      <p>
-                        Create an account to organise stocks into <strong>Avoid</strong>,{" "}
-                        <strong>Watch</strong>, <strong>Queued</strong>, <strong>Own</strong> and{" "}
-                        <strong>Hold</strong>, take notes, set buy and sell price targets, and
-                        add labels. When a stock reaches a target you set, it is marked on its
-                        card and listed in a weekday email, sent at 7 PM Sydney time.
-                      </p>
-                      <p className="about-page-note mb-0">
-                        Anyone can create an account and use it straight away. A verified email address is all it takes.
-                      </p>
+                    <p>
+                      Sort stocks into <strong>Avoid</strong>, <strong>Watch</strong>,{" "}
+                      <strong>Queued</strong>, <strong>Own</strong> and <strong>Hold</strong>,
+                      take notes, set buy and sell price targets and add labels.
+                    </p>
+                    <p className="mb-0">
+                      On weekday evenings (Sydney time) an email lists the stocks that have
+                      reached your buy or sell targets, and any price signals on your Queued,
+                      Own and Hold stocks, with links back to each one.
+                    </p>
                   </div>
                 </div>
               </section>

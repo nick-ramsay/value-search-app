@@ -134,7 +134,7 @@ export default async function EconomyAssessmentPage() {
                   <dl className="economy-assessment-facts__list">
                     {assessment.industryCount != null && assessment.sectorCount != null ? (
                       <div className="economy-assessment-fact">
-                        <dt>Coverage</dt>
+                        <dt className="visually-hidden">Coverage</dt>
                         <dd>
                           {assessment.industryCount} industries
                           <span className="economy-assessment-fact__sub">across {assessment.sectorCount} sectors</span>
