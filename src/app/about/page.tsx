@@ -5,7 +5,7 @@ export const metadata = { title: "About" };
 
 /** What each tier includes. Keep in step with src/lib/tier.ts and the sign-in rules in src/proxy.ts. */
 const TIER_ROWS: { feature: string; free: boolean; pro: boolean; admin: boolean }[] = [
-  { feature: "Portfolio statuses, targets, notes, labels and bookmarks", free: true, pro: true, admin: true },
+  { feature: "Portfolio statuses, targets, notes, custom labels and bookmarks", free: true, pro: true, admin: true },
   { feature: "Daily price alert email", free: true, pro: true, admin: true },
   { feature: "Monthly Balances", free: true, pro: true, admin: true },
   { feature: "Portfolio Advisor", free: false, pro: true, admin: true },
@@ -164,6 +164,10 @@ export default function AboutPage() {
                       <li>
                         <strong>Undervalued Picks</strong> is a weekly ranked shortlist of the
                         most undervalued assessed stocks.
+                      </li>
+                      <li>
+                        <strong>Account</strong> holds your settings. Create your own stock
+                        labels there; new accounts start with &ldquo;valuesearch.app&rdquo;.
                       </li>
                       <li>
                         <strong>Monthly Balances</strong> is a personal net-worth tracker. Record

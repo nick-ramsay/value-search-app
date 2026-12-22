@@ -15,6 +15,8 @@ export interface IUser extends mongoose.Document {
   /** Google account id (the "sub" claim), set once the user signs in with Google. */
   googleId?: string;
   role: UserRole;
+  /** The account's own stock labels; unset until changed (see src/lib/labels.ts for the default). */
+  labelOptions?: string[];
   comparePassword(candidatePassword: string): Promise<boolean>;
 }
 
@@ -57,6 +59,10 @@ const UserSchema = new mongoose.Schema<IUser>(
     disabled: {
       type: Boolean,
       default: false,
+    },
+    labelOptions: {
+      type: [String],
+      default: undefined,
     },
     role: {
       type: String,

@@ -3,10 +3,13 @@
 import { fetchUserStockData } from "@/lib/user-stock-data-client";
 import { useEffect, useState, useCallback } from "react";
 import { createPortal } from "react-dom";
+import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { buildPositionLine } from "@/lib/stock-card-display";
 import CardStatusSelect from "./CardStatusSelect";
 import { formatLabelName } from "@/lib/ai-rating-display";
+import { sameLabel } from "@/lib/labels";
+import { useLabelOptions } from "@/lib/use-label-options";
 
 const STATUS_LABELS: Record<string, string> = {
   "": "No status",
@@ -82,7 +85,8 @@ export default function CardUserActions({
   showInlineCloseAll = false,
   onCloseThisPanel,
 }: CardUserActionsProps) {
-  const { status: sessionStatus } = useSession();
+  const { data: session, status: sessionStatus } = useSession();
+  const labelOptions = useLabelOptions(session?.user?.id);
   const [status, setStatus] = useState("");
   const [statusLoading, setStatusLoading] = useState(true);
   const [statusUpdating, setStatusUpdating] = useState(false);
@@ -222,6 +226,12 @@ export default function CardUserActions({
     },
     [symbol],
   );
+
+  // The account's labels, plus any this stock still carries that were since removed from the list.
+  const labelChoices = [
+    ...(labelOptions ?? []),
+    ...labels.filter((l) => !(labelOptions ?? []).some((o) => sameLabel(o, l))),
+  ];
 
   // Skeleton for the position line (Own/Hold purchase price + % change), holding its space
   // while we don't yet know whether the card has one.
@@ -725,13 +735,18 @@ export default function CardUserActions({
           </div>
         ) : null}
         <div className="stock-card__user-form stock-card__user-form--labels">
-          <span className="stock-card__user-label">Labels</span>
+          <span className="stock-card__user-label">
+            Labels
+            <Link href="/account" className="stock-card__labels-manage">
+              Manage
+            </Link>
+          </span>
           <div
             className={`label-toggle-group${labelSaving ? " label-toggle-group--saving" : ""}`}
             role="group"
             aria-label="Labels"
           >
-            {["KPP", "Motley Fool", "CNBC", "valuesearch.app"].map((name) => {
+            {labelChoices.map((name) => {
               const active = labels.includes(name);
               return (
                 <button

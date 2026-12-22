@@ -8,5 +8,5 @@ export default withAuth({
 
 /** Public routes (no matcher entry): /, /about, /sector-assessments, auth pages, etc. */
 export const config = {
-  matcher: ["/portfolio", "/monthly-balances", "/monthly-balances/upload", "/research", "/admin"],
+  matcher: ["/portfolio", "/monthly-balances", "/monthly-balances/upload", "/research", "/admin", "/account"],
 };

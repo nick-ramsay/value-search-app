@@ -128,6 +128,13 @@ export default function AppNavbar({
           </Link>
         </li>
       )}
+      {pathname !== "/account" && (
+        <li>
+          <Link href="/account" className="dropdown-item d-flex align-items-center gap-2 py-2">
+            <i className="bi bi-person-gear" aria-hidden /> Account
+          </Link>
+        </li>
+      )}
       {(session?.user as { role?: string })?.role === "admin" && !isAdminPage && (
         <li>
           <Link href="/admin" className="dropdown-item d-flex align-items-center gap-2 py-2">

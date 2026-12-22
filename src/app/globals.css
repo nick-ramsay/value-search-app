@@ -11077,3 +11077,93 @@ article.stock-card .stock-card__signals > button.stock-card__score-pill:has(.sto
   .about-tiers thead th { padding-inline: 0; }
   .about-tiers thead th:last-child { width: 2.75rem; }
 }
+
+/* ── Account page: settings cards. Custom labels are chips with a remove button. ───────────────── */
+.account-section { margin-bottom: 1rem; padding: 1.1rem 1.15rem 0.9rem; }
+.account-section__title { margin: 0 0 0.35rem; font-size: 0.9375rem; font-weight: 600; color: var(--text-primary); }
+.account-section__lead { margin: 0 0 0.9rem; font-size: 0.85rem; line-height: 1.5; color: var(--text-secondary); }
+.account-labels { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 0.9rem; padding: 0; list-style: none; }
+.account-labels__item {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding-left: 0.75rem;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-btn);
+  background: var(--glass-bg-subtle);
+  font-size: 0.85rem;
+  color: var(--text-primary);
+}
+.account-labels__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-labels__remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-left: 0.15rem;
+  border: 0;
+  border-radius: var(--radius-btn);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+.account-labels__remove:hover:not(:disabled) { background: var(--hover-bg); color: var(--text-primary); }
+.account-labels__empty { margin: 0 0 0.9rem; font-size: 0.85rem; color: var(--text-secondary); }
+.account-labels__form { display: flex; gap: 0.5rem; }
+.account-labels__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-input);
+  background: var(--input-bg);
+  color: var(--text-primary);
+  font-size: 1rem; /* 16px: stops iPhones zooming in on focus */
+}
+.account-labels__add {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 1rem;
+  border: 0;
+  border-radius: var(--radius-btn);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.account-labels__add:disabled { opacity: 0.5; cursor: default; }
+.account-labels__error { min-height: 1.1rem; margin: 0.35rem 0 0; font-size: 0.8rem; color: var(--danger); }
+.stock-card__labels-manage { margin-left: auto; font-weight: 500; color: var(--accent-text); text-decoration: none; }
+.stock-card__labels-manage:hover { text-decoration: underline; }
+.account-labels__input:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
+.account-labels__error:empty { min-height: 0; margin: 0; }
+.account-section { padding-bottom: 1.1rem; }
+.account-labels__open,
+.account-labels__cancel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.35rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-btn);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.account-labels__open:hover:not(:disabled),
+.account-labels__cancel:hover { background: var(--hover-bg); }
+.account-labels__open:disabled { opacity: 0.5; cursor: default; }
+@media (max-width: 575.98px) {
+  .account-labels__add,
+  .account-labels__cancel { padding-inline: 0.65rem; }
+}
+.account-labels__open { align-self: flex-start; }

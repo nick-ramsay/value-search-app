@@ -89,6 +89,10 @@ The app's default collection names match what `value-search-pyworker` writes, bu
 | `NEXT_PUBLIC_DATADOG_SITE` / `NEXT_PUBLIC_DATADOG_ENV` | Datadog intake site and environment tag |
 | `NEXT_PUBLIC_APP_VERSION` | Version tag attached to RUM sessions |
 
+### Account page and custom labels
+
+`/account` (signed in; in the user menu) holds account settings. **Labels:** each account keeps its own list of stock labels in `users.labelOptions`; until it is first changed it is just `valuesearch.app` (`src/lib/labels.ts`). Up to 20 labels of 30 characters, unique ignoring case (`GET`/`POST`/`DELETE /api/account/labels`, always the signed-in account). The labels picked for a stock are stored on the stock (`userstockdatas.labels`), so removing a label from the list never untags stocks; a card still offers a removed label while that stock has it, so it can be taken off. Cards share one request for the list (`src/lib/use-label-options.ts`).
+
 ### Monthly balances (signed-in users)
 
 The **Monthly balances** page (`/monthly-balances`) is protected the same way as **Portfolio**: unauthenticated visitors are redirected to `/login` (with a return URL). After you sign in, open it from the user menu in the navbar.
