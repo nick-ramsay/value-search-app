@@ -11071,9 +11071,10 @@ article.stock-card .stock-card__signals > button.stock-card__score-pill:has(.sto
 
 /* ══ Buttons are rounded rectangles ═══════════════════════════════════════════════════════════════
    Every clickable control uses --radius-btn: text buttons, icon buttons (formerly circles), filter
-   and sector chips, the user menu button and their loading skeletons. Kept as they are: on/off
-   switches (.filter-toggle-slider), non-clickable badges and counts, avatars, and the AI rating /
-   score verdict badges. !important because several of the rules being replaced use it. */
+   and sector chips and their loading skeletons. Kept as they are: the navbar's user menu button
+   (.theme-switcher-btn, a pill like the navbar search box), on/off switches
+   (.filter-toggle-slider), non-clickable badges and counts, avatars, and the AI rating / score
+   verdict badges. !important because several of the rules being replaced use it. */
 .stock-card__company-info-btn,
 .stock-card__news-btn,
 .stock-card__refresh-btn,
@@ -11094,7 +11095,7 @@ article.stock-card .stock-card__signals > button.stock-card__score-pill:has(.sto
 .clear-symbols-confirm-btn,
 .filter-apply-button,
 .filter-clear-button,
-.theme-switcher-btn,
+.theme-switcher-btn.rounded-circle,
 .glass-btn,
 .sector-pill,
 .sector-search__clear,

@@ -9,8 +9,22 @@ A Next.js 16 (webpack) + React 19 app styled with Bootstrap 5.3 and a design-tok
 - **Minimalist and calm.** Flat warm surfaces, hairline borders, almost no shadow, one violet accent. Prefer removing something to adding decoration.
 - **Avoid "AI-generated" tells:** no all-caps, letter-spaced labels, no emoji, no gradients on UI chrome, no accent bars on rounded cards. Use title case for headings and titles ("Important Disclaimer") and sentence case for labels and helper text.
 - **Colour carries meaning.** Green and red mean gain and loss (or good and bad). Do not use them for decoration. The accent marks the active or selected item. Trend tags are coloured text with a dot, not pills.
-- **Buttons and fields are rounded rectangles, not pills.** Every clickable control (text buttons, icon buttons, chips, filter and sector chips, the user menu button) uses `var(--radius-btn)` (8px); text inputs, selects, search boxes and textareas use `var(--radius-input)` (10px). Pills remain only for non-clickable status and verdict badges (the AI rating, gains such as "+128%"), on/off switches, and the stock search box in the navbar.
+- **Buttons and fields are rounded rectangles, not pills.** Every clickable control (text buttons, icon buttons, chips, filter and sector chips) uses `var(--radius-btn)` (8px); text inputs, selects, search boxes and textareas use `var(--radius-input)` (10px). Pills remain only for non-clickable status and verdict badges (the AI rating, gains such as "+128%"), on/off switches, and the navbar's two pills: the stock search box and the user menu button.
 - **Quiet over loud.** A secondary control (for example the Portfolio **Filters** button) is plain text with a chevron, so it can't be mistaken for a status. Reserve pills for non-clickable statuses and verdicts (AI rating).
+
+### Shapes at a glance
+
+| Element | Shape | Token / class |
+|---|---|---|
+| Buttons, icon buttons, chips, filter and sector chips | Rounded rectangle, 8px | `--radius-btn` |
+| Text inputs, selects, search boxes, textareas | Rounded rectangle, 10px | `--radius-input` |
+| Pick one of a few (USD / AUD, chart ranges, Trends views, theme, status picker, Portfolio tabs) | Segmented control: 10px track, 8px raised segment | `.segmented` |
+| Navbar stock search box and navbar user menu button | Pill | (navbar only) |
+| Non-clickable status and verdict badges (AI rating, gains such as "+128%") | Pill | `.badge`, `.stock-card__badge` |
+| On/off switches | Pill | `.filter-toggle-slider` |
+| Score health | Small dot before "Score": full green, half yellow, empty red ring | `.stock-card__score-dot` |
+| Portfolio status in a card's action row | Desktop: coloured pill. Phones: thin outline in the status colour, no fill, no dot | `--radius-btn` |
+| Hover on tabs, toolbar segments, table rows | Light accent tint, never `--glass-bg-subtle` | `--hover-bg`, `--row-hover-bg` |
 
 ## Tokens and theming
 
@@ -76,4 +90,5 @@ Icons are a generated Bootstrap Icons subset. After adding any `bi-*` class, run
 
 - Never push without the user's explicit approval. Commit and merge into `main` locally first.
 - This repo has two remotes: push `origin` first, then `prod` (separate commands). `prod` deploys to production.
+- Server functions run in Sydney (`vercel.json`: `"regions": ["syd1"]`), next to the MongoDB Atlas cluster in AWS `ap-southeast-2`. Keep them together; with the functions in the US every database round trip crossed the Pacific and pages took about 2 s longer.
 - Do not open pull requests unless asked.
