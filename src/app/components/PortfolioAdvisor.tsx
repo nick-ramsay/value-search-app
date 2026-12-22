@@ -162,8 +162,10 @@ function EtfOverlapSection({ data }: { data: EtfOverlapResult }) {
  * Portfolio Advisor: a manual AI review of everything the user has marked Own or Hold. One click starts it; the
  * pyworker on the Mac does the work (about ten minutes for a few dozen holdings) and the result appears here.
  */
-export default function PortfolioAdvisor() {
-  const [access, setAccess] = useState<boolean | null>(null);
+export default function PortfolioAdvisor({ allowed }: { allowed: boolean }) {
+  // null = an entitled account still loading; free accounts are known from the start.
+  const [access, setAccess] = useState<boolean | null>(allowed ? null : false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [holdingCount, setHoldingCount] = useState<number | null>(null);
   const [etfOverlap, setEtfOverlap] = useState<EtfOverlapResult | null>(null);
   const [review, setReview] = useState<Review | null>(null);
@@ -187,13 +189,13 @@ export default function PortfolioAdvisor() {
     fetch("/api/portfolio-advisor")
       .then((r) => (r.ok ? (r.json() as Promise<{ access: boolean; holdingCount: number; latest: Review | null; etfOverlap?: EtfOverlapResult | null }>) : null))
       .then((data) => {
-        if (!data) return;
+        if (!data) return setLoadFailed(true);
         setAccess(data.access);
         setEtfOverlap(data.etfOverlap ?? null);
         setHoldingCount(data.holdingCount);
         setReview(data.latest);
       })
-      .catch(() => {});
+      .catch(() => setLoadFailed(true));
   }, []);
 
   const running = review?.status === "pending" || review?.status === "processing";
@@ -225,7 +227,28 @@ export default function PortfolioAdvisor() {
     }
   };
 
-  if (access === null) return null; // nothing to show until we know the account's tier
+  if (access === null) {
+    // Same header layout as the real row, so nothing moves when the review arrives.
+    return (
+      <section className="card glass-card portfolio-advisor" aria-busy={!loadFailed} aria-label="Portfolio Advisor">
+        <div className="portfolio-advisor__header portfolio-advisor__header--static">
+          <i className="bi bi-stars portfolio-advisor__ai" aria-hidden />
+          <span className="portfolio-advisor__title">Portfolio Advisor</span>
+          <span className="portfolio-advisor__peek" role="status">
+            {loadFailed ? (
+              "Couldn't load. Reload the page to try again."
+            ) : (
+              <>
+                <span className="skel portfolio-advisor__skel" aria-hidden />
+                <span className="visually-hidden">Loading Portfolio Advisor…</span>
+              </>
+            )}
+          </span>
+          <i className="bi bi-chevron-down portfolio-advisor__chevron" style={{ visibility: "hidden" }} aria-hidden />
+        </div>
+      </section>
+    );
+  }
   if (access === false) {
     return (
       <section className="card glass-card portfolio-advisor portfolio-advisor--locked" aria-labelledby="portfolio-advisor-title">

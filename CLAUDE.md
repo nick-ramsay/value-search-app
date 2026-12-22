@@ -57,6 +57,7 @@ A Next.js 16 (webpack) + React 19 app styled with Bootstrap 5.3 and a design-tok
 - Logic lives in `src/lib/tier.ts` (`normalizeTier`, `tierAllows(role, feature)`). To put a feature behind a tier, add it to `FEATURE_TIERS` there and check it on the **server** against the tier stored now (not the token; `userHasFeature` in `src/lib/tier-server.ts`), so a change applies without signing in again. The UI should hide or lock the feature, but never be the only check.
 - Admin tools stay admin only. An admin changes tiers in Admin, Accounts & Tiers (`/api/admin/users`); an admin cannot change their own tier.
 - Free accounts see a locked, one-paragraph card for paid features, never a dead button.
+- Paid accounts see a placeholder with the real row's layout while a paid feature loads (decide the tier on the server so it shows from the first paint), and a row between two blocks gets equal space above and below.
 
 ## Phones (390px is the reference width)
 

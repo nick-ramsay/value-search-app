@@ -3,6 +3,9 @@ import ScoreExplanationModal from "../components/ScoreExplanationModal";
 import PortfolioStatusTabs from "../components/PortfolioStatusTabs";
 import PortfolioCurrentSelection from "../components/PortfolioCurrentSelection";
 import PortfolioAdvisor from "../components/PortfolioAdvisor";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { userHasFeature } from "@/lib/tier-server";
 import { getValueBySymbol } from "@/lib/value-search";
 
 export const metadata = { title: "Portfolio" };
@@ -23,6 +26,10 @@ export default async function PortfolioPage({
   const symbol = isSelected && query.length > 0 ? query : null;
 
   const stock = symbol ? await getValueBySymbol(symbol) : null;
+  // Known on the server so the Advisor can show a loading placeholder (Pro and above) or its
+  // locked row (free) from the first paint. The API still checks the tier itself.
+  const session = await getServerSession(authOptions);
+  const hasAdvisor = session?.user?.id ? await userHasFeature(session.user.id, "portfolioAdvisor") : false;
 
   return (
     <div className="min-vh-100 d-flex flex-column">
@@ -46,7 +53,7 @@ export default async function PortfolioPage({
               initialSymbol={symbol}
               initialStock={stock}
             />
-            <PortfolioAdvisor />
+            <PortfolioAdvisor allowed={hasAdvisor} />
             <PortfolioStatusTabs />
           </div>
         </div>

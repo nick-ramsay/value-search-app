@@ -94,7 +94,7 @@ export default function PortfolioCurrentSelection({
           </button>
         ) : null}
       </div>
-      <div className={stock || loading ? "mb-4" : "mb-3"}>
+      <div className="mb-3">
         {loading ? (
           <article className="stock-card stock-card--compact position-relative">
             <header className="stock-card__head">
