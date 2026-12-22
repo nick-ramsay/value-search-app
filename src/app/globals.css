@@ -2324,27 +2324,6 @@ button.stock-card__user-pill-trigger[aria-expanded="true"] {
   gap: 0.4rem 0.5rem;
   max-width: 100%;
 }
-.history-price-chart__legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.78rem;
-  font-weight: 500;
-  color: var(--text-secondary);
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.history-price-chart__legend-item strong { font-weight: 700; }
-.history-price-chart__trend--up { color: var(--pc-up); }
-.history-price-chart__trend--down { color: var(--pc-down); }
-.history-price-chart__legend-item--trend { color: var(--text-secondary); }
-.history-price-chart__legend-item--trend strong,
-.history-price-chart__legend-item--trend svg { color: inherit; }
-.history-price-chart--up .history-price-chart__legend-item--trend strong,
-.history-price-chart--up .history-price-chart__legend-item--trend svg { color: var(--pc-up); }
-.history-price-chart--down .history-price-chart__legend-item--trend strong,
-.history-price-chart--down .history-price-chart__legend-item--trend svg { color: var(--pc-down); }
-
 .history-price-chart__legend-toggle {
   display: inline-flex;
   align-items: center;
@@ -2371,6 +2350,10 @@ button.stock-card__user-pill-trigger[aria-expanded="true"] {
   color: var(--text-primary);
 }
 .history-price-chart__legend-toggle.is-on svg { color: var(--ov); opacity: 1; }
+/* The trend toggle keeps its %/yr in the up/down colour, shown or hidden. */
+.history-price-chart__legend-toggle strong { font-weight: 700; }
+.history-price-chart__legend-toggle.history-price-chart__trend--up strong { color: var(--pc-up); }
+.history-price-chart__legend-toggle.history-price-chart__trend--down strong { color: var(--pc-down); }
 .history-price-chart__legend-count {
   min-width: 1.1rem;
   padding: 0 0.25rem;

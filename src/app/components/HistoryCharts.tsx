@@ -903,13 +903,17 @@ const PRICE_VOLUME_HEIGHT = 48;
 const PRICE_RANGE_STORAGE_KEY = "valueSearch.priceChartRange";
 const PRICE_SUPPORT_STORAGE_KEY = "valueSearch.priceChartSupport";
 const PRICE_MA200_STORAGE_KEY = "valueSearch.priceChartMa200";
+/** Overlay defaults: 200-day average on; trend and support off until the viewer switches them on. */
+const PRICE_TREND_STORAGE_KEY = "valueSearch.priceChartTrend";
 
-function readStoredFlag(key: string): boolean {
-  if (typeof window === "undefined") return false;
+/** The viewer's stored choice for an overlay ("1" on, "0" off), else `defaultOn`. */
+function readStoredFlag(key: string, defaultOn = false): boolean {
+  if (typeof window === "undefined") return defaultOn;
   try {
-    return window.localStorage.getItem(key) === "1";
+    const v = window.localStorage.getItem(key);
+    return v === null ? defaultOn : v === "1";
   } catch {
-    return false;
+    return defaultOn;
   }
 }
 
@@ -959,7 +963,8 @@ function PriceHistoryChart({
   const { ref, width } = useChartWidth();
   const [rangeChoice, setRangeChoice] = useState<ChartRange | null>(() => readStoredRange());
   const [showSupport, setShowSupport] = useState<boolean>(() => readStoredFlag(PRICE_SUPPORT_STORAGE_KEY));
-  const [showMa, setShowMa] = useState<boolean>(() => readStoredFlag(PRICE_MA200_STORAGE_KEY));
+  const [showMa, setShowMa] = useState<boolean>(() => readStoredFlag(PRICE_MA200_STORAGE_KEY, true));
+  const [showTrend, setShowTrend] = useState<boolean>(() => readStoredFlag(PRICE_TREND_STORAGE_KEY));
 
   const available = useMemo(
     () =>
@@ -1389,7 +1394,7 @@ function PriceHistoryChart({
             </g>
           )}
 
-          {layout.trend && (
+          {showTrend && layout.trend && (
             <g pointerEvents="none">
               <clipPath id="price-trend-clip">
                 <rect x={marginLeft} y={priceTop} width={plotW} height={priceH} />
@@ -1508,15 +1513,19 @@ function PriceHistoryChart({
 
       <div className="history-price-chart__legend">
         {layout.trend && (
-          <span
-            className={`history-price-chart__legend-item history-price-chart__legend-item--trend history-price-chart__trend--${layout.trend.up ? "up" : "down"}`}
-            title="The dashed line on the chart: a steady percentage growth rate fitted to the closes in this range"
+          <button
+            type="button"
+            className={`history-price-chart__legend-toggle history-price-chart__trend--${layout.trend.up ? "up" : "down"}${showTrend ? " is-on" : ""}`}
+            aria-pressed={showTrend}
+            title="Trend: the dashed line, a steady percentage growth rate fitted to the closes in this range"
+            onClick={() => setShowTrend((v) => (storeFlag(PRICE_TREND_STORAGE_KEY, !v), !v))}
+            style={{ ["--ov" as string]: layout.trend.up ? "var(--pc-up)" : "var(--pc-down)" }}
           >
             <svg width="22" height="8" viewBox="0 0 22 8" aria-hidden focusable="false">
               <line x1="1" y1="4" x2="21" y2="4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeDasharray="4 3" />
             </svg>
             Trend <strong>{layout.trend.annualPct >= 0 ? "+" : "−"}{Math.abs(layout.trend.annualPct).toFixed(layout.trend.annualPct > 99 ? 0 : 1)}%/yr</strong>
-          </span>
+          </button>
         )}
         <span className="history-price-chart__legend-spacer" aria-hidden />
         {/* Grouped so that on narrow screens both toggles move to the next row together. */}
