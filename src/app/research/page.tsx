@@ -1,9 +1,15 @@
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { userHasFeature } from "@/lib/tier-server";
 import AppNavbar from "../components/AppNavbar";
 import ResearchClient from "./ResearchClient";
 
 export const metadata = { title: "Research" };
 
-export default function ResearchPage() {
+export default async function ResearchPage() {
+  // Signed-in only (src/proxy.ts); the tier is read from the database, like the API routes.
+  const session = await getServerSession(authOptions);
+  const allowed = session?.user?.id ? await userHasFeature(session.user.id, "research") : false;
   return (
     <div className="min-vh-100 d-flex flex-column">
       <AppNavbar />
@@ -18,7 +24,19 @@ export default function ResearchPage() {
                 <h1 className="h5 mb-0">Research</h1>
               </div>
             </section>
-            <ResearchClient />
+            {allowed ? (
+              <ResearchClient />
+            ) : (
+              <section className="card glass-card research-locked" aria-labelledby="research-locked-title">
+                <h2 className="research-locked__title" id="research-locked-title">
+                  <i className="bi bi-stars" aria-hidden /> Part of the Pro tier
+                </h2>
+                <p className="research-locked__text">
+                  Research answers your questions about stocks, sectors and the market using
+                  valuesearch.app&apos;s own assessment data. It is available on Pro accounts.
+                </p>
+              </section>
+            )}
           </div>
         </div>
       </main>

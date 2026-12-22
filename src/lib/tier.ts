@@ -3,7 +3,7 @@
  * check keeps working):
  *
  *   admin  everything: all admin tools plus every paid feature
- *   pro    everything a free account has, plus the Portfolio Advisor
+ *   pro    everything a free account has, plus the Portfolio Advisor and Research
  *   free   the default for every new account; no admin tools, no paid features
  *
  * Accounts created before tiers existed carry the old value "standard", which is treated as free.
@@ -17,10 +17,11 @@ export function normalizeTier(role: unknown): Tier {
   return role === "admin" || role === "pro" ? role : "free";
 }
 
-export type Feature = "portfolioAdvisor";
+export type Feature = "portfolioAdvisor" | "research";
 
 const FEATURE_TIERS: Record<Feature, Tier[]> = {
   portfolioAdvisor: ["pro", "admin"],
+  research: ["pro", "admin"],
 };
 
 export function tierAllows(role: unknown, feature: Feature): boolean {

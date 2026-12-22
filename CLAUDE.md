@@ -39,8 +39,8 @@ A Next.js 16 (webpack) + React 19 app styled with Bootstrap 5.3 and a design-tok
 
 ## Account tiers
 
-- Every account has a tier, stored on the user as `role`: **free** (the default for every new account, including Google sign-ups), **pro** (everything free has, plus the Portfolio Advisor) and **admin** (everything, including all admin tools). The old value `standard` counts as free. Anything unrecognised counts as free, never admin.
-- Logic lives in `src/lib/tier.ts` (`normalizeTier`, `tierAllows(role, feature)`). To put a feature behind a tier, add it to `FEATURE_TIERS` there and check it on the **server** against the tier stored now (not the token), so a change applies without signing in again. The UI should hide or lock the feature, but never be the only check.
+- Every account has a tier, stored on the user as `role`: **free** (the default for every new account, including Google sign-ups), **pro** (everything free has, plus the Portfolio Advisor and Research) and **admin** (everything, including all admin tools). The old value `standard` counts as free. Anything unrecognised counts as free, never admin.
+- Logic lives in `src/lib/tier.ts` (`normalizeTier`, `tierAllows(role, feature)`). To put a feature behind a tier, add it to `FEATURE_TIERS` there and check it on the **server** against the tier stored now (not the token; `userHasFeature` in `src/lib/tier-server.ts`), so a change applies without signing in again. The UI should hide or lock the feature, but never be the only check.
 - Admin tools stay admin only. An admin changes tiers in Admin, Accounts & Tiers (`/api/admin/users`); an admin cannot change their own tier.
 - Free accounts see a locked, one-paragraph card for paid features, never a dead button.
 

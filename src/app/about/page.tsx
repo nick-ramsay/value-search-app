@@ -89,7 +89,7 @@ export default function AboutPage() {
                   </li>
                   <li>
                     <strong>Research</strong> answers a free-text question using this
-                    application&apos;s own stock data.
+                    application&apos;s own stock data. Available on Pro accounts.
                   </li>
                   <li>
                     <strong>Monthly Balances</strong> is a personal net-worth tracker.

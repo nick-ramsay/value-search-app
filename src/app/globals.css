@@ -11035,3 +11035,34 @@ article.stock-card .stock-card__signals > button.stock-card__score-pill:has(.sto
   border: 1.5px solid var(--status-red);
   background: transparent;
 }
+
+/* Research, free accounts: one quiet locked card (same treatment as the locked Portfolio Advisor). */
+.research-locked {
+  margin-top: 0.75rem;
+  padding: 1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.research-locked__title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.research-locked__title .bi {
+  color: var(--accent-text);
+}
+
+.research-locked__text {
+  margin: 0;
+  max-width: 60ch;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { userHasFeature } from "@/lib/tier-server";
 import { connectDB } from "@/lib/mongoose-connect";
 import ResearchQuery from "@/models/ResearchQuery";
 import { serializeQuery } from "@/lib/research-serialize";
@@ -22,6 +23,9 @@ export async function POST(request: Request, { params }: Params) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+  }
+  if (!(await userHasFeature(session.user.id, "research"))) {
+    return NextResponse.json({ message: "Research is part of the Pro tier." }, { status: 403 });
   }
   const { id } = await params;
   let body: PostBody;

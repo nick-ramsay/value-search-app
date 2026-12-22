@@ -55,7 +55,7 @@ export default async function AdminPage() {
               <div className="card-body">
                 <h3 className="h6 admin-tool-card__title">Accounts &amp; Tiers</h3>
                 <p className="admin-accounts__counts">
-                  Free is the default for new accounts. Pro adds the Portfolio Advisor. Admin has everything.
+                  Free is the default for new accounts. Pro adds the Portfolio Advisor and Research. Admin has everything.
                 </p>
                 <AdminAccounts />
               </div>
