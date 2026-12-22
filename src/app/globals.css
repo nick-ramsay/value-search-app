@@ -11167,3 +11167,6 @@ article.stock-card .stock-card__signals > button.stock-card__score-pill:has(.sto
   .account-labels__cancel { padding-inline: 0.65rem; }
 }
 .account-labels__open { align-self: flex-start; }
+/* "Add label" is a quiet text button: no border, a tint on hover. Pulled left by its padding so
+   the icon lines up with the chips above. */
+.account-labels__open { border-color: transparent; margin-left: -0.9rem; color: var(--accent-text); }
