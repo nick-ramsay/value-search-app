@@ -3997,69 +3997,6 @@ textarea.form-control:focus {
   color: var(--text-primary) !important;
 }
 
-/* About page – back anchored left of centered page title */
-.about-page-card-body {
-  font-size: 0.9rem;
-  line-height: 1.6;
-  padding: 0.5rem 1.5rem 1.25rem;
-}
-
-.about-page-card-body p {
-  margin-bottom: 0.75rem;
-  color: var(--text-primary);
-}
-
-.about-page-card-body p:last-child {
-  margin-bottom: 0;
-}
-
-.about-page-lead {
-  color: var(--text-secondary);
-  font-size: 0.95rem;
-  margin-bottom: 0 !important;
-}
-
-/* Sections separated by hairline dividers */
-.about-page-section {
-  margin: 0;
-  padding: 1.4rem 0;
-  border-bottom: 1px solid var(--glass-border-subtle);
-}
-
-.about-page-section:first-of-type {
-  padding-top: 0.5rem;
-}
-
-.about-page-section:last-of-type {
-  border-bottom: none;
-}
-
-[data-theme="light"] .about-page-section {
-  border-bottom-color: rgba(41, 36, 42, 0.12);
-}
-
-.about-page-section-title {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  font-size: 0.98rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--text-primary);
-  margin: 0 0 0.7rem 0;
-}
-
-.about-page-section-icon {
-  font-size: 1rem;
-  line-height: 1;
-  color: var(--accent-fg);
-  flex-shrink: 0;
-}
-
-.about-page-section p:last-of-type:not(.about-page-note) {
-  margin-bottom: 0;
-}
-
 .about-page-list {
   margin: 0;
   padding: 0;
@@ -5203,11 +5140,6 @@ a:hover {
 
 .portfolio-page .portfolio-page__title .monthly-balances-page-heading-body {
   padding-bottom: 0.4rem;
-}
-
-.about-page .about-page__title {
-  margin-top: 0;
-  margin-bottom: 0.5rem;
 }
 
 /* Sector assessments page */
@@ -9830,38 +9762,6 @@ article.stock-card .stock-card__trend-row .stock-card__price-trend-pill__label {
   padding-bottom: 0.4rem;
 }
 
-.about-page .about-page-sections {
-  padding: 0 0.25rem;
-  font-size: 0.9rem;
-  line-height: 1.6;
-}
-
-.about-page .about-page-sections p {
-  margin-bottom: 0.75rem;
-  color: var(--text-primary);
-}
-
-.about-page .about-page-sections .about-page-lead {
-  color: var(--text-secondary);
-  font-size: 0.95rem;
-}
-
-.about-page .about-page-sections .about-page-note {
-  color: var(--text-tertiary);
-}
-
-.about-page .about-page-sections .about-page-section:first-of-type {
-  padding-top: 0.75rem;
-}
-
-.about-page .about-page-sections .about-page-section:last-of-type {
-  border-bottom: 0;
-}
-
-.about-page .about-page-section p + .about-page-list {
-  margin-top: 0.6rem;
-}
-
 /* Research: swipe the header row left (touch) to reveal a delete button. */
 .research-query-card__swipe {
   position: relative;
@@ -11067,7 +10967,6 @@ article.stock-card .stock-card__signals > button.stock-card__score-pill:has(.sto
   color: var(--text-secondary);
 }
 
-
 /* ══ Buttons are rounded rectangles ═══════════════════════════════════════════════════════════════
    Every clickable control uses --radius-btn: text buttons, icon buttons (formerly circles), filter
    and sector chips and their loading skeletons. Kept as they are: the navbar's user menu button
@@ -11155,3 +11054,9 @@ article.stock-card .stock-card__signals > button.stock-card__score-pill:has(.sto
 .portfolio-advisor__skel { width: 7.5rem; height: 0.7rem; vertical-align: middle; }
 .portfolio-advisor__header--static .portfolio-advisor__peek { line-height: 1.5; min-height: 1.5em; }
 @media (max-width: 575.98px) { .portfolio-advisor__skel { height: 0.7rem; margin-block: 0.25rem; } }
+
+/* About: the Economic Assessment page's structure (title card, facts strip, numbered section cards). */
+.about-page .about-page__disclaimer { margin: 0 0 0.85rem; }
+.about-page__text > p { margin-bottom: 0.75rem; }
+.about-page__text > :last-child { margin-bottom: 0; }
+.about-page__text > p + .about-page-list { margin-top: -0.25rem; }
