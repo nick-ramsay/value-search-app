@@ -11140,3 +11140,14 @@ article.stock-card .stock-card__signals > button.stock-card__score-pill:has(.sto
   }
   .history-price-chart__legend-toggles .history-price-chart__legend-toggle svg { width: 12px; }
 }
+
+/* Price chart: use almost the whole card. It cancels the panel's side padding (keeping 4px); the
+   headline, range control and legend keep the normal padding. */
+.stock-card__trends-panel .stock-card__trends-chart-wrap.stock-card__price-history-chart {
+  width: auto !important;
+  max-width: none;
+  margin-inline: calc(4px - var(--stock-card-side-padding));
+}
+.stock-card__price-history-chart > :not(.position-relative) {
+  padding-inline: calc(var(--stock-card-side-padding) - 4px);
+}

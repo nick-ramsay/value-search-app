@@ -982,11 +982,12 @@ function PriceHistoryChart({
   const lastValue = visible[visible.length - 1]?.value ?? 0;
   const maxValue = visible.length ? Math.max(...visible.map((d) => d.value)) : 0;
   const axisChars = Math.max(formatPriceFull(lastValue).length, formatPriceFull(maxValue).length);
-  // Support tags also carry the bounce count (" · 3×"), so the column is wider while they are shown.
-  const tagW = Math.max(42, Math.ceil((axisChars + (showSupport ? 5 : 0)) * 6.3) + 10);
-  const edgeInset = 2; // tag/labels sit flush to the right edge, mirroring the left
-  const marginLeft = 4;
-  const marginRight = tagW + edgeInset + 4; // + gap between plot and axis
+  // The price column is only as wide as its longest price; support tags put the bounce count on a
+  // second line so it never widens the column. Everything left over goes to the plot.
+  const tagW = Math.max(36, Math.ceil(axisChars * 6.3) + 6);
+  const edgeInset = 1; // tag/labels sit flush to the right edge, mirroring the left
+  const marginLeft = 1;
+  const marginRight = tagW + edgeInset + 3; // + gap between plot and axis
   const marginTop = 12;
   const marginBottom = 22; // x-axis labels
   const plotW = width - marginLeft - marginRight;
@@ -1145,18 +1146,23 @@ function PriceHistoryChart({
   // Overlay values are tagged on the price axis, like the latest-price tag, instead of printing text
   // over the plot. A tag is dropped when it would sit on top of a stronger one (the latest price wins).
   const axisTags = useMemo(() => {
-    if (!layout) return [] as { y: number; label: string; color: string; title?: string }[];
+    type AxisTag = { y: number; h: number; label: string; sub?: string; color: string; title?: string };
+    if (!layout) return [] as AxisTag[];
     // Every support level keeps its tag, so each bounce count is readable: tags that would overlap
     // the latest price or each other are stacked downwards, staying in price order (top to bottom).
-    const kept: { y: number; label: string; color: string; title?: string }[] = [];
+    const kept: AxisTag[] = [];
+    const h = 25; // two lines: price, bounce count
+    const clear = (a: number, b: number) => (a + b) / 2 + 1; // centre distance at which two tags don't touch
     let previousY = -Infinity;
     for (const l of [...layout.support].sort((a, b) => a.y - b.y)) {
-      let y = Math.max(l.y, previousY + 18);
-      if (Math.abs(y - layout.lastY) < 18) y = layout.lastY + 18;
+      let y = Math.max(l.y, previousY + clear(h, h));
+      if (Math.abs(y - layout.lastY) < clear(h, 18)) y = layout.lastY + clear(h, 18);
       previousY = y;
       kept.push({
         y,
-        label: `${formatPriceFull(l.price)} · ${l.touches}×`,
+        h,
+        label: formatPriceFull(l.price),
+        sub: `${l.touches}×`,
         color: "var(--status-blue)",
         title: `Support at ${formatPriceFull(l.price)}: bounced ${l.touches} time${l.touches === 1 ? "" : "s"}`,
       });
@@ -1164,8 +1170,8 @@ function PriceHistoryChart({
     // The 200-day average gives way to those (its value is also in the legend).
     if (layout.sma200) {
       const { lastY, lastV } = layout.sma200;
-      if (Math.abs(lastY - layout.lastY) >= 18 && !kept.some((k) => Math.abs(k.y - lastY) < 18)) {
-        kept.push({ y: lastY, label: formatPriceFull(lastV), color: "var(--status-orange)" });
+      if (Math.abs(lastY - layout.lastY) >= clear(16, 18) && !kept.some((k) => Math.abs(k.y - lastY) < clear(k.h, 16))) {
+        kept.push({ y: lastY, h: 16, label: formatPriceFull(lastV), color: "var(--status-orange)" });
       }
     }
     return kept;
@@ -1207,7 +1213,7 @@ function PriceHistoryChart({
   return (
     <div
       ref={ref}
-      className={`stock-card__trends-chart-wrap stock-card__price-history-chart history-price-chart history-price-chart--${up ? "up" : "down"} w-100`}
+      className={`stock-card__trends-chart-wrap stock-card__price-history-chart history-price-chart history-price-chart--${up ? "up" : "down"}`}
     >
       <div className="history-price-chart__top">
         <div className="history-price-chart__headline">
@@ -1319,7 +1325,7 @@ function PriceHistoryChart({
               />
               {/* The latest-price tag covers this spot — drop the label instead of
                   letting the two overlap into unreadable text. */}
-              {Math.abs(t.y - layout.lastY) >= 12 && !axisTags.some((a) => Math.abs(a.y - t.y) < 12) && (
+              {Math.abs(t.y - layout.lastY) >= 12 && !axisTags.some((a) => Math.abs(a.y - t.y) < a.h / 2 + 4) && (
                 <text
                   x={width - edgeInset - 4}
                   y={t.y}
@@ -1415,16 +1421,21 @@ function PriceHistoryChart({
           {axisTags.map((t) => (
             <g key={`${t.color}-${t.y}`} pointerEvents="none">
               {t.title ? <title>{t.title}</title> : null}
-              <rect x={width - edgeInset - tagW} y={t.y - 8} width={tagW} height={16} rx={4} style={{ fill: t.color }} opacity={0.92} />
+              <rect x={width - edgeInset - tagW} y={t.y - t.h / 2} width={tagW} height={t.h} rx={4} style={{ fill: t.color }} opacity={0.92} />
               <text
                 x={width - edgeInset - tagW / 2}
-                y={t.y}
+                y={t.sub ? t.y - 5 : t.y}
                 textAnchor="middle"
                 dominantBaseline="middle"
                 fill="#fff"
                 style={{ fontSize: "10px", fontWeight: 700 }}
               >
                 {t.label}
+                {t.sub ? (
+                  <tspan x={width - edgeInset - tagW / 2} dy={11} style={{ fontSize: "9px", fontWeight: 600 }}>
+                    {t.sub}
+                  </tspan>
+                ) : null}
               </text>
             </g>
           ))}
