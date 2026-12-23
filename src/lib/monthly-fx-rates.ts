@@ -140,3 +140,28 @@ export async function getMonthlyUsdRates(
   }
   return out;
 }
+
+const AVERAGE_MONTHS = 120;
+/** Fewer months than this is a failed or partial download, not a ten-year average. */
+const MIN_AVERAGE_MONTHS = 100;
+
+/** Currency → mean USD per one unit over the month-end rates of the last 120 completed months. */
+export async function getTenYearAverageUsdRates(currencyCodes: string[]): Promise<Record<string, number>> {
+  const now = new Date();
+  const months = Array.from({ length: AVERAGE_MONTHS }, (_, i) =>
+    formatMonthKey(new Date(now.getFullYear(), now.getMonth() - 1 - i, 1)),
+  );
+  const byMonth = await getMonthlyUsdRates(currencyCodes, months);
+  const sums = new Map<string, { sum: number; count: number }>();
+  for (const rates of Object.values(byMonth)) {
+    for (const [currency, rate] of Object.entries(rates)) {
+      const agg = sums.get(currency) ?? { sum: 0, count: 0 };
+      sums.set(currency, { sum: agg.sum + rate, count: agg.count + 1 });
+    }
+  }
+  return Object.fromEntries(
+    [...sums]
+      .filter(([, { count }]) => count >= MIN_AVERAGE_MONTHS)
+      .map(([currency, { sum, count }]) => [currency, sum / count]),
+  );
+}

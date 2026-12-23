@@ -171,9 +171,9 @@ export default function AboutPage() {
                       <li>
                         <strong>Monthly Balances</strong> is a personal net-worth tracker. Record
                         each account month by month, in any currency, as an asset or a debt. View
-                        totals in any of those currencies, at each month&apos;s exchange rate or
-                        today&apos;s, with year averages, projections and spreadsheet import and
-                        export.
+                        totals in any of those currencies, at each month&apos;s exchange rate,
+                        today&apos;s or the 10-year average, with year averages, projections and
+                        spreadsheet import and export.
                       </li>
                     </ul>
                   </div>

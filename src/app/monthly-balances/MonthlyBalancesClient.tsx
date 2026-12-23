@@ -48,9 +48,9 @@ const MB_DELETE_MONTH_MODAL_ID = "mb-delete-month-modal";
 const ARCHIVE_CONFIRM_PHRASE = "Delete";
 /** Persisted preference: monthly sheet vs yearly averages vs projections (`sheet` | `yearly` | `projections`). */
 const MB_TABLE_VIEW_STORAGE_KEY = "value-search-mb-table-view";
-/** "historical" = each month at its own month-end rate; "today" = every month at today's rate. */
+/** "historical" = each month at its own month-end rate; "today" / "average" = every month at one rate. */
 const MB_FX_MODE_STORAGE_KEY = "value-search-mb-fx-mode";
-type MbFxMode = "historical" | "today";
+type MbFxMode = "historical" | "today" | "average";
 /** ISO code the totals and charts are shown in ("USD" or a currency on the sheet). */
 const MB_DISPLAY_CURRENCY_STORAGE_KEY = "value-search-mb-display-currency";
 
@@ -302,20 +302,22 @@ export default function MonthlyBalancesClient() {
   const [ratesByMonth, setRatesByMonth] = useState<
     Record<string, Record<string, number>>
   >({});
+  const [tenYearRates, setTenYearRates] = useState<Record<string, number>>({});
   const [fxMode, setFxMode] = useState<MbFxMode>("historical");
   const [displayCurrencyChoice, setDisplayCurrencyChoice] = useState("USD");
   /**
    * Rates used to convert one month to USD: that month's end rate in "Rate at the time" mode
    * (falling back to today's rate for the current month or when history is unavailable),
-   * otherwise today's rate.
+   * the 10-year average in that mode (today's rate where there is none), otherwise today's rate.
    */
   const usdRatesForMonth = useCallback(
     (monthKey: string): Record<string, number> => {
-      if (fxMode !== "historical") return usdRates;
+      if (fxMode === "today") return usdRates;
+      if (fxMode === "average") return { ...usdRates, ...tenYearRates };
       const hist = ratesByMonth[monthKey];
       return hist ? { ...usdRates, ...hist } : usdRates;
     },
-    [fxMode, usdRates, ratesByMonth],
+    [fxMode, usdRates, ratesByMonth, tenYearRates],
   );
   /** Non-USD currencies that count towards Net (USD); the rate toggle only matters when there are any. */
   const foreignCurrencies = useMemo(
@@ -369,6 +371,19 @@ export default function MonthlyBalancesClient() {
         .map((c) => `1 ${c} = US$${usdRates[c].toFixed(3)}`)
         .join(", "),
     [foreignCurrencies, usdRates],
+  );
+  const averageRateLabel = useMemo(
+    () =>
+      foreignCurrencies
+        .slice(0, 2)
+        .filter((c) => tenYearRates[c] > 0)
+        .map((c) => `1 ${c} = US$${tenYearRates[c].toFixed(3)}`)
+        .join(", "),
+    [foreignCurrencies, tenYearRates],
+  );
+  const withoutAverage = useMemo(
+    () => foreignCurrencies.filter((c) => !(tenYearRates[c] > 0)),
+    [foreignCurrencies, tenYearRates],
   );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -499,6 +514,7 @@ export default function MonthlyBalancesClient() {
       monthRows?: unknown;
       rates?: unknown;
       ratesByMonth?: unknown;
+      tenYearRates?: unknown;
       hiddenColumnIds?: unknown;
     }) => {
       setAccounts(data.accounts ?? []);
@@ -507,6 +523,9 @@ export default function MonthlyBalancesClient() {
       // PATCH responses may omit history; keep what we have rather than dropping to today's rate.
       if (data.ratesByMonth !== undefined) {
         setRatesByMonth(normalizeRatesByMonth(data.ratesByMonth));
+      }
+      if (data.tenYearRates !== undefined) {
+        setTenYearRates(normalizeUsdRates(data.tenYearRates));
       }
       if (
         Array.isArray(data.hiddenColumnIds) &&
@@ -544,9 +563,10 @@ export default function MonthlyBalancesClient() {
 
   useLayoutEffect(() => {
     try {
-      if (localStorage.getItem(MB_FX_MODE_STORAGE_KEY) === "today") {
+      const mode = localStorage.getItem(MB_FX_MODE_STORAGE_KEY);
+      if (mode === "today" || mode === "average") {
         // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: initialises state from localStorage, which is unavailable during SSR/hydration
-        setFxMode("today");
+        setFxMode(mode);
       }
     } catch {
       /* ignore */
@@ -2001,7 +2021,7 @@ export default function MonthlyBalancesClient() {
                   </div>
                   {tableView !== "projections" ? (
                   <div
-                    className="segmented"
+                    className="segmented segmented--fill-phone segmented--natural"
                     role="group"
                     aria-label="Exchange rate used to convert balances to USD"
                   >
@@ -2009,6 +2029,7 @@ export default function MonthlyBalancesClient() {
                       [
                         ["historical", "Rate at the Time"],
                         ["today", "Today\u2019s Rate"],
+                        ["average", "10-Year Average"],
                       ] as const
                     ).map(([key, label]) => (
                       <button
@@ -2028,6 +2049,8 @@ export default function MonthlyBalancesClient() {
                       ? `Projections are converted at today\u2019s rate${todayRateLabel ? ` (${todayRateLabel})` : ""}.`
                       : fxMode === "historical"
                       ? "Each month is converted at its month-end rate, so totals include currency moves."
+                      : fxMode === "average"
+                      ? `Every month is converted at the average rate of the last 10 years${averageRateLabel ? ` (${averageRateLabel})` : ""}, so changes reflect balances only.${withoutAverage.length ? ` No average is available for ${withoutAverage.join(", ")}, so today\u2019s rate is used.` : ""}`
                       : `Every month is converted at today\u2019s rate${todayRateLabel ? ` (${todayRateLabel})` : ""}, so changes reflect balances only.`}
                   </p>
                 </div>
