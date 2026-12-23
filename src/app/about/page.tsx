@@ -208,10 +208,6 @@ export default function AboutPage() {
                         <strong>Momentum</strong>: rising and still pushing to fresh highs.
                       </li>
                       <li>
-                        <strong>Early Momentum</strong>: in an uptrend, just turned up and broke
-                        out of a base, still well below its 52-week high.
-                      </li>
-                      <li>
                         <strong>Bottom</strong>: fell over recent weeks but shows signs of finding
                         a bottom.
                       </li>

@@ -1570,11 +1570,6 @@ button.accordion-button.ai-accordion-button:focus-visible {
   background: color-mix(in srgb, var(--status-blue) 24%, transparent) !important;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-blue) 30%, transparent) !important;
 }
-.stock-card__price-trend-pill--early-momentum {
-  color: var(--status-purple-ink);
-  background: color-mix(in srgb, var(--status-purple) 22%, transparent) !important;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-purple) 30%, transparent) !important;
-}
 .stock-card__price-trend-pill--falling-knife {
   color: var(--status-red-ink);
   background: color-mix(in srgb, var(--status-red) 26%, transparent) !important;
@@ -1585,7 +1580,6 @@ button.accordion-button.ai-accordion-button:focus-visible {
   :root:not([data-theme="light"]) .stock-card__price-trend-pill--bottoming { color: var(--status-green-ink); background: color-mix(in srgb, var(--status-green) 30%, transparent) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-green) 34%, transparent) !important; }
   :root:not([data-theme="light"]) .stock-card__price-trend-pill--topping { color: var(--status-yellow-ink); background: color-mix(in srgb, var(--status-yellow) 26%, transparent) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-yellow) 32%, transparent) !important; }
   :root:not([data-theme="light"]) .stock-card__price-trend-pill--momentum { color: var(--status-blue-ink); background: color-mix(in srgb, var(--status-blue) 28%, transparent) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-blue) 34%, transparent) !important; }
-  :root:not([data-theme="light"]) .stock-card__price-trend-pill--early-momentum { color: var(--status-purple-ink); background: color-mix(in srgb, var(--status-purple) 26%, transparent) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-purple) 34%, transparent) !important; }
   :root:not([data-theme="light"]) .stock-card__price-trend-pill--falling-knife { color: var(--status-red-ink); background: color-mix(in srgb, var(--status-red) 26%, transparent) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-red) 34%, transparent) !important; }
 }
 
@@ -7865,26 +7859,13 @@ article.stock-card .stock-card__price-flags .stock-card__price-trend-pill {
   min-height: 1.25rem;
   font-size: 0.66rem !important;
 }
-
-/* Early Momentum flag (card price row): violet outline, distinct from the
-   green Bottom, blue Momentum and the amber/red risk flags. */
-article.stock-card .stock-card__price-flags .stock-card__price-trend-pill--early-momentum {
-  color: var(--status-purple-ink) !important;
-  box-shadow: inset 0 0 0 1px currentColor !important;
-}
 article.stock-card .stock-card__price-flags .stock-card__price-trend-pill--momentum {
   color: var(--status-blue-ink) !important;
-}
-[data-theme="dark"] article.stock-card .stock-card__price-flags .stock-card__price-trend-pill--early-momentum {
-  color: var(--status-purple-ink) !important;
 }
 [data-theme="dark"] article.stock-card .stock-card__price-flags .stock-card__price-trend-pill--momentum {
   color: var(--status-blue-ink) !important;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) article.stock-card .stock-card__price-flags .stock-card__price-trend-pill--early-momentum {
-    color: var(--status-purple-ink) !important;
-  }
   :root:not([data-theme="light"]) article.stock-card .stock-card__price-flags .stock-card__price-trend-pill--momentum {
     color: var(--status-blue-ink) !important;
   }

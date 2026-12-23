@@ -9,6 +9,10 @@ export type SignalEpisode = {
   endDate: string | null;
 };
 
+/** The signals the app shows. Anything else in stored data is ignored. */
+const KNOWN_SIGNALS = ["BOTTOMING", "TOPPING_CHOP", "MOMENTUM", "FALLING_KNIFE"];
+export const isKnownSignal = (signal: unknown): boolean => typeof signal === "string" && KNOWN_SIGNALS.includes(signal);
+
 export type SignalRange = {
   /** Index of the first and last visible trading day the episode covers. */
   from: number;
@@ -63,7 +67,7 @@ export function cleanSignalPeriods(raw: unknown): StoredSignalPeriods | null {
   if (!doc || typeof doc.computedThrough !== "string" || !Array.isArray(doc.periods)) return null;
   const episodes: SignalEpisode[] = [];
   for (const p of doc.periods as { signal?: unknown; startDate?: unknown; endDate?: unknown }[]) {
-    if (typeof p?.signal !== "string" || typeof p.startDate !== "string") continue;
+    if (typeof p?.signal !== "string" || !isKnownSignal(p.signal) || typeof p.startDate !== "string") continue;
     const endDate = typeof p.endDate === "string" ? p.endDate : null;
     episodes.push({ signal: p.signal, startDate: p.startDate, endDate, active: endDate === null });
   }

@@ -15,7 +15,6 @@ const BOOKMARKABLE_KEYS = [
   "bottoming",
   "toppingChop",
   "momentum",
-  "earlyMomentum",
   "fallingKnife",
   "minPrice",
   "minScore",
@@ -64,7 +63,6 @@ export function summarizeSearchQuery(query: string): string {
     ["bottoming", "Bottom"],
     ["toppingChop", "Topping"],
     ["momentum", "Momentum"],
-    ["earlyMomentum", "Early Momentum"],
     ["fallingKnife", "Falling Knife"],
   ];
   const signals = flags.filter(([k]) => params.has(k)).map(([, label]) => label);

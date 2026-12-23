@@ -40,7 +40,6 @@ type PriceTrendSummary = {
   bottoming: PriceTrendPatternSummary;
   toppingChop: PriceTrendPatternSummary;
   momentum: PriceTrendPatternSummary;
-  earlyMomentum: PriceTrendPatternSummary;
   fallingKnife: PriceTrendPatternSummary;
 } | null;
 
@@ -70,7 +69,6 @@ const SIGNAL_META: Record<string, { label: string; pillClass: string; icon: stri
   BOTTOMING: { label: "Bottom", pillClass: "bottoming", icon: "bi-check-lg" },
   TOPPING_CHOP: { label: "Topping", pillClass: "topping", icon: "bi-activity" },
   MOMENTUM: { label: "Momentum", pillClass: "momentum", icon: "bi-rocket-takeoff-fill" },
-  EARLY_MOMENTUM: { label: "Early Momentum", pillClass: "early-momentum", icon: "bi-graph-up-arrow" },
   FALLING_KNIFE: { label: "Falling Knife", pillClass: "falling-knife", icon: "bi-exclamation-triangle-fill" },
 };
 
@@ -790,7 +788,6 @@ const PRICE_TREND_BAND_STYLE = {
   bottoming: { label: "Bottom", fill: "color-mix(in srgb, var(--status-green) 12%, transparent)", text: "var(--status-green-ink)" },
   topping: { label: "Topping", fill: "color-mix(in srgb, var(--status-yellow) 12%, transparent)", text: "var(--status-yellow-ink)" },
   momentum: { label: "Momentum", fill: "color-mix(in srgb, var(--status-blue) 12%, transparent)", text: "var(--status-blue-ink)" },
-  earlyMomentum: { label: "Early Momentum", fill: "color-mix(in srgb, var(--status-purple) 12%, transparent)", text: "var(--status-purple-ink)" },
   fallingKnife: { label: "Falling Knife", fill: "color-mix(in srgb, var(--status-red) 12%, transparent)", text: "var(--status-red-ink)" },
 } as const;
 
@@ -915,7 +912,6 @@ const SIGNAL_CHART_STYLE: Record<string, { label: string; color: string; ink: st
   BOTTOMING: { label: "Bottom", color: "var(--status-green)", ink: "var(--status-green-ink)" },
   TOPPING_CHOP: { label: "Topping", color: "var(--status-yellow)", ink: "var(--status-yellow-ink)" },
   MOMENTUM: { label: "Momentum", color: "var(--status-blue)", ink: "var(--status-blue-ink)" },
-  EARLY_MOMENTUM: { label: "Early Momentum", color: "var(--status-purple)", ink: "var(--status-purple-ink)" },
   FALLING_KNIFE: { label: "Falling Knife", color: "var(--status-red)", ink: "var(--status-red-ink)" },
 };
 
@@ -1036,15 +1032,12 @@ function PriceHistoryChart({
   const bottomingFired = priceTrend?.bottoming.fired ?? false;
   const toppingFired = priceTrend?.toppingChop.fired ?? false;
   const momentumFired = priceTrend?.momentum.fired ?? false;
-  const earlyMomentumFired = priceTrend?.earlyMomentum?.fired ?? false;
   const fallingKnifeFired = priceTrend?.fallingKnife.fired ?? false;
   const firedKind = bottomingFired
     ? "bottoming"
     : toppingFired
       ? "topping"
-      : earlyMomentumFired
-        ? "earlyMomentum"
-        : momentumFired
+      : momentumFired
           ? "momentum"
           : fallingKnifeFired
             ? "fallingKnife"
@@ -1306,7 +1299,7 @@ function PriceHistoryChart({
         </div>
       </div>
 
-      {(bottomingFired || toppingFired || momentumFired || earlyMomentumFired || fallingKnifeFired) && (
+      {(bottomingFired || toppingFired || momentumFired || fallingKnifeFired) && (
         <div className="d-flex align-items-center flex-wrap gap-2 mb-2 small">
           {bottomingFired && (
             <span className="badge bg-success text-white stock-card__badge">
@@ -1324,12 +1317,6 @@ function PriceHistoryChart({
             <span className="badge stock-card__badge stock-card__price-trend-pill signal-history__pill stock-card__price-trend-pill--momentum">
               Momentum
               <i className="bi bi-rocket-takeoff-fill ms-1" aria-hidden />
-            </span>
-          )}
-          {earlyMomentumFired && (
-            <span className="badge stock-card__badge stock-card__price-trend-pill signal-history__pill stock-card__price-trend-pill--early-momentum">
-              Early Momentum
-              <i className="bi bi-graph-up-arrow ms-1" aria-hidden />
             </span>
           )}
           {fallingKnifeFired && (

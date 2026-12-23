@@ -1,4 +1,4 @@
-import { cleanSignalPeriods, type StoredSignalPeriods } from "@/lib/signal-ranges";
+import { cleanSignalPeriods, isKnownSignal, type StoredSignalPeriods } from "@/lib/signal-ranges";
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 
@@ -43,7 +43,6 @@ type PriceTrendSummary = {
   bottoming: PriceTrendPatternSummary;
   toppingChop: PriceTrendPatternSummary;
   momentum: PriceTrendPatternSummary;
-  earlyMomentum: PriceTrendPatternSummary;
   fallingKnife: PriceTrendPatternSummary;
 } | null;
 
@@ -105,7 +104,6 @@ type AssessmentPriceTrendDoc = {
     bottoming?: { isBottoming?: unknown; priorMovePct?: unknown };
     toppingChop?: { isToppingChop?: unknown; priorMovePct?: unknown };
     momentum?: { isMomentum?: unknown; priorMovePct?: unknown };
-    earlyMomentum?: { isEarlyMomentum?: unknown; priorMovePct?: unknown };
     fallingKnife?: { isFallingKnife?: unknown; priorMovePct?: unknown };
   };
 };
@@ -288,7 +286,7 @@ export async function GET(request: Request) {
       // fetch_price_history.py), unlike the one-doc-per-snapshot shape of
       // score/rating history.
       db.collection(priceHistoryCollection).findOne(filter) as Promise<PriceHistoryDoc | null>,
-      // Bottoming/toppingChop/momentum/earlyMomentum/fallingKnife signal
+      // Bottoming/toppingChop/momentum/fallingKnife signal
       // (price_trend.py), computed and stored on the assessment doc — read
       // here only to annotate the price chart, not recomputed.
       db
@@ -383,10 +381,6 @@ export async function GET(request: Request) {
           fired: assessmentDoc.priceTrend.momentum?.isMomentum === true,
           priorMovePct: toNumber(assessmentDoc.priceTrend.momentum?.priorMovePct),
         },
-        earlyMomentum: {
-          fired: assessmentDoc.priceTrend.earlyMomentum?.isEarlyMomentum === true,
-          priorMovePct: toNumber(assessmentDoc.priceTrend.earlyMomentum?.priorMovePct),
-        },
         fallingKnife: {
           fired: assessmentDoc.priceTrend.fallingKnife?.isFallingKnife === true,
           priorMovePct: toNumber(assessmentDoc.priceTrend.fallingKnife?.priorMovePct),
@@ -395,7 +389,7 @@ export async function GET(request: Request) {
     : null;
 
   const signalHistory: SignalHistoryEntry[] = rawSignalDocs
-    .filter((doc) => typeof doc.signal === "string")
+    .filter((doc) => typeof doc.signal === "string" && isKnownSignal(doc.signal))
     .map((doc) => ({
       signal: doc.signal as string,
       active: doc.active === true,
