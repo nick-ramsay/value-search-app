@@ -303,7 +303,7 @@ export default function MonthlyBalancesClient() {
     Record<string, Record<string, number>>
   >({});
   const [tenYearRates, setTenYearRates] = useState<Record<string, number>>({});
-  const [fxMode, setFxMode] = useState<MbFxMode>("historical");
+  const [fxMode, setFxMode] = useState<MbFxMode>("average");
   const [displayCurrencyChoice, setDisplayCurrencyChoice] = useState("USD");
   /**
    * Rates used to convert one month to USD: that month's end rate in "Rate at the time" mode
@@ -564,7 +564,7 @@ export default function MonthlyBalancesClient() {
   useLayoutEffect(() => {
     try {
       const mode = localStorage.getItem(MB_FX_MODE_STORAGE_KEY);
-      if (mode === "today" || mode === "average") {
+      if (mode === "historical" || mode === "today") {
         // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: initialises state from localStorage, which is unavailable during SSR/hydration
         setFxMode(mode);
       }
