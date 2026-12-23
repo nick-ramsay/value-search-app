@@ -2,8 +2,8 @@
 
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import AppNavbar from "./components/AppNavbar";
-import SkeletonStockCard from "./components/SkeletonStockCard";
+import AppNavbar from "../components/AppNavbar";
+import SkeletonStockCard from "../components/SkeletonStockCard";
 
 function PageLoadingContent() {
   const searchParams = useSearchParams();
