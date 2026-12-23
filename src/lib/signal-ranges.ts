@@ -38,7 +38,8 @@ export function signalRangesForDates(episodes: SignalEpisode[], dates: string[])
     if (!e.startDate) continue;
     const start = e.startDate.slice(0, 10);
     const end = e.active ? null : (e.endDate?.slice(0, 10) ?? start);
-    if (end !== null && end < first) continue;
+    // `end` is the first day it was no longer firing, so ending on the first visible day means it's over.
+    if (end !== null && (end < first || (end === first && start < first))) continue;
     // A signal dated after the newest close (price history lags a day) sits on that last day.
     let from = days.findIndex((d) => d >= start);
     if (from < 0) from = days.length - 1;
