@@ -215,7 +215,7 @@ export default async function UndervaluedPicksPage() {
                     Last updated <LocalTime value={report.lastUpdated} variant="date" fallback="Unknown" />
                   </p>
                   <details className="undervalued-screening">
-                    <summary>How picks are screened</summary>
+                    <summary>How Picks Are Screened</summary>
                     <p className="undervalued-criteria">
                       <span className="undervalued-criteria__item">
                         <i className="bi bi-globe2" aria-hidden /> Developed markets preferred

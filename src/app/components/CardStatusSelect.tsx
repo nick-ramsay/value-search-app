@@ -197,7 +197,7 @@ export default function CardStatusSelect({
                   className="status-confirm-dialog__confirm"
                   onClick={confirmPending}
                 >
-                  {pendingStatus === "" ? "Clear status" : `Set to ${pendingLabel}`}
+                  {pendingStatus === "" ? "Clear Status" : `Set to ${pendingLabel}`}
                 </button>
               </div>
             </div>

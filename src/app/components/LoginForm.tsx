@@ -111,7 +111,7 @@ export default function LoginForm({
         </div>
       )}
       <button type="submit" className="glass-btn glass-btn-primary w-100 auth-submit" disabled={loading}>
-        {loading ? "Signing in…" : "Sign in"}
+        {loading ? "Signing In…" : "Sign In"}
       </button>
     </form>
   );

@@ -81,7 +81,7 @@ export default function CreateAccountRequestPage() {
           </div>
         )}
         <button type="submit" className="glass-btn glass-btn-primary w-100 auth-submit" disabled={loading}>
-          {loading ? "Sending…" : "Send verification code"}
+          {loading ? "Sending…" : "Send Verification Code"}
         </button>
       </form>
     </AuthShell>

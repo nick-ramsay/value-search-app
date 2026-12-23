@@ -505,7 +505,7 @@ export default function CardUserActions({
             aria-label={statusUpdating ? "Saving status" : "Loading status"}
           >
             <span className="visually-hidden">
-              {statusUpdating ? "Saving status" : "Loading status"}
+              {statusUpdating ? "Saving Status" : "Loading Status"}
             </span>
           </span>
         </span>

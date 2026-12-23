@@ -437,7 +437,7 @@ export default function HomeToolbar({
               >
                 <i className="bi bi-bookmark-plus" aria-hidden />
                 <span className="home-toolbar__add-text">
-                  <span className="home-toolbar__add-title">Save this search</span>
+                  <span className="home-toolbar__add-title">Save This Search</span>
                   <span className="home-toolbar__add-summary">{summarizeSearchQuery(currentQuery)}</span>
                 </span>
               </button>
@@ -507,7 +507,7 @@ export default function HomeToolbar({
             </span>
           ) : (
             <button type="button" className="home-toolbar__text-btn" onClick={backToFilters}>
-              Back to filters
+              Back to Filters
             </button>
           )}
         </div>
@@ -530,14 +530,14 @@ export default function HomeToolbar({
                 onClick={() => void updateBookmark()}
                 disabled={updating}
               >
-                {updating ? "Updating…" : "Update bookmark"}
+                {updating ? "Updating…" : "Update Bookmark"}
               </button>
               <button
                 type="button"
                 className="home-toolbar__text-btn"
                 onClick={() => openSave(`${base.name} (copy)`)}
               >
-                Save as new
+                Save as New
               </button>
             </span>
             {contextError ? (

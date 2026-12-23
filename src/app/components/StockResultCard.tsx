@@ -785,7 +785,7 @@ export default function StockResultCard({
                       }
                     }}
                   >
-                    <span className="stock-card__action-label">Research inputs</span>
+                    <span className="stock-card__action-label">Research Inputs</span>
                     <i className="bi bi-chevron-down stock-card__action-chevron stock-card__assessment-data-chevron-down" aria-hidden />
                     <i className="bi bi-chevron-up stock-card__action-chevron stock-card__assessment-data-chevron-up" aria-hidden />
                   </button>

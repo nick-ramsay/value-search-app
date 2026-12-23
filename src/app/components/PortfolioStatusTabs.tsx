@@ -300,7 +300,7 @@ export default function PortfolioStatusTabs() {
                 setRatingFilter([]);
               }}
             >
-              Clear filters
+              Clear Filters
             </button>
           ) : null}
         </div>

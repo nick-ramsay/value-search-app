@@ -54,7 +54,7 @@ function HoldingRow({ h }: { h: AdvisorHolding }) {
       {(h.risks || h.watchFor) && (
         <details className="portfolio-advisor__more">
           <summary>
-            Risks and what to watch
+            Risks and What to Watch
             <i className="bi bi-chevron-down" aria-hidden />
           </summary>
           <dl>
@@ -86,7 +86,7 @@ function EtfOverlapSection({ data }: { data: EtfOverlapResult }) {
       <details className="portfolio-advisor__group">
         <summary>
           <span className="portfolio-advisor__dot is-neutral" aria-hidden />
-          <span className="portfolio-advisor__group-title">ETF overlap</span>
+          <span className="portfolio-advisor__group-title">ETF Overlap</span>
           <span className="portfolio-advisor__count">{hit}</span>
           <span className="portfolio-advisor__group-hint">
             {hit === 0
@@ -320,7 +320,7 @@ export default function PortfolioAdvisor({ allowed }: { allowed: boolean }) {
               disabled={starting || running || nothingToReview || holdingCount === null}
             >
               <i className="bi bi-stars" aria-hidden />
-              {running ? "Reviewing…" : result || errored ? "Review again" : "Run review"}
+              {running ? "Reviewing…" : result || errored ? "Review Again" : "Run Review"}
             </button>
           </div>
 

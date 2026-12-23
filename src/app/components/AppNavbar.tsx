@@ -200,7 +200,7 @@ export default function AppNavbar({
           data-bs-toggle="modal"
           data-bs-target={`#${LOGIN_MODAL_ID}`}
         >
-          <i className="bi bi-person-circle" aria-hidden /> Sign in
+          <i className="bi bi-person-circle" aria-hidden /> Sign In
         </button>
       </li>
     </>

@@ -260,7 +260,7 @@ export default function ClaudeCheckButton({
                           void start();
                         }}
                       >
-                        <i className="bi bi-arrow-repeat" aria-hidden /> Run again
+                        <i className="bi bi-arrow-repeat" aria-hidden /> Run Again
                       </button>
                     </footer>
                   </div>

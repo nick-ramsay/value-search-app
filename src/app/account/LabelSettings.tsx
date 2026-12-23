@@ -126,7 +126,7 @@ export default function LabelSettings({ userId, initialLabels }: { userId: strin
         </form>
       ) : (
         <button type="button" className="account-labels__open" onClick={() => setAdding(true)} disabled={full}>
-          <i className="bi bi-plus-lg" aria-hidden /> Add label
+          <i className="bi bi-plus-lg" aria-hidden /> Add Label
         </button>
       )}
       <p className="account-labels__error" role="alert">
@@ -191,7 +191,7 @@ export default function LabelSettings({ userId, initialLabels }: { userId: strin
                   onClick={() => void confirmDelete()}
                   disabled={!confirmed || saving}
                 >
-                  Delete label
+                  Delete Label
                 </button>
               </div>
             </div>

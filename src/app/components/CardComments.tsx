@@ -267,7 +267,7 @@ export default function CardNotes({
                 onClick={confirmDelete}
                 disabled={confirmText.trim().toLowerCase() !== CONFIRM_WORD}
               >
-                Delete note
+                Delete Note
               </button>
             </div>
           </div>

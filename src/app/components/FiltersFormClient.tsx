@@ -402,7 +402,7 @@ export default function FiltersFormClient({
                 onClick={() => navigate("/")}
                 disabled={isPending}
               >
-                Clear filters
+                Clear Filters
               </button>
             </div>
           )}

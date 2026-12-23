@@ -1697,7 +1697,7 @@ function PriceHistoryChart({
             <svg width="18" height="8" viewBox="0 0 18 8" aria-hidden focusable="false">
               <line x1="1" y1="4" x2="17" y2="4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
             </svg>
-            200-day avg
+            200-Day Avg
             {showMa && layout.sma200 && <span className="history-price-chart__legend-count">{formatPriceFull(layout.sma200.lastV)}</span>}
           </button>
         </div>

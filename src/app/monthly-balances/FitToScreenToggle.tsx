@@ -21,7 +21,7 @@ export default function FitToScreenToggle({
         className={`bi ${fit ? "bi-arrows-angle-expand" : "bi-arrows-angle-contract"} me-1`}
         aria-hidden
       />
-      {fit ? "Show full width" : "Fit to screen"}
+      {fit ? "Show Full Width" : "Fit to Screen"}
     </button>
   );
 }

@@ -166,7 +166,7 @@ export default function CreateAccountPage() {
           </div>
         )}
         <button type="submit" className="glass-btn glass-btn-primary w-100 auth-submit" disabled={loading}>
-          {loading ? "Creating account…" : "Create account"}
+          {loading ? "Creating Account…" : "Create Account"}
         </button>
       </form>
     </AuthShell>

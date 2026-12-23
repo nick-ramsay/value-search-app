@@ -300,7 +300,7 @@ export default function EditBookmarkDialog({
             onClick={() => void save()}
             disabled={saving || !changed}
           >
-            {saving ? "Saving…" : "Save changes"}
+            {saving ? "Saving…" : "Save Changes"}
           </button>
         </div>
       </div>

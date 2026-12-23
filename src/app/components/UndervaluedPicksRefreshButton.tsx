@@ -133,7 +133,7 @@ export default function UndervaluedPicksRefreshButton() {
         {inFlight && (
           <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true" />
         )}
-        Refresh now
+        Refresh Now
       </button>
       {statusText && (
         <p className="economy-assessment-refresh-status text-secondary small mb-0" aria-live="polite">

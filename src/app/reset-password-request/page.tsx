@@ -77,7 +77,7 @@ export default function ResetPasswordRequestPage() {
           </div>
         )}
         <button type="submit" className="glass-btn glass-btn-primary w-100 auth-submit" disabled={loading}>
-          {loading ? "Sending…" : "Send reset code"}
+          {loading ? "Sending…" : "Send Reset Code"}
         </button>
       </form>
     </AuthShell>

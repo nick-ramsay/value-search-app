@@ -2007,8 +2007,8 @@ export default function MonthlyBalancesClient() {
                   >
                     {(
                       [
-                        ["historical", "Rate at the time"],
-                        ["today", "Today\u2019s rate"],
+                        ["historical", "Rate at the Time"],
+                        ["today", "Today\u2019s Rate"],
                       ] as const
                     ).map(([key, label]) => (
                       <button
@@ -2424,7 +2424,7 @@ export default function MonthlyBalancesClient() {
                                 Restoring…
                               </>
                             ) : (
-                              "Restore archived account"
+                              "Restore Archived Account"
                             )}
                           </button>
                         </div>
@@ -2578,7 +2578,7 @@ export default function MonthlyBalancesClient() {
                                 Adding…
                               </>
                             ) : (
-                              "Save account"
+                              "Save Account"
                             )}
                           </button>
                         </div>
@@ -2695,7 +2695,7 @@ export default function MonthlyBalancesClient() {
                                   className="bi bi-calendar-check me-1"
                                   aria-hidden
                                 />
-                                Add month to table
+                                Add Month to Table
                               </>
                             )}
                           </button>
@@ -2782,7 +2782,7 @@ export default function MonthlyBalancesClient() {
                                     className="bi bi-calendar-range me-1"
                                     aria-hidden
                                   />
-                                  Add months in range
+                                  Add Months in Range
                                 </>
                               )}
                             </button>
@@ -2978,10 +2978,10 @@ export default function MonthlyBalancesClient() {
                     className="monthly-balances-more-btn"
                     onClick={() => setVisibleMonthCount((n) => n + 24)}
                   >
-                    Show earlier months
+                    Show Earlier Months
                     <span className="text-secondary">
                       {" "}
-                      ({monthRows.length - visibleMonthCount} more)
+                      ({monthRows.length - visibleMonthCount} More)
                     </span>
                   </button>
                 ) : null}
@@ -3249,7 +3249,7 @@ export default function MonthlyBalancesClient() {
                             Archiving…
                           </>
                         ) : (
-                          "Archive account"
+                          "Archive Account"
                         )}
                       </button>
                     </div>
@@ -3311,7 +3311,7 @@ export default function MonthlyBalancesClient() {
                                     Restoring…
                                   </>
                                 ) : (
-                                  "Restore archived account"
+                                  "Restore Archived Account"
                                 )}
                               </button>
                             </div>
@@ -3759,7 +3759,7 @@ export default function MonthlyBalancesClient() {
                             Deleting…
                           </>
                         ) : (
-                          "Delete month"
+                          "Delete Month"
                         )}
                       </button>
                     </div>
@@ -3840,7 +3840,7 @@ export default function MonthlyBalancesClient() {
                         onClick={showAllAccountColumns}
                         disabled={hiddenColumnIds.length === 0}
                       >
-                        Show all columns
+                        Show All Columns
                       </button>
                       <button
                         type="button"

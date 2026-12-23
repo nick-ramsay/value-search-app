@@ -108,7 +108,7 @@ export default function AssessmentDetailView({ data }: { data: AssessmentDetailD
         onClick={() => setShowRaw((v) => !v)}
         aria-expanded={showRaw}
       >
-        {showRaw ? "Hide all fields" : "View all fields"}
+        {showRaw ? "Hide All Fields" : "View All Fields"}
       </button>
 
       {showRaw ? (

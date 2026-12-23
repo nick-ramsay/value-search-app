@@ -93,7 +93,7 @@ export default function ResultsSummaryClient({
               onClick={handleConfirmClearAll}
             >
               <i className="bi bi-trash" aria-hidden />
-              Remove all
+              Remove All
             </button>
           </div>
         </div>
@@ -138,7 +138,7 @@ export default function ResultsSummaryClient({
             data-bs-target={`#${CLEAR_SYMBOLS_MODAL_ID}`}
             disabled={isPending}
           >
-            Clear all
+            Clear All
           </button>
         ) : null}
       </SelectionStrip>
