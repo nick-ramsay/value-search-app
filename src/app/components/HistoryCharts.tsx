@@ -21,6 +21,7 @@ import {
   sliceByRange,
   type ChartRange,
 } from "@/lib/chart-ranges";
+import { signalRangesForDates } from "@/lib/signal-ranges";
 
 type HistoryPoint = {
   date: string;
@@ -905,6 +906,16 @@ const PRICE_SUPPORT_STORAGE_KEY = "valueSearch.priceChartSupport";
 const PRICE_MA200_STORAGE_KEY = "valueSearch.priceChartMa200";
 /** Overlay defaults: 200-day average on; trend and support off until the viewer switches them on. */
 const PRICE_TREND_STORAGE_KEY = "valueSearch.priceChartTrend";
+const PRICE_SIGNALS_STORAGE_KEY = "valueSearch.priceChartSignals";
+
+/** Colour and name of each recorded signal on the price chart. */
+const SIGNAL_CHART_STYLE: Record<string, { label: string; color: string; ink: string }> = {
+  BOTTOMING: { label: "Bottom", color: "var(--status-green)", ink: "var(--status-green-ink)" },
+  TOPPING_CHOP: { label: "Topping", color: "var(--status-yellow)", ink: "var(--status-yellow-ink)" },
+  MOMENTUM: { label: "Momentum", color: "var(--status-blue)", ink: "var(--status-blue-ink)" },
+  EARLY_MOMENTUM: { label: "Early Momentum", color: "var(--status-purple)", ink: "var(--status-purple-ink)" },
+  FALLING_KNIFE: { label: "Falling Knife", color: "var(--status-red)", ink: "var(--status-red-ink)" },
+};
 
 /** The viewer's stored choice for an overlay ("1" on, "0" off), else `defaultOn`. */
 function readStoredFlag(key: string, defaultOn = false): boolean {
@@ -951,20 +962,25 @@ function storeRange(range: ChartRange): void {
  * price. The recent window is still shaded when price_trend.py flagged a
  * bottoming, topping-chop, momentum, or falling-knife pattern (see that module
  * for the algorithm — this only visualizes the result, never recomputes it). */
+const NO_SIGNALS: SignalHistoryEntry[] = [];
+
 function PriceHistoryChart({
   data,
   priceTrend,
   storedSupport,
+  signalHistory = NO_SIGNALS,
 }: {
   data: HistoryPoint[];
   priceTrend: PriceTrendSummary;
   storedSupport?: StoredSupportLevels | null;
+  signalHistory?: SignalHistoryEntry[];
 }) {
   const { ref, width } = useChartWidth();
   const [rangeChoice, setRangeChoice] = useState<ChartRange | null>(() => readStoredRange());
   const [showSupport, setShowSupport] = useState<boolean>(() => readStoredFlag(PRICE_SUPPORT_STORAGE_KEY));
   const [showMa, setShowMa] = useState<boolean>(() => readStoredFlag(PRICE_MA200_STORAGE_KEY, true));
   const [showTrend, setShowTrend] = useState<boolean>(() => readStoredFlag(PRICE_TREND_STORAGE_KEY));
+  const [showSignals, setShowSignals] = useState<boolean>(() => readStoredFlag(PRICE_SIGNALS_STORAGE_KEY));
 
   const available = useMemo(
     () =>
@@ -1128,7 +1144,32 @@ function PriceHistoryChart({
       if (parts.length > 1) sma200 = { d: parts.join(" "), lastY: yAt(lastV), lastV };
     }
 
+    // Where each recorded signal was firing inside the visible range.
+    const signalLanes = showSignals
+      ? [...signalRangesForDates(signalHistory, visible.map((d) => d.date))]
+          .filter(([signal]) => SIGNAL_CHART_STYLE[signal])
+          .map(([signal, ranges]) => ({
+            signal,
+            ...SIGNAL_CHART_STYLE[signal],
+            ranges: ranges.map((r) => {
+              // Half a day's spacing either side, and never thinner than 3px.
+              const half = n > 1 ? plotW / (n - 1) / 2 : plotW / 2;
+              const x1 = Math.max(marginLeft, axis.xs[r.from] - half);
+              const x2 = Math.min(marginLeft + plotW, axis.xs[r.to] + half);
+              const w = Math.max(3, x2 - x1);
+              return {
+                x: Math.min(x1, marginLeft + plotW - w),
+                w,
+                from: r.from,
+                to: r.to,
+                dates: `${formatDateLabel(r.startDate)} – ${r.endDate ? formatDateLabel(r.endDate) : "now"}`,
+              };
+            }),
+          }))
+      : [];
+
     return {
+      signalLanes,
       points,
       lineD,
       areaD,
@@ -1143,7 +1184,7 @@ function PriceHistoryChart({
       startY: yAt(visible[0].value),
       lastY: yAt(visible[n - 1].value),
     };
-  }, [visible, data, storedSupport, range, showSupport, showMa, plotW, priceTop, priceH, priceBottom, volumeH, hasVolume, firedKind, width]);
+  }, [visible, data, storedSupport, range, showSupport, showMa, showSignals, signalHistory, plotW, priceTop, priceH, priceBottom, volumeH, hasVolume, firedKind, width]);
 
   const xs = useMemo(() => layout?.points.map((p) => p.x) ?? [], [layout]);
   const hover = useChartHover(xs, marginLeft, marginLeft + plotW);
@@ -1297,7 +1338,21 @@ function PriceHistoryChart({
           {...hover.handlers}
         >
 
-          {layout.recentBand && firedKind && (
+          {layout.signalLanes.map((lane) =>
+            lane.ranges.map((r) => (
+              <rect
+                key={`${lane.signal}-${r.x}`}
+                x={r.x}
+                y={priceTop}
+                width={r.w}
+                height={priceH}
+                style={{ fill: lane.color }}
+                opacity={0.13}
+              />
+            )),
+          )}
+
+          {!showSignals && layout.recentBand && firedKind && (
             <>
               <rect
                 x={layout.recentBand.x1}
@@ -1506,10 +1561,50 @@ function PriceHistoryChart({
                 ? hp.dateLabel
                 : `${hp.dateLabel} · ${dayChangePct >= 0 ? "+" : "−"}${Math.abs(dayChangePct).toFixed(2)}%`
             }
-            extra={hasVolume ? `Vol ${formatCompactVolume(hoverPoint.volume)}` : undefined}
+            extra={
+              [
+                hasVolume ? `Vol ${formatCompactVolume(hoverPoint.volume)}` : "",
+                ...layout.signalLanes
+                  .filter((lane) => lane.ranges.some((r) => hover.index !== null && hover.index >= r.from && hover.index <= r.to))
+                  .map((lane) => lane.label),
+              ]
+                .filter(Boolean)
+                .join(" · ") || undefined
+            }
           />
         )}
       </div>
+
+      {showSignals && (
+        <div className="history-price-chart__signals" aria-label="Price signals in this range">
+          {layout.signalLanes.length === 0 ? (
+            <p className="history-price-chart__signals-note">No signals recorded in this range.</p>
+          ) : (
+            layout.signalLanes.map((lane) => {
+              const latest = lane.ranges[lane.ranges.length - 1].dates;
+              return (
+                <div key={lane.signal} className="history-price-chart__lane">
+                  <p className="history-price-chart__lane-label">
+                    <strong style={{ color: lane.ink }}>{lane.label}</strong>{" "}
+                    {lane.ranges.length <= 2
+                      ? lane.ranges.map((r) => r.dates).join(", ")
+                      : `${lane.ranges.length} times, latest ${latest}`}
+                  </p>
+                  <svg width={width} height={6} viewBox={`0 0 ${width} 6`} aria-hidden focusable="false">
+                    <rect x={marginLeft} y={0} width={plotW} height={6} rx={3} style={{ fill: "var(--glass-bg-subtle)" }} />
+                    {lane.ranges.map((r) => (
+                      <rect key={r.x} x={r.x} y={0} width={r.w} height={6} rx={2} style={{ fill: lane.color }}>
+                        <title>{`${lane.label}: ${r.dates}`}</title>
+                      </rect>
+                    ))}
+                  </svg>
+                </div>
+              );
+            })
+          )}
+          <p className="history-price-chart__signals-note">Signals have been recorded since 27 Nov 2026.</p>
+        </div>
+      )}
 
       <div className="history-price-chart__legend">
         {layout.trend && (
@@ -1527,6 +1622,19 @@ function PriceHistoryChart({
             Trend <strong>{layout.trend.annualPct >= 0 ? "+" : "−"}{Math.abs(layout.trend.annualPct).toFixed(layout.trend.annualPct > 99 ? 0 : 1)}%/yr</strong>
           </button>
         )}
+        <button
+          type="button"
+          className={`history-price-chart__legend-toggle${showSignals ? " is-on" : ""}`}
+          aria-pressed={showSignals}
+          title="Signals: the date ranges when a price signal (Bottom, Momentum, Falling Knife…) was firing"
+          onClick={() => setShowSignals((v) => (storeFlag(PRICE_SIGNALS_STORAGE_KEY, !v), !v))}
+          style={{ ["--ov" as string]: "var(--status-purple)" }}
+        >
+          <svg width="14" height="8" viewBox="0 0 14 8" aria-hidden focusable="false">
+            <rect x="1" y="0" width="12" height="8" rx="2" fill="currentColor" opacity="0.55" />
+          </svg>
+          Signals
+        </button>
         <span className="history-price-chart__legend-spacer" aria-hidden />
         {/* Grouped so that on narrow screens both toggles move to the next row together. */}
         <div className="history-price-chart__legend-toggles">
@@ -1800,6 +1908,7 @@ export function HistoryChartsPanel({
                   data={state.data.priceHistory}
                   priceTrend={state.data.priceTrend}
                   storedSupport={state.data.supportLevels}
+                  signalHistory={state.data.signalHistory}
                 />
               </div>
             )}

@@ -11170,3 +11170,20 @@ article.stock-card .stock-card__signals > button.stock-card__score-pill:has(.sto
 /* "Add label" is a quiet text button: no border, a tint on hover. Pulled left by its padding so
    the icon lines up with the chips above. */
 .account-labels__open { border-color: transparent; margin-left: -0.9rem; color: var(--accent-text); }
+
+/* Price chart, "Signals" on: a labelled timeline under the chart, one lane per signal, lined up
+   with the plot. Names and dates are written out, so it doesn't rely on telling colours apart. */
+.stock-card__price-history-chart > .history-price-chart__signals {
+  padding-inline: 0; /* the lanes share the plot's coordinates */
+}
+.history-price-chart__signals { display: flex; flex-direction: column; gap: 0.4rem; margin-top: 0.35rem; }
+.history-price-chart__signals svg { display: block; width: 100%; height: 6px; }
+.history-price-chart__lane-label,
+.history-price-chart__signals-note {
+  margin: 0 0 0.15rem;
+  padding-inline: calc(var(--stock-card-side-padding) - 4px);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+.history-price-chart__signals-note { font-size: 0.7rem; color: var(--text-tertiary); }

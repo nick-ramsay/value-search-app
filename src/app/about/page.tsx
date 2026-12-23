@@ -196,7 +196,8 @@ export default function AboutPage() {
                       <strong>Trends</strong> charts the price, signals, rating and score over
                       time. The price chart shows the 200-day average; you can also switch on a
                       fitted trend line and support levels, each marked with how many times the
-                      price has bounced there.
+                      price has bounced there. Switching on Signals shows the date ranges when each
+                      price signal was firing.
                     </p>
                     <p>
                       A <strong>Trend</strong> label appears on the card when the price matches a
