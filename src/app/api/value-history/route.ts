@@ -1,3 +1,4 @@
+import { cleanSignalPeriods, type StoredSignalPeriods } from "@/lib/signal-ranges";
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 
@@ -69,11 +70,13 @@ type HistoryResponse = {
   signalHistory: SignalHistoryEntry[];
   /** Stored support levels and 200-day average (support_levels.py), or null when not computed yet. */
   supportLevels: StoredSupportLevels | null;
+  signalPeriods: StoredSignalPeriods | null;
 };
 
 type PriceHistoryDoc = {
   prices?: { date?: unknown; close?: unknown; volume?: unknown }[];
   supportLevels?: unknown;
+  signalPeriods?: unknown;
 };
 
 /** Keeps only well-formed numbers from the stored `supportLevels` field; null if nothing usable. */
@@ -410,6 +413,7 @@ export async function GET(request: Request) {
     priceTrend,
     signalHistory,
     supportLevels: cleanSupportLevels(priceHistoryDoc?.supportLevels),
+    signalPeriods: cleanSignalPeriods(priceHistoryDoc?.signalPeriods),
   };
 
   return NextResponse.json(response, { status: 200 });

@@ -21,7 +21,7 @@ import {
   sliceByRange,
   type ChartRange,
 } from "@/lib/chart-ranges";
-import { signalRangesForDates } from "@/lib/signal-ranges";
+import { signalRangesForDates, type SignalEpisode, type StoredSignalPeriods } from "@/lib/signal-ranges";
 
 type HistoryPoint = {
   date: string;
@@ -62,6 +62,8 @@ type HistoryResponse = {
   signalHistory: SignalHistoryEntry[];
   /** Stored support levels (pyworker support_levels.py); null until computed for this symbol. */
   supportLevels?: StoredSupportLevels | null;
+  /** Every past signal period, replayed from the prices; null until computed for this symbol. */
+  signalPeriods?: StoredSignalPeriods | null;
 };
 
 const SIGNAL_META: Record<string, { label: string; pillClass: string; icon: string }> = {
@@ -962,18 +964,28 @@ function storeRange(range: ChartRange): void {
  * price. The recent window is still shaded when price_trend.py flagged a
  * bottoming, topping-chop, momentum, or falling-knife pattern (see that module
  * for the algorithm — this only visualizes the result, never recomputes it). */
-const NO_SIGNALS: SignalHistoryEntry[] = [];
+/** "Oct 13, 2026 – Oct 19, 2026" (last day firing), one date for a single day, "– now" while firing. */
+function periodLabel(start: string, lastDay: string, stillFiring: boolean): string {
+  if (stillFiring) return `${formatDateLabel(start)} – now`;
+  if (start >= lastDay.slice(0, 10)) return formatDateLabel(start);
+  return `${formatDateLabel(start)} – ${formatDateLabel(lastDay)}`;
+}
+
+const NO_SIGNALS: SignalEpisode[] = [];
 
 function PriceHistoryChart({
   data,
   priceTrend,
   storedSupport,
   signalHistory = NO_SIGNALS,
+  signalsReplayed = false,
 }: {
   data: HistoryPoint[];
   priceTrend: PriceTrendSummary;
   storedSupport?: StoredSupportLevels | null;
-  signalHistory?: SignalHistoryEntry[];
+  signalHistory?: SignalEpisode[];
+  /** True when `signalHistory` is the full replay of past prices rather than the recorded log. */
+  signalsReplayed?: boolean;
 }) {
   const { ref, width } = useChartWidth();
   const [rangeChoice, setRangeChoice] = useState<ChartRange | null>(() => readStoredRange());
@@ -1162,7 +1174,9 @@ function PriceHistoryChart({
                 w,
                 from: r.from,
                 to: r.to,
-                dates: `${formatDateLabel(r.startDate)} – ${r.endDate ? formatDateLabel(r.endDate) : "now"}`,
+                dates: periodLabel(r.startDate, visible[r.to].date, r.endDate === null),
+                // trading days, only when the whole period is inside the chart
+                days: r.startDate >= visible[0].date.slice(0, 10) ? r.to - r.from + 1 : null,
               };
             }),
           }))
@@ -1578,31 +1592,64 @@ function PriceHistoryChart({
       {showSignals && (
         <div className="history-price-chart__signals" aria-label="Price signals in this range">
           {layout.signalLanes.length === 0 ? (
-            <p className="history-price-chart__signals-note">No signals recorded in this range.</p>
+            <p className="history-price-chart__signals-note">No signals in this range.</p>
           ) : (
             layout.signalLanes.map((lane) => {
-              const latest = lane.ranges[lane.ranges.length - 1].dates;
-              return (
+              const newestFirst = [...lane.ranges].reverse();
+              const list = (
+                <ul className="history-price-chart__periods">
+                  {newestFirst.map((r) => (
+                    <li key={r.x}>
+                      <span>{r.dates}</span>
+                      {r.days !== null && (
+                        <span className="history-price-chart__period-days">
+                          {r.days} {r.days === 1 ? "day" : "days"}
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              );
+              const name = <strong style={{ color: lane.ink }}>{lane.label}</strong>;
+              const bars = (
+                <svg width={width} height={6} viewBox={`0 0 ${width} 6`} aria-hidden focusable="false">
+                  <rect x={marginLeft} y={0} width={plotW} height={6} rx={3} style={{ fill: "var(--glass-bg-subtle)" }} />
+                  {lane.ranges.map((r) => (
+                    <rect key={r.x} x={r.x} y={0} width={r.w} height={6} rx={2} style={{ fill: lane.color }}>
+                      <title>{`${lane.label}: ${r.dates}`}</title>
+                    </rect>
+                  ))}
+                </svg>
+              );
+              // A few periods are written out; more open as a list, so the chart stays in view.
+              return lane.ranges.length <= 3 ? (
                 <div key={lane.signal} className="history-price-chart__lane">
-                  <p className="history-price-chart__lane-label">
-                    <strong style={{ color: lane.ink }}>{lane.label}</strong>{" "}
-                    {lane.ranges.length <= 2
-                      ? lane.ranges.map((r) => r.dates).join(", ")
-                      : `${lane.ranges.length} times, latest ${latest}`}
-                  </p>
-                  <svg width={width} height={6} viewBox={`0 0 ${width} 6`} aria-hidden focusable="false">
-                    <rect x={marginLeft} y={0} width={plotW} height={6} rx={3} style={{ fill: "var(--glass-bg-subtle)" }} />
-                    {lane.ranges.map((r) => (
-                      <rect key={r.x} x={r.x} y={0} width={r.w} height={6} rx={2} style={{ fill: lane.color }}>
-                        <title>{`${lane.label}: ${r.dates}`}</title>
-                      </rect>
-                    ))}
-                  </svg>
+                  <p className="history-price-chart__lane-label">{name}</p>
+                  {bars}
+                  {list}
                 </div>
+              ) : (
+                <details key={lane.signal} className="history-price-chart__lane">
+                  {/* The bar is part of the summary, so every period stays visible while the dates are folded. */}
+                  <summary>
+                    <span className="history-price-chart__lane-label history-price-chart__lane-head">
+                      {name} {lane.ranges.length} periods
+                      <span className="history-price-chart__lane-more">
+                        Dates <i className="bi bi-chevron-down" aria-hidden />
+                      </span>
+                    </span>
+                    {bars}
+                  </summary>
+                  {list}
+                </details>
               );
             })
           )}
-          <p className="history-price-chart__signals-note">Signals have been recorded since 27 Nov 2026.</p>
+          <p className="history-price-chart__signals-note">
+            {signalsReplayed
+              ? "Worked out from past prices with today\u2019s signal rules."
+              : "Signals have been recorded since 27 Nov 2026."}
+          </p>
         </div>
       )}
 
@@ -1908,7 +1955,8 @@ export function HistoryChartsPanel({
                   data={state.data.priceHistory}
                   priceTrend={state.data.priceTrend}
                   storedSupport={state.data.supportLevels}
-                  signalHistory={state.data.signalHistory}
+                  signalHistory={state.data.signalPeriods?.episodes ?? state.data.signalHistory}
+                  signalsReplayed={Boolean(state.data.signalPeriods)}
                 />
               </div>
             )}

@@ -48,3 +48,24 @@ export function signalRangesForDates(episodes: SignalEpisode[], dates: string[])
   }
   return out;
 }
+
+export type StoredSignalPeriods = {
+  computedThrough: string;
+  episodes: SignalEpisode[];
+};
+
+/**
+ * The pyworker's `signalPeriods` field (signal_periods.py: every period replayed from past prices) as
+ * chart episodes; null when the symbol has none stored yet, so the chart uses the recorded log instead.
+ */
+export function cleanSignalPeriods(raw: unknown): StoredSignalPeriods | null {
+  const doc = raw as { computedThrough?: unknown; periods?: unknown } | null | undefined;
+  if (!doc || typeof doc.computedThrough !== "string" || !Array.isArray(doc.periods)) return null;
+  const episodes: SignalEpisode[] = [];
+  for (const p of doc.periods as { signal?: unknown; startDate?: unknown; endDate?: unknown }[]) {
+    if (typeof p?.signal !== "string" || typeof p.startDate !== "string") continue;
+    const endDate = typeof p.endDate === "string" ? p.endDate : null;
+    episodes.push({ signal: p.signal, startDate: p.startDate, endDate, active: endDate === null });
+  }
+  return { computedThrough: doc.computedThrough, episodes };
+}

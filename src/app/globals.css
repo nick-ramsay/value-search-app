@@ -11187,3 +11187,21 @@ article.stock-card .stock-card__signals > button.stock-card__score-pill:has(.sto
   color: var(--text-secondary);
 }
 .history-price-chart__signals-note { font-size: 0.7rem; color: var(--text-tertiary); }
+/* Every period's dates, newest first: shown for up to three, otherwise behind "Dates". */
+details.history-price-chart__lane > summary { display: block; list-style: none; cursor: pointer; }
+details.history-price-chart__lane > summary::-webkit-details-marker { display: none; }
+.history-price-chart__lane-head { display: flex; align-items: baseline; gap: 0.35rem; }
+.history-price-chart__lane-more { margin-left: auto; color: var(--accent-text); font-weight: 600; white-space: nowrap; }
+details[open] .history-price-chart__lane-more .bi { display: inline-block; transform: rotate(180deg); }
+.history-price-chart__periods {
+  margin: 0.25rem 0 0;
+  padding: 0 calc(var(--stock-card-side-padding) - 4px);
+  list-style: none;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+details > .history-price-chart__periods { max-height: 13rem; overflow-y: auto; overscroll-behavior: contain; }
+.history-price-chart__periods li { display: flex; justify-content: space-between; gap: 0.75rem; padding: 0.2rem 0; }
+.history-price-chart__periods li + li { border-top: 1px solid var(--glass-border-subtle); }
+.history-price-chart__period-days { color: var(--text-tertiary); white-space: nowrap; }
