@@ -33,7 +33,7 @@ export default async function AccountPage() {
               </h2>
               <p className="account-section__lead">
                 Your own tags for stocks, such as where you heard about them. Pick them on any stock
-                card under its portfolio status. Removing one here keeps it on stocks already tagged.
+                card under its portfolio status. Deleting one here keeps it on stocks already tagged.
               </p>
               <LabelSettings userId={session.user.id} initialLabels={labels} />
             </section>
